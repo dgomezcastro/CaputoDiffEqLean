@@ -263,6 +263,19 @@ theorem holder_of_weighted_derivative {g g' : ℝ → E} {H : E} {a b Eh : ℝ} 
           exact mul_le_mul_of_nonneg_right hlin (norm_nonneg _)
     _ = ((b - a) ^ (1 - α) * ‖H‖ + Eh / α) * (s - r) ^ α := by ring
 
+/-- Hypothesis (Reg) gives the hypotheses of Theorem 2.2 with `m = 1` for every solution
+with values in `Q`. -/
+theorem regularityHyp_of_regHyp {f : E → ℝ → E} {Q : Set E} {u : ℝ → E}
+    (hreg : RegHyp f Q T) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) : RegularityHyp 1 T f u := by
+  obtain ⟨O, hO, hQO, hf, -⟩ := hreg
+  refine ⟨O, hO, fun t ht => hQO ⟨huQ t ht, ht⟩, hf.of_le (by norm_num), ?_⟩
+  intro j hj x hx
+  have h2 : ContDiffAt ℝ 2 (Function.uncurry f) x := hf.contDiffAt (hO.mem_nhds hx)
+  have h1 : ContDiffAt ℝ 1 (iteratedFDeriv ℝ j (Function.uncurry f)) x :=
+    h2.iteratedFDeriv_right (by norm_cast; omega)
+  obtain ⟨K, t, ht, hK⟩ := h1.exists_lipschitzOnWith
+  exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
+
 /-! ### Convergence of slopes -/
 
 /-- If every step of `m` is at most `θ`, then each `c ∈ [0, T)` satisfies `t_p ≤ c < t_p + θ`
