@@ -22,3 +22,4 @@ import CaputoDiffEq.RiccatiReference
 import CaputoDiffEq.StabilityConstants
 import CaputoDiffEq.SmoothMeshHolder
 import CaputoDiffEq.AdaptiveInterpolant
+import CaputoDiffEq.RelaxationExample

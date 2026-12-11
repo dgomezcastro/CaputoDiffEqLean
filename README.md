@@ -137,6 +137,8 @@ axioms of its own.
 | Lemma 7.1 (AB1, AM2, PC) | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved |
 | Corollary 7.2, `c_{α,σ} > 0` and the first PC error `c_{α,σ} h₀^{α+σ}` | `sharpnessConstant_pos`, `pc_first_step_error`, `pc_tpow_first_node_error` | Proved |
 | Corollary 7.2, gradings below `r_*` lose the order `1 + α` | `pc_graded_not_full_order` | Proved |
+| Corollary 7.2, relaxation `ᶜDᵅu = 1 - u`: the solution `1 - E_α(-t^α)`, expansion (7.3) and its positive leading coefficient | `RelaxationExample.solution_isVolterraSolution`, `RelaxationExample.first_pc_error`, `RelaxationExample.leading_coeff_pos` | Proved |
+| Corollary 7.2, relaxation is in the class of Lemma 7.1 with `σ = α` and needs `r ≥ (1+α)/(2α)` | `RelaxationExample.forcing_regularity`, `RelaxationExample.graded_full_order_iff` | Proved |
 
 ### Section 8: adaptive schemes
 
@@ -263,6 +265,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/StabilityConstants.lean` | Theorem 5.3: the explicit constants for AM2 and PC, inequality (5.4) |
 | `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 6.7: the Hölder estimate |
 | `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 8.2: the bounds for the interpolant |
+| `CaputoDiffEq/RelaxationExample.lean` | Corollary 7.2: the relaxation example |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
