@@ -713,7 +713,7 @@ is `h_k B_{ki}` in the notation of Appendix B. -/
 noncomputable def slopeWeight (α : ℝ) (t : ℕ → ℝ) (k i : ℕ) : ℝ :=
   kernelInt α (t (k + 1) - t (i + 1)) - kernelInt α (t k - t (i + 1))
 
-/-- The difference of consecutive AB1 sums (identity (B.4) of the manuscript, multiplied by
+/-- The difference of consecutive AB1 sums (identity (B.2) of the manuscript, multiplied by
 `h_k`): `∑_{i≤k} A_{k+1,i} X_i - ∑_{i<k} A_{k,i} X_i
 = (K_{α+1}(t_{k+1}) - K_{α+1}(t_k)) X_0 + ∑_{i<k} d_{k,i} (X_{i+1} - X_i)`. -/
 lemma ab1_weight_sum_succ_sub (hα : 0 < α) {t : ℕ → ℝ} (ht0 : t 0 = 0) (X : ℕ → E)
@@ -735,7 +735,7 @@ lemma ab1Seq_sub_eq_sum (α : ℝ) (t : ℕ → ℝ) (f : E → ℝ → E) (u0 :
   | zero => simp [ab1Seq]
   | succ k => rw [ab1Seq_succ, ab1Sum, add_sub_cancel_left]
 
-/-- **Slope identity** (B.4): `h_k V_k = (K_{α+1}(t_{k+1}) - K_{α+1}(t_k)) G_0
+/-- **Slope identity** (B.2): `h_k V_k = (K_{α+1}(t_{k+1}) - K_{α+1}(t_k)) G_0
 + ∑_{i<k} d_{k,i} (G_{i+1} - G_i)` with `G_i = f(U_i, t_i)`. -/
 lemma ab1Seq_succ_sub_eq (hα : 0 < α) {t : ℕ → ℝ} (ht0 : t 0 = 0) (f : E → ℝ → E)
     (u0 : E) (k : ℕ) :
@@ -830,7 +830,7 @@ lemma sub_le_one_add_mul_sub {R : ℝ} (hR : 0 ≤ R)
   simp only [Mesh.h] at h1 h3 ⊢
   nlinarith
 
-/-- **Kernel domination** (B.5): `h_i d_{k,i} ≤ h_k ((1+R)^{1-α}/α) A_{k+1,i}` for
+/-- **Kernel domination** (B.3): `h_i d_{k,i} ≤ h_k ((1+R)^{1-α}/α) A_{k+1,i}` for
 `i < k < N`, under `h_j ≤ R h_{j+1}`. -/
 lemma mul_slopeWeight_le {R : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hR : 0 ≤ R)
     (hstep : ∀ i, i + 1 < m.N → m.h i ≤ R * m.h (i + 1)) {k i : ℕ} (hk : k < m.N)

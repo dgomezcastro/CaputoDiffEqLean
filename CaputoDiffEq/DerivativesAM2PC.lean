@@ -327,7 +327,7 @@ theorem Mesh.kernelConv_eq_cellConv {F : Type*} [NormedAddCommGroup F] [NormedSp
   congr 1
   exact Finset.sum_congr rfl (fun j hj => (hcell j (Finset.mem_range.mp hj)).2)
 
-/-- **Slope identity** (B.13): the increment of the AM2 quadrature over cell `i` is
+/-- **Slope identity** (B.4): the increment of the AM2 quadrature over cell `i` is
 `(K_{α+1}(t_{i+1}) - K_{α+1}(t_i)) G_0 + ∫_{I_i} (K_α * H_h)`. -/
 theorem Mesh.am2Quad_succ_sub_eq (m : Mesh T) [CompleteSpace E] (hα : 0 < α) (G : ℕ → E)
     {Hh : ℝ → E} (hHh : ∀ j < m.N, ∀ r ∈ Ico (m.t j) (m.t (j + 1)), Hh r = m.slope G j)
