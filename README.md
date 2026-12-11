@@ -135,7 +135,8 @@ axioms of its own.
 | Result | Lean name | Status |
 | --- | --- | --- |
 | Graded mesh step bounds used in Lemma 7.1 | `gradedMesh.h_zero`, `gradedMesh.h_le`, `gradedMesh.t_succ_le` | Proved |
-| Lemma 7.1 (AB1, AM2, PC) | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved |
+| Lemma 7.1 (AB1, AM2, PC), for systems | `GradedSystems.graded_rates_ab1_system`, `GradedSystems.graded_rates_am2_system`, `GradedSystems.graded_rates_pc_system` | Proved |
+| Lemma 7.1 for scalar equations | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved; special cases of the above |
 | Corollary 7.2, `c_{α,σ} > 0` and the first PC error `c_{α,σ} h₀^{α+σ}` | `sharpnessConstant_pos`, `pc_first_step_error`, `pc_tpow_first_node_error` | Proved |
 | Corollary 7.2, gradings below `r_*` lose the order `1 + α` | `pc_graded_not_full_order` | Proved |
 | Corollary 7.2, relaxation `ᶜDᵅu = 1 - u`: the solution `1 - E_α(-t^α)`, expansion (7.3) and its positive leading coefficient | `RelaxationExample.solution_isVolterraSolution`, `RelaxationExample.first_pc_error`, `RelaxationExample.leading_coeff_pos` | Proved |
@@ -233,8 +234,8 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 * **Remark 6.8.** The expansion `V_k - V_{k-1} = -F(τ)/2 + O(τ)` is replaced by the explicit
   lower bound `CounterexamplesAB1.single_increase_secondDiff_ge`, which is what the conclusion
   uses.
-* **Lemma 7.1** is stated for scalar equations. It assumes that `g` is `C¹` on `(0, T]` for
-  AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
+* **Lemma 7.1** assumes that `g` is `C¹` on `(0, T]` for AB1 and `C²` for AM2 and PC; the
+  manuscript now states this explicitly.
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
   hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
   uses the bound on the forcing at the predictors but not the predictor formula; and
@@ -242,7 +243,8 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
   Theorem F.1 hold for any nodal values `U_i`, not only for PC values. The bound of
   Appendix E holds for any integrable kernel, with no condition on the signs of the weights
   and rates. The AM2 two-step example holds on every mesh whose first two steps are `ℓ²`
-  and `ℓ`, whether or not the later steps are nondecreasing.
+  and `ℓ`, whether or not the later steps are nondecreasing. For the predictor–corrector,
+  Lemma 7.1 does not need the predictors computed from the exact values to lie in `D`.
 
 ## Files
 
@@ -268,6 +270,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 8.2: the bounds for the interpolant |
 | `CaputoDiffEq/RelaxationExample.lean` | Corollary 7.2: the relaxation example |
 | `CaputoDiffEq/SecondDerivativeBound.lean` | Bound (2.6) on the second derivative |
+| `CaputoDiffEq/GradedSystems.lean` | Lemma 7.1 for systems |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |

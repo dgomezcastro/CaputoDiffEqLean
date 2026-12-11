@@ -24,3 +24,4 @@ import CaputoDiffEq.SmoothMeshHolder
 import CaputoDiffEq.AdaptiveInterpolant
 import CaputoDiffEq.RelaxationExample
 import CaputoDiffEq.SecondDerivativeBound
+import CaputoDiffEq.GradedSystems
