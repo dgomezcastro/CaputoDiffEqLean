@@ -5,14 +5,11 @@ and derivative reconstruction for fractional Adams methods*. It uses Mathlib. Th
 are implemented in the Julia package
 [CaputoDiffEq.jl](https://github.com/dgomezcastro/CaputoDiffEq.jl).
 
-Every theorem, lemma and corollary of the manuscript is stated in Lean. Proofs that rest
-on elementary estimates for the weights, discrete Grönwall arguments or explicit
-calculations are complete. Some proofs need analysis that Mathlib does not yet provide,
-such as the fractional Grönwall inequality, the regularity theory of weakly singular
-Volterra equations and the discrete derivative estimates of Appendix B. Those results are
-stated with `sorry`. Theorem 2.2, which the manuscript cites from Brunner, Pedas and
-Vainikko, is trusted: it is an axiom in Lean. The tables below give the status of each
-result.
+Every theorem, lemma and corollary of the manuscript is stated in Lean, and all are proved
+except one part of Theorem 6.10: the second-difference bound for the predictor–corrector
+on smooth meshes, which is stated with `sorry`. Theorem 2.2, which the manuscript cites
+from Brunner, Pedas and Vainikko, is trusted: it is an axiom in Lean, and the results of
+Sections 2 and 6 use it. The tables below give the status of each result.
 
 ## Building
 
@@ -143,9 +140,10 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Hypotheses of Theorem 2.2.** `RegularityHyp m` asks that, on an open set containing
   the graph of `u`, `f` be `C^m` with locally Lipschitz derivatives of order at most `m`.
   A smooth cut-off that equals one near the graph reduces this to the manuscript's
-  hypotheses without changing `u`. The axiom assumes finite-dimensional states. Lemmas 2.3 and 2.6 assume `RegularityHyp 1`, the
-  hypotheses of Theorem 2.2 with `m = 1`. Lemma 3.4 replaces the hypotheses of Theorem 2.2
-  by the bounds on `g` and `g''` that its proof uses.
+  hypotheses without changing `u`. The axiom assumes finite-dimensional states. Lemmas 2.3
+  and 2.6 assume `RegularityHyp 1`, the hypotheses of Theorem 2.2 with `m = 1`. Lemma 3.4
+  replaces the hypotheses of Theorem 2.2 by the bounds on `g` and `g''` that its proof
+  uses.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable. The Hölder part of Theorem 6.7 is
@@ -164,6 +162,10 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
 * **Lemma 7.1** is stated for scalar equations. It assumes that `g` is `C¹` on `(0, T]` for
   AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
+* **Hypotheses that the proofs do not use.** The statements keep the manuscript's
+  hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
+  uses the bound on the forcing at the predictors but not the predictor formula; and
+  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded.
 
 ## What the remaining proofs need
 
