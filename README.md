@@ -5,11 +5,10 @@ and derivative reconstruction for fractional Adams methods*. It uses Mathlib. Th
 are implemented in the Julia package
 [CaputoDiffEq.jl](https://github.com/dgomezcastro/CaputoDiffEq.jl).
 
-Every theorem, lemma and corollary of the manuscript is stated in Lean, and all are proved
-except one part of Theorem 6.10: the second-difference bound for the predictor–corrector
-on smooth meshes, which is stated with `sorry`. Theorem 2.2, which the manuscript cites
-from Brunner, Pedas and Vainikko, is trusted: it is an axiom in Lean, and the results of
-Sections 2 and 6 use it. The tables below give the status of each result.
+Every theorem, lemma and corollary of the manuscript is stated and proved in Lean, with no
+`sorry`. Theorem 2.2, which the manuscript cites from Brunner, Pedas and Vainikko, is
+trusted: it is an axiom in Lean, and the results of Sections 2 and 6 use it. The tables
+below give the status of each result.
 
 ## Building
 
@@ -23,8 +22,7 @@ lake build
 ```
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
-exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for the one result that is stated but not yet proved.
+exact Mathlib commit. The build succeeds without warnings.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -33,9 +31,9 @@ import CaputoDiffEq
 #print axioms CaputoDiffEq.ab1_adaptive_terminates
 ```
 
-lists only `propext`, `Classical.choice` and `Quot.sound`. If a result depends on an
-unproved statement, the list also contains `sorryAx`. If it depends on Theorem 2.2, the
-list contains `CaputoDiffEq.regularity`.
+lists only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean and
+Mathlib. If a result depends on Theorem 2.2, the list also contains
+`CaputoDiffEq.regularity`, the only other axiom in the project.
 
 ## Setting
 
@@ -54,9 +52,9 @@ list contains `CaputoDiffEq.regularity`.
 
 ## Status of the results
 
-"Proved" means proved in Lean without `sorry`. "Trusted" means a published result taken
-as an axiom. "Proved from 2.2" means proved, with the trusted Theorem 2.2 as the only
-assumption beyond Lean's standard axioms. "Stated" means stated with `sorry`.
+"Proved" means proved in Lean from its standard axioms. "Trusted" means a published
+result taken as an axiom. "Proved from 2.2" means proved, with the trusted Theorem 2.2 as
+the only further assumption.
 
 ### Section 2: the continuous problem
 
@@ -98,8 +96,8 @@ assumption beyond Lean's standard axioms. "Stated" means stated with `sorry`.
 | Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved from 2.2 |
 | Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved from 2.2 |
 | Theorem 6.9 (AM2) | `am2_derivatives` | Proved from 2.2 |
-| Theorem 6.10 (PC): slope bound and convergence | `pc_derivatives` | Proved from 2.2 |
-| Theorem 6.10 (PC): second differences on smooth meshes | `pc_secondDiffBound_smooth` | Stated |
+| Theorem 6.10 (PC) | `pc_derivatives` | Proved from 2.2 |
+| Theorem 6.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
 
 ### Section 7: graded meshes
 
@@ -166,13 +164,6 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
   uses the bound on the forcing at the predictors but not the predictor formula; and
   Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded.
-
-## What the remaining proofs need
-
-* **The last part of Theorem 6.10.** The second-difference bound for the
-  predictor–corrector on smoothly graded meshes. It needs the second differences of the
-  AB1 predictor on such meshes, which enter through the endpoint weight, and can follow the
-  split-history argument of the proof of Theorem 6.7.
 
 ## Files
 
