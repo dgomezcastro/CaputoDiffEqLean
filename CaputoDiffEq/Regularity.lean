@@ -432,14 +432,14 @@ This is an axiom: we trust the published theorem. The manuscript assumes that `f
 `C^m` on `Q̄ × [0, T]` and that its derivatives through order `m` are locally Lipschitz in
 the state near the graph of `u`. Multiplying `f` by a smooth cut-off that equals one near
 the graph reduces `RegularityHyp m` to that setting without changing `u`. -/
-axiom regularity {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {m : ℕ} (hm : 1 ≤ m)
+axiom regularity [FiniteDimensional ℝ E] {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {m : ℕ}
+    (hm : 1 ≤ m)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
     (hreg : RegularityHyp m T f u) :
     ContDiffOn ℝ m u (Ioc 0 T) ∧
       ∃ C : ℝ, ∀ j, 1 ≤ j → j ≤ m → ∀ t ∈ Ioc 0 T,
         ‖iteratedDerivWithin j u (Ioc 0 T) t‖ ≤ C * t ^ (α - j)
 
-omit [FiniteDimensional ℝ E] in
 /-- Consequences of Theorem 2.2 with `m = 1` used in Lemmas 2.3 and 2.6. Let `F_u` and
 `F_t` bound `‖∂f/∂u‖` and `|∂f/∂t|` on the graph of `u`. On `(0, T)`, `‖u'(s)‖ ≤ C s^{α-1}`,
 the forcing `g(s) = f(u(s), s)` has derivative `∂f/∂u(u(s), s) u'(s) + ∂f/∂t(u(s), s)`,
