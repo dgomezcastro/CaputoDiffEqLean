@@ -75,8 +75,13 @@ axioms of its own.
 
 | Result | Lean name | Status |
 | --- | --- | --- |
+| Local existence (Section 2.1): a unique solution near `u₀` for small times | `ExistenceAndRemarks.local_existence` | Proved |
+| Section 2.1: `‖u(t) - u₀‖ ≤ M K_{α+1}(t)`, and a unique solution on `[0, T']` when `M K_{α+1}(T') < dist(u₀, ∂Q)` | `ExistenceAndRemarks.norm_sub_le_of_solution`, `ExistenceAndRemarks.existsUnique_solution`, `ExistenceAndRemarks.existsUnique_solution_of_closedBall_subset` | Proved |
+| Remark 2.1 (AB1 and PC states stay in `Q`) | `ExistenceAndRemarks.ab1Seq_mem`, `ExistenceAndRemarks.pcSeq_mem` | Proved |
 | Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | — | Cited, not formalized; results assume its conclusion, `SolutionRegularity` |
 | Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved |
+| Remark 2.4: `u` is absolutely continuous, and `u''` and `g''` can grow like `t^{α-2}` | `ExistenceAndRemarks.absolutelyContinuousOnInterval_of_solutionRegularity`, `ExistenceAndRemarks.not_integrableOn_pairSolution_fst_deriv_deriv`, `ExistenceAndRemarks.not_integrableOn_pairForcing_snd_deriv_deriv` | Proved |
+| Remark 2.5: `t^β u'(t) → 0` for each `β > 1 - α` | `ExistenceAndRemarks.tendsto_rpow_smul_deriv_of_solutionRegularity` | Proved |
 | Bound (2.6) on the second derivative, and the bound on `M₂` it gives | `SecondDerivativeBound.second_derivative_estimate`, `SecondDerivativeBound.second_derivative_bound` | Proved |
 | Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved |
 
@@ -273,6 +278,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/SecondDerivativeBound.lean` | Bound (2.6) on the second derivative |
 | `CaputoDiffEq/GradedSystems.lean` | Lemma 7.1 for systems |
 | `CaputoDiffEq/Localisation.lean` | Remark 5.4: localisation on refining prescribed meshes |
+| `CaputoDiffEq/ExistenceAndRemarks.lean` | Existence and uniqueness of solutions, Remarks 2.1, 2.4 and 2.5 |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
