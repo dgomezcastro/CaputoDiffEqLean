@@ -52,11 +52,8 @@ computes, so the error bounds hold with these quantities in place of the hypothe
 
 ## Not formalized
 
-* Finite acceptance in Theorem F.1 remains `pc_acceptance_terminates` (Acceptance.lean). The
-  acceptance rule recomputes the PC values of each trial step from the last accepted node.
-  These trials are not modelled as meshes, so the bounds on `d_k` and `H_{k-1}` for a trial of
-  length `h` remain hypotheses there; `pc_nodal_discrepancy_le` and `pcIndicator_le` prove them
-  on a mesh.
+* Finite acceptance in Theorem F.1 is in `AcceptanceTrials.lean`, which models the trial steps
+  and uses `pc_nodal_discrepancy_le` and `pcIndicator_le` on each trial.
 * Floating-point arithmetic. As in the manuscript, the stored `t_i` and `G_i` are exact real
   numbers. `pc_error_bound_of_data` does not use the PC relations, so roundoff in the
   predictor, the corrector or the acceptance decisions does not affect it.
@@ -919,8 +916,8 @@ theorem slopeMajorant_eq_integral (hα : 0 < α) (m : Mesh T) {G : ℕ → E} {G
 
 omit [NormedSpace ℝ E] in
 /-- If `|G_j| ≤ M` for `j ≤ i + 1`, as (8.6) gives, the indicator (F.1) satisfies
-`H_i ≤ 2 L_u M K_{α+1}(h_i/2) + L_t h_i/2`. This is the bound on `H_{k-1}` that
-`pc_acceptance_terminates` assumes for a trial of length `h`. -/
+`H_i ≤ 2 L_u M K_{α+1}(h_i/2) + L_t h_i/2`. `AcceptanceTrials.trialIndicator_le` applies it
+to each trial step of the acceptance rule. -/
 lemma pcIndicator_le {Lu Lt M : ℝ} (hα : 0 < α) (hLu : 0 ≤ Lu) {t : ℕ → ℝ} {G : ℕ → E}
     {i : ℕ} (hti : t i ≤ t (i + 1)) (hG : ∀ j ≤ i + 1, ‖G j‖ ≤ M) :
     pcIndicator α Lu Lt t G i ≤
@@ -981,8 +978,8 @@ theorem pc_nodal_discrepancy [CompleteSpace E] (hα : 0 < α) (m : Mesh T) {f : 
   rw [heq, norm_smul, hw, Real.norm_of_nonneg hw0, hG k hk, add_comm 2 α]
 
 /-- Under (8.6), `|f(U_k, t_k)| ≤ M` and `|f(V^P_k, t_k)| ≤ M`, the nodal discrepancy of the PC
-values satisfies `d_k ≤ 2 M h_{k-1}^α/Γ(2+α)`. This is the bound on `d_k` that
-`pc_acceptance_terminates` assumes for a trial of length `h`. -/
+values satisfies `d_k ≤ 2 M h_{k-1}^α/Γ(2+α)`. `AcceptanceTrials.norm_trialApprox_sub_le`
+applies it to each trial step of the acceptance rule. -/
 theorem pc_nodal_discrepancy_le [CompleteSpace E] {M : ℝ} (hα : 0 < α) (m : Mesh T)
     {f : E → ℝ → E} {u0 : E} {U G : ℕ → E} {Ghat Uhat : ℝ → E} (hU : IsPCSolution α m f u0 U)
     (hG : ∀ i ≤ m.N, G i = f (U i) (m.t i))

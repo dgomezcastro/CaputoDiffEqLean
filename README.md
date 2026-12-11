@@ -173,7 +173,8 @@ axioms of its own.
 | Theorem F.1, error bounds | `ComputableBounds.pc_error_bound_computable` | Proved |
 | Theorem F.1, error bounds from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `pc_error_bound` | Proved |
 | Theorem F.1, the tests (F.2) give the tolerance | `ComputableBounds.pc_acceptance_error_computable`, `pc_acceptance_tolerance` | Proved |
-| Theorem F.1, finite acceptance | `pc_acceptance_terminates` | Proved |
+| Theorem F.1, finite acceptance: the rule, with trials recomputed from the last accepted node, reaches `T`, and its errors are at most `tol` | `AcceptanceTrials.run_reaches_T`, `AcceptanceTrials.pc_acceptance_rule` | Proved |
+| Theorem F.1, finite acceptance from bounds on each trial | `pc_acceptance_terminates` | Proved |
 | Appendix F, verification of computed trajectories | `ComputableBounds.pc_error_bound_of_data` | Proved |
 
 Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a bound on
@@ -222,11 +223,8 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable.
 * **Lemmas 8.1 and 8.5** are proved for finite `ε` and `Δt_max`.
-* **Finite acceptance in Theorem F.1.** The bounds `d_k ≤ 2M h^α/Γ(2+α)` and
-  `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` that (8.6) gives for a trial of length `h` are
-  hypotheses of `pc_acceptance_terminates`. `ComputableBounds.pc_nodal_discrepancy_le` and
-  `ComputableBounds.pcIndicator_le` prove them on a cell of a mesh, but the trial steps,
-  which are recomputed from the last accepted node, are not modelled as meshes.
+* **Finite acceptance in Theorem F.1** assumes (8.6) at every trial and also
+  `|f(u₀, 0)| ≤ M` at the initial node, which is not a trial; the manuscript now states this.
 * **Computations in Appendices C, D and E.** The Padé approximants, the Chebyshev
   interpolant `w`, the interval-arithmetic bounds, the choice of rates and weights for the
   factor kernels and the measured errors are not formalized. The error bound of Appendix C
@@ -279,6 +277,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/GradedSystems.lean` | Lemma 7.1 for systems |
 | `CaputoDiffEq/Localisation.lean` | Remark 5.4: localisation on refining prescribed meshes |
 | `CaputoDiffEq/ExistenceAndRemarks.lean` | Existence and uniqueness of solutions, Remarks 2.1, 2.4 and 2.5 |
+| `CaputoDiffEq/AcceptanceTrials.lean` | Theorem F.1: the acceptance rule with its trial steps |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
