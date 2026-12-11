@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 2 results that are stated but not yet proved.
+warning for the one result that is stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -99,7 +99,7 @@ assumption beyond Lean's standard axioms. "Stated" means stated with `sorry`.
 | Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved from 2.2 |
 | Corollary 6.4 and Theorem 6.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
 | Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved from 2.2 |
-| Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Stated |
+| Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved from 2.2 |
 | Theorem 6.9 (AM2) | `am2_derivatives` | Proved from 2.2 |
 | Theorem 6.10 (PC): slope bound and convergence | `pc_derivatives` | Proved from 2.2 |
 | Theorem 6.10 (PC): second differences on smooth meshes | `pc_secondDiffBound_smooth` | Stated |
@@ -167,10 +167,10 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 
 ## What the remaining proofs need
 
-* **Theorem 6.7 and the last part of Theorem 6.10.** Second differences on smoothly graded
-  meshes, for AB1 and for the predictor–corrector. Both split the history as in Appendix B
-  and need Taylor expansions of the mesh map; for PC, the second differences of the AB1
-  predictor also enter through the endpoint weight.
+* **The last part of Theorem 6.10.** The second-difference bound for the
+  predictor–corrector on smoothly graded meshes. It needs the second differences of the
+  AB1 predictor on such meshes, which enter through the endpoint weight, and can follow the
+  split-history argument of the proof of Theorem 6.7.
 
 ## Files
 
