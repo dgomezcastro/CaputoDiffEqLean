@@ -8,7 +8,8 @@ import CaputoDiffEq.Weights
 * `summable_mittagLeffler` proves that the Mittag-Leffler series converges, and
   `mittagLeffler_le_mittagLeffler` that `E_α` is nondecreasing on `[0, ∞)`.
 * `fractional_gronwall` is Lemma A.1, the fractional Grönwall inequality with the
-  Mittag-Leffler function. It is stated only.
+  Mittag-Leffler function. It is proved by iterating the inequality
+  (`fractional_gronwall_partial_sum`), with the Beta integral at each step.
 -/
 
 open Real Finset
@@ -223,18 +224,160 @@ theorem mittagLeffler_le_mittagLeffler {α : ℝ} (hα : 0 < α) {x y : ℝ} (hx
     Gamma_pos_of_pos (by have := mul_nonneg (Nat.cast_nonneg j) hα.le; linarith)
   exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hx hxy j) hΓ.le
 
+/-- One step of the Mittag-Leffler series: for `t ≥ 0`,
+`c ∫₀ᵗ (c s^α)^k / Γ(1 + kα) · K_α(t - s) ds = (c t^α)^(k+1) / Γ(1 + (k+1)α)`. -/
+theorem mul_integral_mittagLeffler_term_mul_kernel {α : ℝ} (hα : 0 < α) (c : ℝ) (k : ℕ)
+    {t : ℝ} (ht : 0 ≤ t) :
+    c * ∫ s in (0 : ℝ)..t, (c * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s) =
+      (c * t ^ α) ^ (k + 1) / Gamma (1 + (k + 1 : ℕ) * α) := by
+  rcases eq_or_lt_of_le ht with rfl | htpos
+  · simp [zero_rpow hα.ne']
+  · have hk : (0 : ℝ) ≤ k * α := mul_nonneg (Nat.cast_nonneg k) hα.le
+    have hΓ : Gamma (1 + k * α) ≠ 0 := (Gamma_pos_of_pos (by linarith)).ne'
+    have hcongr : Set.EqOn (fun s => (c * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s))
+        (fun s => c ^ k / Gamma (1 + k * α) * (kernel α (t - s) * s ^ (k * α)))
+        (Set.uIcc 0 t) := by
+      intro s hs
+      rw [Set.uIcc_of_le ht] at hs
+      simp only
+      rw [mul_pow, ← rpow_natCast (s ^ α), ← rpow_mul hs.1, mul_comm α]
+      ring
+    rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const_mul,
+      integral_kernel_mul_rpow hα (by linarith) htpos]
+    have h1 : (k : ℝ) * α + 1 = 1 + k * α := by ring
+    have h2 : α + k * α + 1 = 1 + ((k + 1 : ℕ) : ℝ) * α := by push_cast; ring
+    have h3 : α * ((k + 1 : ℕ) : ℝ) = α + k * α := by push_cast; ring
+    rw [h1, h2, mul_pow, ← rpow_natCast (t ^ α), ← rpow_mul ht, h3]
+    field_simp
+    ring
+
+/-- The iterated form of Lemma A.1: if `0 ≤ M` bounds `u` on `[0, T]`, then for each `n`
+and each `t ∈ [0, T]`,
+`u(t) ≤ a(t) ∑_{k<n} (g(t) t^α)^k / Γ(1 + kα) + M (g(t) t^α)^n / Γ(1 + nα)`. -/
+theorem fractional_gronwall_partial_sum {α T M : ℝ} (hα0 : 0 < α) {u a g : ℝ → ℝ}
+    (hu : ContinuousOn u (Set.Icc 0 T)) (huM : ∀ t ∈ Set.Icc 0 T, u t ≤ M) (hM0 : 0 ≤ M)
+    (ha : MonotoneOn a (Set.Icc 0 T)) (ha0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ a t)
+    (hg : MonotoneOn g (Set.Icc 0 T)) (hg0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ g t)
+    (h : ∀ t ∈ Set.Icc 0 T, u t ≤ a t + g t * ∫ s in (0 : ℝ)..t, u s * kernel α (t - s))
+    (n : ℕ) :
+    ∀ t ∈ Set.Icc 0 T, u t ≤ a t * ∑ k ∈ range n, (g t * t ^ α) ^ k / Gamma (1 + k * α) +
+      M * ((g t * t ^ α) ^ n / Gamma (1 + n * α)) := by
+  have hΓpos : ∀ k : ℕ, 0 < Gamma (1 + k * α) := fun k => Gamma_pos_of_pos (by positivity)
+  induction n with
+  | zero =>
+    intro t ht
+    simpa using huM t ht
+  | succ n ih =>
+    intro t ht
+    -- The bound of the induction hypothesis with `a` and `g` frozen at `t`.
+    set B : ℝ → ℝ := fun s => a t * ∑ k ∈ range n, (g t * s ^ α) ^ k / Gamma (1 + k * α) +
+      M * ((g t * s ^ α) ^ n / Gamma (1 + n * α)) with hB
+    have hBcont : Continuous B := by
+      simp only [hB]
+      fun_prop
+    have hsub : Set.uIcc 0 t ⊆ Set.Icc 0 T := by
+      rw [Set.uIcc_of_le ht.1]; exact Set.Icc_subset_Icc le_rfl ht.2
+    have hint1 : IntervalIntegrable (fun s => u s * kernel α (t - s)) MeasureTheory.volume 0 t :=
+      (intervalIntegrable_kernel hα0 t 0 t).continuousOn_mul (hu.mono hsub)
+    have hint2 : IntervalIntegrable (fun s => B s * kernel α (t - s)) MeasureTheory.volume 0 t :=
+      (intervalIntegrable_kernel hα0 t 0 t).continuousOn_mul hBcont.continuousOn
+    -- For `0 ≤ s ≤ t`, the induction hypothesis at `s` is bounded by `B s`.
+    have hpt : ∀ s ∈ Set.Icc 0 t, u s * kernel α (t - s) ≤ B s * kernel α (t - s) := by
+      intro s hs
+      have hsT : s ∈ Set.Icc 0 T := ⟨hs.1, hs.2.trans ht.2⟩
+      refine mul_le_mul_of_nonneg_right ((ih s hsT).trans ?_)
+        (kernel_nonneg hα0 (sub_nonneg.mpr hs.2))
+      have hsα : 0 ≤ s ^ α := rpow_nonneg hs.1 α
+      have hz : 0 ≤ g s * s ^ α := mul_nonneg (hg0 s hsT) hsα
+      have hzz : g s * s ^ α ≤ g t * s ^ α := mul_le_mul_of_nonneg_right (hg hsT ht hs.2) hsα
+      have hpow : ∀ k : ℕ, (g s * s ^ α) ^ k / Gamma (1 + k * α) ≤
+          (g t * s ^ α) ^ k / Gamma (1 + k * α) :=
+        fun k => div_le_div_of_nonneg_right (pow_le_pow_left₀ hz hzz k) (hΓpos k).le
+      have hS0 : 0 ≤ ∑ k ∈ range n, (g s * s ^ α) ^ k / Gamma (1 + k * α) :=
+        Finset.sum_nonneg fun k _ => div_nonneg (pow_nonneg hz k) (hΓpos k).le
+      have hSle : ∑ k ∈ range n, (g s * s ^ α) ^ k / Gamma (1 + k * α) ≤
+          ∑ k ∈ range n, (g t * s ^ α) ^ k / Gamma (1 + k * α) :=
+        Finset.sum_le_sum fun k _ => hpow k
+      have h1 := mul_le_mul (ha hsT ht hs.2) hSle hS0 (ha0 t ht)
+      have h2 := mul_le_mul_of_nonneg_left (hpow n) hM0
+      simp only [hB]
+      linarith
+    have hmono := intervalIntegral.integral_mono_on ht.1 hint1 hint2 hpt
+    -- The integral of `B` against the kernel, term by term.
+    have hcont : ∀ k : ℕ, Continuous fun s : ℝ => (g t * s ^ α) ^ k / Gamma (1 + k * α) := by
+      intro k; fun_prop
+    have hintk : ∀ k : ℕ, IntervalIntegrable
+        (fun s => (g t * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s))
+        MeasureTheory.volume 0 t :=
+      fun k => (intervalIntegrable_kernel hα0 t 0 t).continuousOn_mul (hcont k).continuousOn
+    have hfun : (fun s => B s * kernel α (t - s)) = fun s =>
+        a t * ∑ k ∈ range n, (g t * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s) +
+          M * ((g t * s ^ α) ^ n / Gamma (1 + n * α) * kernel α (t - s)) := by
+      funext s
+      simp only [hB]
+      rw [← Finset.sum_mul (range n) (fun k => (g t * s ^ α) ^ k / Gamma (1 + k * α))
+        (kernel α (t - s))]
+      ring
+    have hsumint : IntervalIntegrable
+        (fun s => ∑ k ∈ range n, (g t * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s))
+        MeasureTheory.volume 0 t := by
+      have := IntervalIntegrable.sum (range n) (fun k _ => hintk k)
+      convert this using 1
+      funext s
+      simp [Finset.sum_apply]
+    have e1 : ∀ k : ℕ, g t * ∫ s in (0 : ℝ)..t,
+        (g t * s ^ α) ^ k / Gamma (1 + k * α) * kernel α (t - s) =
+          (g t * t ^ α) ^ (k + 1) / Gamma (1 + (k + 1 : ℕ) * α) :=
+      fun k => mul_integral_mittagLeffler_term_mul_kernel hα0 (g t) k ht.1
+    have heval : g t * ∫ s in (0 : ℝ)..t, B s * kernel α (t - s) =
+        a t * ∑ k ∈ range n, (g t * t ^ α) ^ (k + 1) / Gamma (1 + (k + 1 : ℕ) * α) +
+          M * ((g t * t ^ α) ^ (n + 1) / Gamma (1 + (n + 1 : ℕ) * α)) := by
+      rw [hfun, intervalIntegral.integral_add (hsumint.const_mul _) ((hintk n).const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+        intervalIntegral.integral_finsetSum (fun k _ => hintk k)]
+      simp only [← e1]
+      rw [← Finset.mul_sum]
+      ring
+    have hstep := mul_le_mul_of_nonneg_left hmono (hg0 t ht)
+    calc u t ≤ a t + g t * ∫ s in (0 : ℝ)..t, u s * kernel α (t - s) := h t ht
+      _ ≤ a t + g t * ∫ s in (0 : ℝ)..t, B s * kernel α (t - s) := by linarith
+      _ = a t + (a t * ∑ k ∈ range n, (g t * t ^ α) ^ (k + 1) / Gamma (1 + (k + 1 : ℕ) * α) +
+            M * ((g t * t ^ α) ^ (n + 1) / Gamma (1 + (n + 1 : ℕ) * α))) := by rw [heval]
+      _ = a t * ∑ k ∈ range (n + 1), (g t * t ^ α) ^ k / Gamma (1 + k * α) +
+            M * ((g t * t ^ α) ^ (n + 1) / Gamma (1 + (n + 1 : ℕ) * α)) := by
+          rw [Finset.sum_range_succ' _ n]
+          simp only [pow_zero, Nat.cast_zero, zero_mul, add_zero, Gamma_one, div_one]
+          ring
+
+set_option linter.unusedVariables false in
 /-- **Lemma A.1** (fractional Grönwall inequality). If `0 ≤ u` is continuous,
 `a, g ≥ 0` are bounded and nondecreasing and
 `u(t) ≤ a(t) + g(t) ∫₀ᵗ u(s) K_α(t - s) ds` on `[0, T]`, then
 `u(t) ≤ a(t) E_α(g(t) t^α)`.
 
-Stated only: the proof iterates the inequality using `K_β * K_γ = K_{β+γ}`. -/
+The proof lets `n → ∞` in `fractional_gronwall_partial_sum`. It uses neither `α < 1` nor
+`0 ≤ u`. -/
 theorem fractional_gronwall {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {u a g : ℝ → ℝ}
     (hu : ContinuousOn u (Set.Icc 0 T)) (hu0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ u t)
     (ha : MonotoneOn a (Set.Icc 0 T)) (ha0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ a t)
     (hg : MonotoneOn g (Set.Icc 0 T)) (hg0 : ∀ t ∈ Set.Icc 0 T, 0 ≤ g t)
     (h : ∀ t ∈ Set.Icc 0 T, u t ≤ a t + g t * ∫ s in (0 : ℝ)..t, u s * kernel α (t - s)) :
     ∀ t ∈ Set.Icc 0 T, u t ≤ a t * mittagLeffler α (g t * t ^ α) := by
-  sorry
+  -- `u` is bounded on the compact interval `[0, T]`.
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hu
+  have huM : ∀ t ∈ Set.Icc 0 T, u t ≤ max C 0 := fun t ht =>
+    (Real.le_norm_self (u t)).trans ((hC t ht).trans (le_max_left C 0))
+  intro t ht
+  -- The partial sums converge to `E_α(g(t) t^α)` and the remainder terms tend to `0`.
+  have hsum := summable_mittagLeffler hα0 (g t * t ^ α)
+  have hlim : Filter.Tendsto (fun n : ℕ =>
+      a t * ∑ k ∈ range n, (g t * t ^ α) ^ k / Gamma (1 + k * α) +
+        max C 0 * ((g t * t ^ α) ^ n / Gamma (1 + n * α))) Filter.atTop
+      (nhds (a t * mittagLeffler α (g t * t ^ α) + max C 0 * 0)) :=
+    (hsum.hasSum.tendsto_sum_nat.const_mul (a t)).add
+      (hsum.tendsto_atTop_zero.const_mul (max C 0))
+  rw [mul_zero, add_zero] at hlim
+  exact ge_of_tendsto' hlim fun n =>
+    fractional_gronwall_partial_sum hα0 hu huM (le_max_right C 0) ha ha0 hg hg0 h n t ht
 
 end CaputoDiffEq
