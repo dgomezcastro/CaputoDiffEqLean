@@ -9,7 +9,7 @@ The error bounds of Corollary 8.4 and Theorem F.1 share one argument. Let
 Volterra inequality, and Lemma A.1 gives `‖Û - u‖_∞ ≤ E_α(L_u T^α) K_{α+1}(T) D`.
 
 * `volterra_defect_error` proves this bound from Lemma A.1 (`fractional_gronwall`) and
-  the monotonicity of `E_α` (`mittagLeffler_le_mittagLeffler`), both stated only.
+  the monotonicity of `E_α` (`mittagLeffler_le_mittagLeffler`, in Gronwall.lean).
 * `Mesh.exists_cell` finds the cell containing a time in `[0, T)`.
 * `integral_kernel_piecewise` shows that integrating a piecewise constant forcing
   against `K_α(t_k - s)` gives the AB1 sum, so the continuous AB1 approximation
@@ -25,14 +25,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 lemma mittagLeffler_nonneg (hα : 0 < α) {z : ℝ} (hz : 0 ≤ z) : 0 ≤ mittagLeffler α z :=
   tsum_nonneg fun j => div_nonneg (pow_nonneg hz j)
     (Gamma_pos_of_pos (by have := mul_nonneg (Nat.cast_nonneg j) hα.le; linarith)).le
-
-/-- The Mittag-Leffler function is nondecreasing on `[0, ∞)`.
-
-Stated only: the series is compared term by term, which needs its summability, and
-summability rests on the growth of `Γ(1 + jα)`. -/
-theorem mittagLeffler_le_mittagLeffler (hα : 0 < α) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
-    mittagLeffler α x ≤ mittagLeffler α y := by
-  sorry
 
 /-- **Defect to error.** Let `u` solve the Volterra equation and let
 `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ĝ(s) ds` be continuous on `[0, T]`. If `f(·, s)` is

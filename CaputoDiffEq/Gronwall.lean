@@ -5,10 +5,10 @@ import CaputoDiffEq.Weights
 
 * `discrete_gronwall_split` is Lemma A.2, the discrete Grönwall inequality with a
   split history. It is proved in full.
+* `summable_mittagLeffler` proves that the Mittag-Leffler series converges, and
+  `mittagLeffler_le_mittagLeffler` that `E_α` is nondecreasing on `[0, ∞)`.
 * `fractional_gronwall` is Lemma A.1, the fractional Grönwall inequality with the
-  Mittag-Leffler function. It is stated; its proof needs the convolution identity
-  `K_β * K_γ = K_{β+γ}` and the convergence of the Mittag-Leffler series, which are
-  not yet available here.
+  Mittag-Leffler function. It is stated only.
 -/
 
 open Real Finset
@@ -164,6 +164,64 @@ theorem discrete_gronwall_split {N : ℕ} {t : ℕ → ℝ} (ht0 : t 0 = 0)
 
 /-- The Mittag-Leffler function `E_α(z) = ∑_{j ≥ 0} z^j / Γ(1 + jα)`. -/
 noncomputable def mittagLeffler (α z : ℝ) : ℝ := ∑' j : ℕ, z ^ j / Gamma (1 + j * α)
+
+/-- For `s ≥ 1` and `y > 0`, `y^(s-1) e^(-y) ≤ Γ(s)`: restrict the Euler integral to `(y, ∞)`,
+where `x^(s-1) ≥ y^(s-1)`. -/
+lemma rpow_mul_exp_neg_le_Gamma {s y : ℝ} (hs : 1 ≤ s) (hy : 0 < y) :
+    y ^ (s - 1) * exp (-y) ≤ Gamma s := by
+  rw [Gamma_eq_integral (by linarith)]
+  have hint := GammaIntegral_convergent (s := s) (by linarith)
+  calc y ^ (s - 1) * exp (-y) = ∫ x in Set.Ioi y, exp (-x) * y ^ (s - 1) := by
+        rw [MeasureTheory.integral_mul_const, integral_exp_neg_Ioi, mul_comm]
+    _ ≤ ∫ x in Set.Ioi y, exp (-x) * x ^ (s - 1) := by
+        apply MeasureTheory.setIntegral_mono_on
+        · exact (integrableOn_exp_neg_Ioi y).mul_const _
+        · exact hint.mono_set (Set.Ioi_subset_Ioi hy.le)
+        · exact measurableSet_Ioi
+        · intro x hx
+          apply mul_le_mul_of_nonneg_left _ (exp_pos _).le
+          exact rpow_le_rpow hy.le (le_of_lt hx) (by linarith)
+    _ ≤ ∫ x in Set.Ioi 0, exp (-x) * x ^ (s - 1) := by
+        apply MeasureTheory.setIntegral_mono_set hint
+        · filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with x hx
+          exact mul_nonneg (exp_pos _).le (rpow_nonneg (le_of_lt hx) _)
+        · exact (Set.Ioi_subset_Ioi hy.le).eventuallySubset
+
+/-- The Mittag-Leffler series converges for every real argument. With `y^α = |z| + 1`,
+`Γ(1 + jα) ≥ (|z| + 1)^j e^(-y)`, so the terms are bounded by a geometric series. -/
+theorem summable_mittagLeffler {α : ℝ} (hα : 0 < α) (z : ℝ) :
+    Summable (fun j : ℕ => z ^ j / Gamma (1 + j * α)) := by
+  set y : ℝ := (|z| + 1) ^ (1 / α) with hy
+  have hz1 : 0 < |z| + 1 := by positivity
+  have hy0 : 0 < y := rpow_pos_of_pos hz1 _
+  have hyα : y ^ α = |z| + 1 := by
+    rw [hy, ← rpow_mul hz1.le, one_div_mul_cancel hα.ne', rpow_one]
+  set r : ℝ := |z| / (|z| + 1) with hr
+  have hr0 : 0 ≤ r := by positivity
+  have hr1 : r < 1 := by rw [hr, div_lt_one hz1]; linarith
+  refine Summable.of_norm_bounded ((summable_geometric_of_lt_one hr0 hr1).mul_left (exp y)) ?_
+  intro j
+  have hjα : 0 ≤ (j : ℝ) * α := mul_nonneg (Nat.cast_nonneg j) hα.le
+  have hΓ : 0 < Gamma (1 + j * α) := Gamma_pos_of_pos (by linarith)
+  have hlow := rpow_mul_exp_neg_le_Gamma (s := 1 + j * α) (by linarith) hy0
+  have hpow : y ^ (1 + j * α - 1) = (|z| + 1) ^ j := by
+    rw [add_sub_cancel_left, mul_comm, rpow_mul hy0.le, hyα, rpow_natCast]
+  rw [hpow] at hlow
+  rw [norm_div, norm_pow, Real.norm_eq_abs, Real.norm_of_nonneg hΓ.le, div_le_iff₀ hΓ]
+  calc |z| ^ j = exp y * r ^ j * ((|z| + 1) ^ j * exp (-y)) := by
+        rw [hr, div_pow, exp_neg]
+        field_simp
+    _ ≤ exp y * r ^ j * Gamma (1 + j * α) := by gcongr
+
+/-- The Mittag-Leffler function is nondecreasing on `[0, ∞)`: compare the two series term by
+term, using `summable_mittagLeffler`. -/
+theorem mittagLeffler_le_mittagLeffler {α : ℝ} (hα : 0 < α) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
+    mittagLeffler α x ≤ mittagLeffler α y := by
+  refine Summable.tsum_le_tsum (fun j => ?_) (summable_mittagLeffler hα x)
+    (summable_mittagLeffler hα y)
+  have hΓ : 0 < Gamma (1 + j * α) :=
+    Gamma_pos_of_pos (by have := mul_nonneg (Nat.cast_nonneg j) hα.le; linarith)
+  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hx hxy j) hΓ.le
 
 /-- **Lemma A.1** (fractional Grönwall inequality). If `0 ≤ u` is continuous,
 `a, g ≥ 0` are bounded and nondecreasing and
