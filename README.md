@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 18 results that are stated but not yet proved.
+warning for each of the 14 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -57,10 +57,8 @@ list contains `CaputoDiffEq.regularity`.
 
 ## Status of the results
 
-"Proved" means proved in Lean without `sorry`. "Proved from A.1" means proved, but the
-proof uses two stated results: Lemma A.1 and the monotonicity of the Mittag-Leffler
-function (`mittagLeffler_le_mittagLeffler`). "Trusted" means a published result taken as
-an axiom. "Stated" means stated with `sorry`.
+"Proved" means proved in Lean without `sorry`. "Trusted" means a published result taken
+as an axiom. "Stated" means stated with `sorry`.
 
 ### Section 2: the continuous problem
 
@@ -77,7 +75,7 @@ an axiom. "Stated" means stated with `sorry`.
 | AB1 weights as kernel integrals, row sums | `ab1Weight_eq_integral`, `Mesh.sum_ab1Weight`, `Mesh.ab1Weight_nonneg` | Proved |
 | AM2 weights (3.6), row sums, diagonal weight (3.7) | `Mesh.sum_am2Weight`, `Mesh.am2Weight_nonneg`, `Mesh.am2Right_diag` | Proved |
 | Lemma 3.1 (AB1 consistency) | `ab1_consistency` | Proved |
-| Lemma 3.4 (AM2 consistency) | `am2_consistency` | Stated |
+| Lemma 3.4 (AM2 consistency) | `am2_consistency` | Proved |
 | Inequality (3.11) (PC consistency) | `pc_consistency` | Proved |
 
 ### Section 5: stability
@@ -120,22 +118,23 @@ an axiom. "Stated" means stated with `sorry`.
 | Lemma 8.1 (finite termination of adaptive AB1) | `ab1_adaptive_terminates` | Proved |
 | Theorem 8.2, nodal error for Hölder forcing | `ab1_error_holder` | Proved |
 | Theorem 8.2, bound (8.4) | `adaptive_ab1_error` | Proved |
-| Corollary 8.4 (error bound for an AB1 trajectory) | `ab1_trajectory_error` | Proved from A.1 |
-| Lemma 8.5 (finite termination of the PC rule) | `pc_adaptive_terminates` | Stated |
+| Corollary 8.4 (error bound for an AB1 trajectory) | `ab1_trajectory_error` | Proved |
+| Lemma 8.5 (finite termination of the PC rule) | `pc_adaptive_terminates` | Proved |
 
 ### Appendices A and F
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Lemma A.1 (fractional Grönwall) | `fractional_gronwall` | Stated |
+| Convergence of the Mittag-Leffler series, `E_α` nondecreasing on `[0, ∞)` | `summable_mittagLeffler`, `mittagLeffler_le_mittagLeffler` | Proved |
+| Beta integral `K_a * K_b = K_{a+b}` | `integral_kernel_mul_kernel`, `integral_kernel_mul_rpow` | Proved |
+| Lemma A.1 (fractional Grönwall) | `fractional_gronwall` | Proved |
 | Lemma A.2 (discrete Grönwall with a split history) | `discrete_gronwall_split` | Proved |
-| Theorem F.1, error bounds | `pc_error_bound` | Proved from A.1 |
-| Theorem F.1, the tests (F.2) give the tolerance | `pc_acceptance_tolerance`, `pc_acceptance_error` | Proved; the second from A.1 |
+| Theorem F.1, error bounds | `pc_error_bound` | Proved |
+| Theorem F.1, the tests (F.2) give the tolerance | `pc_acceptance_tolerance`, `pc_acceptance_error` | Proved |
 | Theorem F.1, finite acceptance | `pc_acceptance_terminates` | Proved |
 
 Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a bound on
-`|f(Û(s), s) - Ĝ(s)|` gives a bound on `‖Û - u‖_∞` through Lemma A.1. This lemma is proved
-from Lemma A.1 and `mittagLeffler_le_mittagLeffler`.
+`|f(Û(s), s) - Ĝ(s)|` gives a bound on `‖Û - u‖_∞` through Lemma A.1.
 
 ## Differences from the manuscript
 
@@ -165,26 +164,16 @@ from Lemma A.1 and `mittagLeffler_le_mittagLeffler`.
 
 ## What the remaining proofs need
 
-* **Mittag-Leffler function and Lemma A.1.** Mathlib has no Mittag-Leffler function, and
-  its Beta integral is stated for complex arguments. The monotonicity of `E_α` needs the
-  convergence of its series, which follows from the growth of `Γ`. Lemma A.1 follows by
-  iterating the inequality, with the Beta integral `K_α * K_{kα+1} = K_{(k+1)α+1}` at each
-  step. These two results complete Corollary 8.4 and the error bounds of Theorem F.1.
 * **Lemmas 2.3 and 2.6.** Their proofs differentiate `u(t) = u₀ + ∫₀ᵗ K_α(t - s) g(s) ds`
   after splitting the integral at `σ = (1 - θ)t`, as in (2.3), and use Theorem 2.2 for the
   a priori bound on `u'`.
-* **Lemma 3.4 and Theorem 5.3 for AM2 and PC.** No new theory is needed. The AM2 sum is
-  the integral of the piecewise linear interpolant, whose error on a cell is at most
-  `h²‖g''‖/8`. Stability uses the exponential weight when `ωh ≤ log 2`, and otherwise an
-  induction over a fixed partition of `[0, T]`.
+* **Theorem 5.3 for AM2 and PC.** Stability uses the exponential weight when
+  `ωh ≤ log 2`, and otherwise an induction over a fixed partition of `[0, T]`.
 * **Lemma 7.1.** A Hölder bound for `g`, interpolation errors on graded cells, a Beta
   integral and stability.
 * **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
   weighted norms and a comparison with `u'`, following Appendix B. This is the largest
   part.
-* **Lemma 8.5.** A contradiction argument: an infinite run has steps tending to zero, so
-  the divided differences become small and the proposed steps have a positive lower
-  bound.
 
 ## Files
 
