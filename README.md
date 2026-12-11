@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 12 results that are stated but not yet proved.
+warning for each of the 9 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -107,7 +107,7 @@ as an axiom. "Stated" means stated with `sorry`.
 | Result | Lean name | Status |
 | --- | --- | --- |
 | Graded mesh step bounds used in Lemma 7.1 | `gradedMesh.h_zero`, `gradedMesh.h_le`, `gradedMesh.t_succ_le` | Proved |
-| Lemma 7.1 (AB1, AM2, PC) | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Stated |
+| Lemma 7.1 (AB1, AM2, PC) | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved |
 | Corollary 7.2, `c_{α,σ} > 0` and the first PC error `c_{α,σ} h₀^{α+σ}` | `sharpnessConstant_pos`, `pc_first_step_error`, `pc_tpow_first_node_error` | Proved |
 | Corollary 7.2, gradings below `r_*` lose the order `1 + α` | `pc_graded_not_full_order` | Proved |
 
@@ -168,8 +168,6 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Lemmas 2.3 and 2.6.** Their proofs differentiate `u(t) = u₀ + ∫₀ᵗ K_α(t - s) g(s) ds`
   after splitting the integral at `σ = (1 - θ)t`, as in (2.3), and use Theorem 2.2 for the
   a priori bound on `u'`.
-* **Lemma 7.1.** A Hölder bound for `g`, interpolation errors on graded cells, a Beta
-  integral and stability.
 * **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
   weighted norms and a comparison with `u'`, following Appendix B. This is the largest
   part.
