@@ -5,13 +5,14 @@ and derivative reconstruction for fractional Adams methods*. It uses Mathlib. Th
 are implemented in the Julia package
 [CaputoDiffEq.jl](https://github.com/dgomezcastro/CaputoDiffEq.jl).
 
-Every theorem, lemma and corollary of the manuscript is stated and proved in Lean, with no
-`sorry` and no assumption beyond Lean's standard axioms. So are the arguments of the
-appendices: the examples and remarks of Section 6 proved in Appendix B, the analytic parts of
-Appendices C, D and E, and the computable error bounds of Appendix F. The appendices also
-report computations done outside Lean, such as Padé approximants, interval-arithmetic bounds
-and measured errors. These are not formalized; where an argument uses one of their results,
-that result is a hypothesis of the Lean statement.
+Every theorem, lemma, corollary and remark of the manuscript, except the cited Theorem 2.2,
+is stated and proved in Lean, with no `sorry` and no assumption beyond Lean's standard
+axioms. So are the existence argument of Section 2, the examples of Sections 6 and 7, and the
+arguments of the appendices: the analytic parts of Appendices C, D and E, and the computable
+error bounds and the acceptance rule of Appendix F. The appendices also report computations
+done outside Lean, such as Padé approximants, interval-arithmetic bounds and measured errors.
+These are not formalized; where an argument uses one of their results, that result is a
+hypothesis of the Lean statement.
 
 As in the manuscript, the results that need the regularity of the exact solution assume it
 as the labelled hypothesis (Sol_m), `SolutionRegularity m α T u` in Lean. Theorem 2.2, which
