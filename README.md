@@ -98,6 +98,9 @@ axioms of its own.
 | Inequality (5.3) (exponentially weighted row sum) | `Mesh.sum_ab1Weight_exp_le` | Proved |
 | Theorem 5.3, AB1 with `C_s = 4e^{ωT}`, and with `C_s = 1` when `L = 0` | `ab1_zeroStable`, `ab1_zeroStable_of_const` | Proved |
 | Theorem 5.3, AM2 and PC | `am2_zeroStable`, `pc_zeroStable` | Proved |
+| Inequality (5.4) (exponentially weighted AM2 row sum) | `StabilityConstants.sum_am2Weight_exp_le` | Proved |
+| Theorem 5.3, AM2 and PC with `C_s = 4e^{ωT}` when `ωh ≤ log 2` | `StabilityConstants.am2_zeroStable_exp`, `StabilityConstants.pc_zeroStable_exp` | Proved; the proof gives `2e^{ωT}` and `(8/3)e^{ωT}` (`StabilityConstants.am2_zeroStable_two_exp`, `StabilityConstants.pc_zeroStable_eight_thirds_exp`) |
+| Theorem 5.3, AM2 and PC with `C_s = 1` when `L = 0` | `StabilityConstants.am2_zeroStable_of_const`, `StabilityConstants.pc_zeroStable_of_const` | Proved |
 
 ### Section 6: convergence of derivatives
 
@@ -110,6 +113,7 @@ axioms of its own.
 | Corollary 6.4 and Theorem 6.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
 | Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved |
 | Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved |
+| Theorem 6.7, Hölder estimate on the preceding cell | `SmoothMeshHolder.ab1_smooth_mesh_holder` | Proved |
 | Theorem 6.9 (AM2) | `am2_derivatives` | Proved |
 | Theorem 6.10 (PC) | `pc_derivatives` | Proved |
 | Theorem 6.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
@@ -203,8 +207,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
   `g` that (Sol_1) gives.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
-  the cells, where the interpolant is differentiable. The Hölder part of Theorem 6.7 is
-  not stated.
+  the cells, where the interpolant is differentiable.
 * **Theorem 8.2.** The first assertion is stated at the nodes, for forcing that is
   Hölder of order `α`. The interpolation term of the bound for the interpolant is not
   formalized. Lemma 8.1 is proved for finite `ε` and `Δt_max`.
@@ -226,9 +229,6 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 * **Remark 6.8.** The expansion `V_k - V_{k-1} = -F(τ)/2 + O(τ)` is replaced by the explicit
   lower bound `CounterexamplesAB1.single_increase_secondDiff_ge`, which is what the conclusion
   uses.
-* **Theorem 5.3.** For AM2 and PC, the statements assert a constant independent of the
-  mesh, and the proofs give one through an induction over short intervals. The explicit
-  constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
 * **Lemma 7.1** is stated for scalar equations. It assumes that `g` is `C¹` on `(0, T]` for
   AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
@@ -259,6 +259,8 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/Regularity.lean` | Theorem 2.2, Lemmas 2.3 and 2.6 |
 | `CaputoDiffEq/Derivatives.lean` | Section 6: definitions, Theorems 6.1, 6.5 and 6.7, Corollaries 6.3 and 6.4 |
 | `CaputoDiffEq/DerivativesAM2PC.lean` | Theorems 6.9 and 6.10 |
+| `CaputoDiffEq/StabilityConstants.lean` | Theorem 5.3: the explicit constants for AM2 and PC, inequality (5.4) |
+| `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 6.7: the Hölder estimate |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |

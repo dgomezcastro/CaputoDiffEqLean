@@ -382,8 +382,8 @@ the computed predictors also lie in `D`, the predictor–corrector scheme is 0-s
 arbitrary meshes, with a constant that depends only on `L`, `α` and `T`. The proof gives
 `C_s = (4(1 + Q)²)^P` with `Λ = L + L² K_{α+1}(T)`, `Q = Λ K_{α+1}(T)` and
 `P = ⌊T/d⌋ + 1`, where `Λ K_{α+1}(d) = 1/2`. The manuscript also notes that, with
-`ω = (4L)^{1/α}`, the constant `4 e^{ωT}` works whenever `ω max_i h_i ≤ log 2`; that
-refinement is not formalized here. -/
+`ω = (4L)^{1/α}`, the constant `4 e^{ωT}` works whenever `ω max_i h_i ≤ log 2`; this
+is `StabilityConstants.pc_zeroStable_exp`. -/
 theorem pc_zeroStable (hα : 0 < α) {L : ℝ} (hL : 0 < L) :
     ∃ Cs : ℝ, ∀ (m : Mesh T) (f : E → ℝ → E) (u0 : E) (D : Set E),
       (∀ x ∈ D, ∀ y ∈ D, ∀ s, ‖f x s - f y s‖ ≤ L * ‖x - y‖) →
