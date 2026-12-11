@@ -15,6 +15,12 @@ import CaputoDiffEq.Derivatives
   endpoint part `a_n e_n` with a discrete product rule in the mesh variable.
 
 Nodal convergence uses Theorem 5.3 applied to a Lipschitz extension of `f(·, s)`.
+
+The regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
+which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 (the axiom `regularity`)
+provides it, but no proof here uses that axiom: Theorems 6.9 and 6.10 assume (Reg) and
+(Sol_1). The bounds on the second divided differences (`am2_secondDiffBound` and
+`pc_secondDiffBound_smooth`) need only (Reg).
 -/
 
 open Real Set Filter Topology MeasureTheory Finset
@@ -1464,15 +1470,14 @@ theorem am2_slopeBound_eventually [CompleteSpace E] (hα0 : 0 < α) (hα1 : α <
 
 variable [FiniteDimensional ℝ E]
 
-/-- Consequences of Theorem 2.2 with `m = 1`: `u` is differentiable on `(0, T)`,
-`|u'(s)| ≤ C s^{α-1}`, and `u'` is uniformly continuous on `(δ, T)` for each `δ > 0`. -/
-lemma regularity_consequences (hα0 : 0 < α) (hα1 : α < 1) {f : E → ℝ → E} {u0 : E}
-    {u : ℝ → E} {Q : Set E} (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
+omit [FiniteDimensional ℝ E] in
+/-- Consequences of (Sol_1): `u` is differentiable on `(0, T)`, `|u'(s)| ≤ C s^{α-1}`, and
+`u'` is uniformly continuous on `(δ, T)` for each `δ > 0`. -/
+lemma regularity_consequences {u : ℝ → E} (hsol : SolutionRegularity 1 α T u) :
     (∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s) ∧
       (∃ C, ∀ s ∈ Ioo 0 T, ‖deriv u s‖ ≤ C * s ^ (α - 1)) ∧
       (∀ δ > 0, UniformContinuousOn (deriv u) (Ioo δ T)) := by
-  obtain ⟨hC1, C, hC⟩ := regularity hα0 hα1 le_rfl hu (regularityHyp_of_regHyp hreg huQ)
+  obtain ⟨hC1, C, hC⟩ := hsol
   have hnhds : ∀ s ∈ Ioo 0 T, Ioc 0 T ∈ 𝓝 s := fun s hs =>
     Filter.mem_of_superset (isOpen_Ioo.mem_nhds hs) Ioo_subset_Ioc_self
   have hdiff : ∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s := fun s hs =>
@@ -1685,10 +1690,11 @@ lemma Mesh.weighted_slope_am2Quad_sub_leading_le [CompleteSpace E] (m : Mesh T) 
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.9, convergence of derivatives** for AM2. -/
+/-- **Theorem 6.9, convergence of derivatives** for AM2, under (Reg) and (Sol_1). -/
 theorem am2_derivativeConvergence (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
+    (hsol : SolutionRegularity 1 α T u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
     (hU : ∀ ℓ, IsAM2Solution α (ms ℓ) f u0 (U ℓ)) (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, U ℓ n ∈ Q) :
     DerivativeConvergence α ms U u := by
@@ -1699,7 +1705,7 @@ theorem am2_derivativeConvergence (hα0 : 0 < α) (hα1 : α < 1)
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
   have hslope := am2_slopeBound_eventually hα0 hα1 hQ hQb hreg hu0Q hrefine hU hUQ
   have hnodal := am2_nodal_convergence hα0 hQ hreg hu huQ hrefine hU hUQ
-  obtain ⟨hdiff, ⟨Cu, hCu⟩, huc⟩ := regularity_consequences hα0 hα1 hreg hu huQ
+  obtain ⟨hdiff, ⟨Cu, hCu⟩, huc⟩ := regularity_consequences hsol
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz_am2 hQ
   have hequi : ∀ δ > 0, ∀ ε > 0, ∃ ρ > 0, ∀ᶠ ℓ in atTop, ∀ i < (ms ℓ).N, ∀ j < (ms ℓ).N,
       δ ≤ (ms ℓ).t i → δ ≤ (ms ℓ).t j → |(ms ℓ).t i - (ms ℓ).t j| ≤ ρ →
@@ -1910,10 +1916,11 @@ theorem correctedConvergence_of_near {f : E → ℝ → E} {u0 : E} {u : ℝ →
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.9, corrected reconstruction** for AM2. -/
+/-- **Theorem 6.9, corrected reconstruction** for AM2, under (Reg) and (Sol_1). -/
 theorem am2_correctedConvergence (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
+    (hsol : SolutionRegularity 1 α T u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
     (hU : ∀ ℓ, IsAM2Solution α (ms ℓ) f u0 (U ℓ)) (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, U ℓ n ∈ Q) :
     CorrectedConvergence α ms U u (leadingTerm α f u0) := by
@@ -1927,8 +1934,8 @@ theorem am2_correctedConvergence (hα0 : 0 < α) (hα1 : α < 1)
     have := hu.2.2 0 ⟨le_rfl, hT0⟩
     simpa using this
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
-  have hDC := am2_derivativeConvergence hα0 hα1 hQ hQb hreg hu huQ hrefine hU hUQ
-  have hasym := (initial_asymptotics hα0 hα1 hT hu (regularityHyp_of_regHyp hreg huQ)).1
+  have hDC := am2_derivativeConvergence hα0 hα1 hQ hQb hreg hu hsol huQ hrefine hU hUQ
+  have hasym := (initial_asymptotics hα0 hα1 hT hu (c1NearGraph_of_regHyp hreg huQ) hsol).1
   obtain ⟨C₁, hC₁⟩ := am2_slopeBound_eventually hα0 hα1 hQ hQb hreg hu0Q hrefine hU hUQ
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz_am2 hQ
   set CH := L * T ^ (1 - α) + L * max C₁ 0 with hCH
@@ -3411,10 +3418,11 @@ theorem am2_secondDiffBound (hα0 : 0 < α) (hα1 : α < 1)
   rw [m.secondDiff_eq_of_slope_eq hsl hk1 hk]
   exact key k hk1 hk
 
-/-- **Theorem 6.9** (derivatives of AM2). -/
+/-- **Theorem 6.9** (derivatives of AM2), under (Reg) and (Sol_1). -/
 theorem am2_derivatives_proof (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
+    (hsol : SolutionRegularity 1 α T u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
     (hU : ∀ ℓ, IsAM2Solution α (ms ℓ) f u0 (U ℓ)) (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, U ℓ n ∈ Q) :
     (∃ C, ∀ᶠ ℓ in atTop, SlopeBound α (ms ℓ) (U ℓ) C) ∧
@@ -3428,8 +3436,8 @@ theorem am2_derivatives_proof (hα0 : 0 < α) (hα1 : α < 1)
     simpa using this
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
   exact ⟨am2_slopeBound_eventually hα0 hα1 hQ hQb hreg hu0Q hrefine hU hUQ,
-    am2_derivativeConvergence hα0 hα1 hQ hQb hreg hu huQ hrefine hU hUQ,
-    am2_correctedConvergence hα0 hα1 hQ hQb hreg hu huQ hrefine hU hUQ,
+    am2_derivativeConvergence hα0 hα1 hQ hQb hreg hu hsol huQ hrefine hU hUQ,
+    am2_correctedConvergence hα0 hα1 hQ hQb hreg hu hsol huQ hrefine hU hUQ,
     am2_secondDiffBound hα0 hα1 hQ hQb hreg hu huQ hrefine hU hUQ⟩
 
 end CaputoDiffEq
@@ -4294,11 +4302,12 @@ lemma Mesh.pc_endpoint_slope_le [CompleteSpace E] (m : Mesh T) (hα0 : 0 < α) (
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.10, convergence of derivatives** for the predictor–corrector. -/
+/-- **Theorem 6.10, convergence of derivatives** for the predictor–corrector, under (Reg),
+(Sol_1) and (6.8). -/
 theorem pc_derivativeConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hpast : ∀ ℓ, ∀ i < (ms ℓ).N, ∀ j ≤ i, (ms ℓ).h j ≤ B * (ms ℓ).h i)
     (hrefine : Refining ms)
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, pcSeq α (ms ℓ).t f u0 n ∈ Q ∧
@@ -4311,7 +4320,7 @@ theorem pc_derivativeConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB :
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
   have hslope := pc_slopeBound_eventually hα0 hα1 hB hQ hQb hreg hu0Q hpast hrefine hUQ
   have hnodal := pc_nodal_convergence hα0 hQ hreg hu huQ hrefine hUQ
-  obtain ⟨hdiff, ⟨Cu, hCu⟩, huc⟩ := regularity_consequences hα0 hα1 hreg hu huQ
+  obtain ⟨hdiff, ⟨Cu, hCu⟩, huc⟩ := regularity_consequences hsol
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz_am2 hQ
   have hlip' : ∀ x ∈ Q, ∀ y ∈ Q, ∀ s ∈ Icc 0 T, ‖f x s - f y s‖ ≤ L * ‖x - y‖ := by
     intro x hx y hy s hs
@@ -4441,11 +4450,12 @@ set_option linter.unusedSectionVars false
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.10, corrected reconstruction** for the predictor–corrector. -/
+/-- **Theorem 6.10, corrected reconstruction** for the predictor–corrector, under (Reg),
+(Sol_1) and (6.8). -/
 theorem pc_correctedConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hpast : ∀ ℓ, ∀ i < (ms ℓ).N, ∀ j ≤ i, (ms ℓ).h j ≤ B * (ms ℓ).h i)
     (hrefine : Refining ms)
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, pcSeq α (ms ℓ).t f u0 n ∈ Q ∧
@@ -4461,8 +4471,8 @@ theorem pc_correctedConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 
     have := hu.2.2 0 ⟨le_rfl, hT0⟩
     simpa using this
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
-  have hDC := pc_derivativeConvergence hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ
-  have hasym := (initial_asymptotics hα0 hα1 hT hu (regularityHyp_of_regHyp hreg huQ)).1
+  have hDC := pc_derivativeConvergence hα0 hα1 hB hQ hQb hreg hu hsol huQ hpast hrefine hUQ
+  have hasym := (initial_asymptotics hα0 hα1 hT hu (c1NearGraph_of_regHyp hreg huQ) hsol).1
   obtain ⟨C₁, hC₁⟩ := pc_slopeBound_eventually hα0 hα1 hB hQ hQb hreg hu0Q hpast hrefine hUQ
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz_am2 hQ
   have hlip' : ∀ x ∈ Q, ∀ y ∈ Q, ∀ s ∈ Icc 0 T, ‖f x s - f y s‖ ≤ L * ‖x - y‖ := by
@@ -6151,7 +6161,10 @@ meshes of a refining family. Write `U = u₀ + M + E` with `M` the AM2 quadratur
 `G_j = f(U_j, t_j)` and `E_j = a_j (f(V^P_j, t_j) - G_j)` the endpoint terms. The AM2 estimate
 bounds the weighted second differences of `M` by `C_θ + C θ^α X`, where `X` bounds those of
 `U`; the endpoint estimate in the mesh variable bounds those of `E` by `C h^α (1 + X)`.
-Absorbing with `θ` and then `h` small gives the bound. -/
+The predictor needs only the linear bound `Y(V^P) ≤ C (1 + Y(U))` on the weighted second
+differences `Y`, because it enters through `a_n = O(h^α)`; the manuscript's proof of
+Theorem 6.10 now states this bound as (B.9). Absorbing with `θ` and then `h` small gives the
+bound. -/
 theorem pc_secondDiffBound_smooth_proof {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -6407,13 +6420,14 @@ theorem pc_secondDiffBound_smooth {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB 
       ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (pcSeq α (ms ℓ).t f u0) C :=
   pc_secondDiffBound_smooth_proof hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ
 
-/-- **Theorem 6.9** (derivatives of AM2). Assume (Reg). On any refining family, AM2
-solutions satisfy the weighted slope bound for sufficiently small steps, and the
+/-- **Theorem 6.9** (derivatives of AM2). Assume (Reg) and (Sol_1). On any refining family,
+AM2 solutions satisfy the weighted slope bound for sufficiently small steps, and the
 derivatives of `u_h` and of `u_h + S - I_h S` converge. If the ratios of adjacent steps
 lie in `[R⁻¹, R]`, the weighted second divided differences are bounded. -/
 theorem am2_derivatives (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
+    (hsol : SolutionRegularity 1 α T u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
     (hU : ∀ ℓ, IsAM2Solution α (ms ℓ) f u0 (U ℓ)) (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, U ℓ n ∈ Q) :
     (∃ C, ∀ᶠ ℓ in atTop, SlopeBound α (ms ℓ) (U ℓ) C) ∧
@@ -6421,16 +6435,16 @@ theorem am2_derivatives (hα0 : 0 < α) (hα1 : α < 1)
     ∀ R ≥ (1 : ℝ), (∀ ℓ, ∀ i, 1 ≤ i → i < (ms ℓ).N →
       R⁻¹ * (ms ℓ).h (i - 1) ≤ (ms ℓ).h i ∧ (ms ℓ).h i ≤ R * (ms ℓ).h (i - 1)) →
       ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (U ℓ) C :=
-  am2_derivatives_proof hα0 hα1 hQ hQb hreg hu huQ hrefine hU hUQ
+  am2_derivatives_proof hα0 hα1 hQ hQb hreg hu hsol huQ hrefine hU hUQ
 
-/-- **Theorem 6.10** (derivatives of the predictor–corrector). Assume (Reg) and condition
-(6.8), `max_{j ≤ i} h_j ≤ B h_i` for a fixed `B ≥ 1`. On a refining family the corrected
-PC values satisfy the conclusions of Theorem 6.9. If the meshes come from a mesh map
+/-- **Theorem 6.10** (derivatives of the predictor–corrector). Assume (Reg), (Sol_1) and
+condition (6.8), `max_{j ≤ i} h_j ≤ B h_i` for a fixed `B ≥ 1`. On a refining family the
+corrected PC values satisfy the conclusions of Theorem 6.9. If the meshes come from a mesh map
 satisfying (6.7), the weighted second divided differences are bounded. -/
 theorem pc_derivatives {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hpast : ∀ ℓ, ∀ i < (ms ℓ).N, ∀ j ≤ i, (ms ℓ).h j ≤ B * (ms ℓ).h i)
     (hrefine : Refining ms)
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, pcSeq α (ms ℓ).t f u0 n ∈ Q ∧
@@ -6446,8 +6460,8 @@ theorem pc_derivatives {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     simpa using this
   have hu0Q : u0 ∈ Q := hu00 ▸ huQ 0 ⟨le_rfl, hT0⟩
   exact ⟨pc_slopeBound_eventually hα0 hα1 hB hQ hQb hreg hu0Q hpast hrefine hUQ,
-    pc_derivativeConvergence hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ,
-    pc_correctedConvergence hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ,
+    pc_derivativeConvergence hα0 hα1 hB hQ hQb hreg hu hsol huQ hpast hrefine hUQ,
+    pc_correctedConvergence hα0 hα1 hB hQ hQb hreg hu hsol huQ hpast hrefine hUQ,
     pc_secondDiffBound_smooth hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ⟩
 
 end CaputoDiffEq

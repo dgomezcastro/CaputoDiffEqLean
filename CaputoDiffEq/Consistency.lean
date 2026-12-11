@@ -224,11 +224,11 @@ lemma norm_sub_linearInterp_le {f f1 f2 : ℝ → E} {a b C : ℝ} (hab : a < b)
   simp only [RCLike.ofReal_real_eq_id, id] at hℓx
   linarith
 
-/-- **Lemma 3.4** (consistency error for AM2). Under the hypotheses of Theorem 2.2 with
-`m = 2`, the AM2 residual is at most
+/-- **Lemma 3.4** (consistency error for AM2). If `f ∈ C²` and `u` satisfies (Sol_2), the AM2
+residual is at most
 `2 A_{k,0} max_{t ≤ t_1} |g(t) - g(0)| + (1/8) ∑_{1 ≤ i < k} A_{k,i} h_i² ‖g''‖_{L^∞(t_i, t_{i+1})}`.
-Here the regularity hypothesis is replaced by its consequence used in the proof: `g` is
-continuous on `[0, T]` and twice differentiable on `(0, T]` with `‖g''‖ ≤ G_i` on cell `i`.
+Here these hypotheses are replaced by their consequence used in the proof: `g` is continuous
+on `[0, T]` and twice continuously differentiable on `(0, T]` with `‖g''‖ ≤ G_i` on cell `i`.
 
 The residual is the integral of `I_h g - g` against the kernel. On the first cell
 `|g - I_h g| ≤ 2 max_{[0, t_1]} |g - g(0)|`, and on cell `i ≥ 1`

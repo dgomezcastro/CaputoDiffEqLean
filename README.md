@@ -6,9 +6,11 @@ are implemented in the Julia package
 [CaputoDiffEq.jl](https://github.com/dgomezcastro/CaputoDiffEq.jl).
 
 Every theorem, lemma and corollary of the manuscript is stated and proved in Lean, with no
-`sorry`. Theorem 2.2, which the manuscript cites from Brunner, Pedas and Vainikko, is
-trusted: it is an axiom in Lean, and the results of Sections 2 and 6 use it. The tables
-below give the status of each result.
+`sorry` and no assumption beyond Lean's standard axioms. As in the manuscript, the results
+that need the regularity of the exact solution assume it as the labelled hypothesis
+(Sol_m), `SolutionRegularity m α T u` in Lean. Theorem 2.2, which the manuscript cites from
+Brunner, Pedas and Vainikko and which gives (Sol_m), is recorded as an axiom that no proof
+uses. The tables below give the status of each result.
 
 ## Building
 
@@ -32,8 +34,8 @@ import CaputoDiffEq
 ```
 
 lists only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean and
-Mathlib. If a result depends on Theorem 2.2, the list also contains
-`CaputoDiffEq.regularity`, the only other axiom in the project.
+Mathlib. The same holds for every theorem and lemma of the library. A result that used
+Theorem 2.2 would also list `CaputoDiffEq.regularity`; none does.
 
 ## Setting
 
@@ -49,20 +51,22 @@ Mathlib. If a result depends on Theorem 2.2, the list also contains
 * `ab1Weight` and `am2Weight` are the AB1 and AM2 weights. `IsAB1Solution`,
   `IsAM2Solution` and `IsPCSolution` say that nodal values satisfy a scheme. `ab1Seq` and
   `pcSeq` construct the explicit AB1 and predictor–corrector solutions.
+* `SolutionRegularity m α T u` is hypothesis (Sol_m): `u` is `C^m` on `(0, T]` and
+  `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. `C1NearGraph T f u` says that `f` is `C¹` on an
+  open set containing the graph of `u`.
 
 ## Status of the results
 
 "Proved" means proved in Lean from its standard axioms. "Trusted" means a published
-result taken as an axiom. "Proved from 2.2" means proved, with the trusted Theorem 2.2 as
-the only further assumption.
+result taken as an axiom; no proof uses it.
 
 ### Section 2: the continuous problem
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | `regularity`, under `RegularityHyp` | Trusted |
-| Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved from 2.2 |
-| Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved from 2.2 |
+| Theorem 2.2 (regularity; Brunner, Pedas and Vainikko): `RegularityHyp m` gives (Sol_m) | `regularity` | Trusted |
+| Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved |
+| Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved |
 
 ### Section 3: weights and consistency
 
@@ -88,15 +92,15 @@ the only further assumption.
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 6.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Proved from 2.2 |
+| Theorem 6.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Proved |
 | Remark 6.2 (error at the critical weight) | `ab1_constant_first_cell` | Proved, on every mesh |
-| Corollary 6.3 (corrected reconstruction) | `ab1_uniform_corrected` | Proved from 2.2 |
-| Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved from 2.2 |
+| Corollary 6.3 (corrected reconstruction) | `ab1_uniform_corrected` | Proved |
+| Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved |
 | Corollary 6.4 and Theorem 6.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
-| Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved from 2.2 |
-| Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved from 2.2 |
-| Theorem 6.9 (AM2) | `am2_derivatives` | Proved from 2.2 |
-| Theorem 6.10 (PC) | `pc_derivatives` | Proved from 2.2 |
+| Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved |
+| Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved |
+| Theorem 6.9 (AM2) | `am2_derivatives` | Proved |
+| Theorem 6.10 (PC) | `pc_derivatives` | Proved |
 | Theorem 6.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
 
 ### Section 7: graded meshes
@@ -135,13 +139,14 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 
 ## Differences from the manuscript
 
-* **Hypotheses of Theorem 2.2.** `RegularityHyp m` asks that, on an open set containing
-  the graph of `u`, `f` be `C^m` with locally Lipschitz derivatives of order at most `m`.
-  A smooth cut-off that equals one near the graph reduces this to the manuscript's
-  hypotheses without changing `u`. The axiom assumes finite-dimensional states. Lemmas 2.3
-  and 2.6 assume `RegularityHyp 1`, the hypotheses of Theorem 2.2 with `m = 1`. Lemma 3.4
-  replaces the hypotheses of Theorem 2.2 by the bounds on `g` and `g''` that its proof
-  uses.
+* **Regularity of the solution.** Lemmas 2.3 and 2.6 assume `C1NearGraph` and
+  `SolutionRegularity 1`. Theorems 6.1, 6.5, 6.9 and 6.10 and Corollaries 6.3 and 6.4
+  assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 replaces `f ∈ C²` and (Sol_2) by the
+  bounds on `g` and `g''` that its proof uses, and Theorem 8.2 assumes the Hölder bound on
+  `g` that (Sol_1) gives. The axiom for Theorem 2.2 asks for `RegularityHyp m`: on an open
+  set containing the graph of `u`, `f` is `C^m` with locally Lipschitz derivatives of
+  order at most `m`. A smooth cut-off that equals one near the graph reduces this to the
+  manuscript's hypotheses without changing `u`.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable. The Hölder part of Theorem 6.7 is
@@ -162,8 +167,9 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
   hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
-  uses the bound on the forcing at the predictors but not the predictor formula; and
-  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded.
+  uses the bound on the forcing at the predictors but not the predictor formula; Theorem 6.1
+  and Corollary 6.4 do not use that `Q` is bounded; and the second-difference bound of
+  Theorem 6.7, the part formalized here, does not use (Sol_1).
 
 ## Files
 

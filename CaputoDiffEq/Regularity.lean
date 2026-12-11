@@ -4,18 +4,24 @@ import CaputoDiffEq.Consistency
 # Regularity of the solution (Section 2)
 
 * `RegularityHyp` is the hypothesis of Theorem 2.2 near the graph of `u`.
+* `SolutionRegularity m α T u` is hypothesis (Sol_m) of the manuscript: `u ∈ C^m((0, T])`
+  and `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. The regularity of the exact solution
+  enters every result that needs it through this hypothesis.
+* `C1NearGraph T f u` says that `f` is `C¹` on an open set containing the graph of `u`.
 * `regularity` is Theorem 2.2, which the manuscript cites from Brunner, Pedas and
-  Vainikko. It is an axiom: we trust the published result and do not prove it.
+  Vainikko: under `RegularityHyp m` the solution satisfies (Sol_m). It is an axiom, since we
+  trust the published result and do not prove it. It records how (Sol_m) is obtained, and no
+  proof in the library uses it.
 * `weighted_derivative_bound` proves the final estimate of Lemma 2.3,
   `|u'(t)| ≤ C_θ K_α(t)`. For `0 < t < T` the integral is split at `σ = (1 - θ)t`; the
   derivative falls on the kernel on `[0, σ]` and on `g` on `[σ, t]`
   (`hasDerivAt_integral_kernel_smul_split`), and the weighted norm of `u'`, finite by
-  Theorem 2.2, is absorbed into the left-hand side.
+  (Sol_1), is absorbed into the left-hand side.
 * `initial_asymptotics` proves Lemma 2.6: `u'(t)/K_α(t) → f(u₀, 0)` and
   `t^{1-α} g'(t) → ∂f/∂u(u₀, 0) f(u₀, 0) / Γ(α)` as `t → 0⁺`.
 
-Both lemmas use Theorem 2.2 with `m = 1`. The states lie in a finite-dimensional space, as
-in the manuscript.
+Both lemmas assume that `f` is `C¹` near the graph of `u` and that `u` satisfies (Sol_1).
+The states lie in a finite-dimensional space, as in the manuscript.
 -/
 
 open Real Set Filter Topology Metric
@@ -31,6 +37,20 @@ def RegularityHyp (m : ℕ) (T : ℝ) (f : E → ℝ → E) (u : ℝ → E) : Pr
   ∃ O : Set (E × ℝ), IsOpen O ∧ (∀ t ∈ Icc 0 T, (u t, t) ∈ O) ∧
     ContDiffOn ℝ m (Function.uncurry f) O ∧
     ∀ j ≤ m, LocallyLipschitzOn O (iteratedFDeriv ℝ j (Function.uncurry f))
+
+/-- Hypothesis (Sol_m) of the manuscript: the conclusion of Theorem 2.2, used as a hypothesis.
+On `(0, T]`, `u` is `C^m` and `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. Results that need the
+regularity of the exact solution assume this instead of invoking Theorem 2.2, so they hold
+whenever this regularity is known; Theorem 2.2 (`regularity`) is one way to obtain it. -/
+def SolutionRegularity (m : ℕ) (α T : ℝ) (u : ℝ → E) : Prop :=
+  ContDiffOn ℝ m u (Ioc 0 T) ∧
+    ∃ C : ℝ, ∀ j, 1 ≤ j → j ≤ m → ∀ t ∈ Ioc 0 T,
+      ‖iteratedDerivWithin j u (Ioc 0 T) t‖ ≤ C * t ^ (α - j)
+
+/-- `f` is `C¹` on an open set containing the graph `{(u(t), t) : 0 ≤ t ≤ T}`. -/
+def C1NearGraph (T : ℝ) (f : E → ℝ → E) (u : ℝ → E) : Prop :=
+  ∃ O : Set (E × ℝ), IsOpen O ∧ (∀ t ∈ Icc 0 T, (u t, t) ∈ O) ∧
+    ContDiffOn ℝ 1 (Function.uncurry f) O
 
 section SplitDerivative
 
@@ -425,28 +445,30 @@ variable [FiniteDimensional ℝ E]
 
 /-- **Theorem 2.2** (regularity; Brunner, Pedas and Vainikko, Theorem 2.1). Let
 `0 < α < 1` and `m ≥ 1`, and let `u` solve the Volterra equation. If `f` satisfies
-`RegularityHyp m`, then `u ∈ C^m((0, T])` and `|u^{(j)}(t)| ≤ C t^{α-j}` for `1 ≤ j ≤ m` and
-`0 < t ≤ T`.
+`RegularityHyp m`, then `u` satisfies (Sol_m): `u ∈ C^m((0, T])` and
+`|u^{(j)}(t)| ≤ C t^{α-j}` for `1 ≤ j ≤ m` and `0 < t ≤ T`.
 
-This is an axiom: we trust the published theorem. The manuscript assumes that `f` is
-`C^m` on `Q̄ × [0, T]` and that its derivatives through order `m` are locally Lipschitz in
-the state near the graph of `u`. Multiplying `f` by a smooth cut-off that equals one near
-the graph reduces `RegularityHyp m` to that setting without changing `u`. -/
+This is an axiom: we trust the published theorem. It records that Theorem 2.2 gives
+(Sol_m), and no proof in the library uses it: the results that need the regularity of `u`
+assume `SolutionRegularity` instead. The manuscript assumes that `f` is `C^m` on
+`Q̄ × [0, T]` and that its derivatives through order `m` are locally Lipschitz in the state
+near the graph of `u`. Multiplying `f` by a smooth cut-off that equals one near the graph
+reduces `RegularityHyp m` to that setting without changing `u`. -/
 axiom regularity [FiniteDimensional ℝ E] {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {m : ℕ}
     (hm : 1 ≤ m)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
     (hreg : RegularityHyp m T f u) :
-    ContDiffOn ℝ m u (Ioc 0 T) ∧
-      ∃ C : ℝ, ∀ j, 1 ≤ j → j ≤ m → ∀ t ∈ Ioc 0 T,
-        ‖iteratedDerivWithin j u (Ioc 0 T) t‖ ≤ C * t ^ (α - j)
+    SolutionRegularity m α T u
 
-/-- Consequences of Theorem 2.2 with `m = 1` used in Lemmas 2.3 and 2.6. Let `F_u` and
-`F_t` bound `‖∂f/∂u‖` and `|∂f/∂t|` on the graph of `u`. On `(0, T)`, `‖u'(s)‖ ≤ C s^{α-1}`,
-the forcing `g(s) = f(u(s), s)` has derivative `∂f/∂u(u(s), s) u'(s) + ∂f/∂t(u(s), s)`,
-`‖g'(s)‖ ≤ F_u ‖u'(s)‖ + F_t` and `‖g'(s)‖ ≤ B s^{α-1}` with `B ≥ 0`. -/
-theorem forcing_deriv_bounds {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
-    {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
-    (hreg : RegularityHyp 1 T f u) {Fu Ft : ℝ}
+omit [FiniteDimensional ℝ E] in
+/-- Consequences of (Sol_1) used in Lemmas 2.3 and 2.6. Let `f` be `C¹` near the graph of `u`,
+and let `F_u` and `F_t` bound `‖∂f/∂u‖` and `|∂f/∂t|` on the graph of `u`. On `(0, T)`,
+`‖u'(s)‖ ≤ C s^{α-1}`, the forcing `g(s) = f(u(s), s)` has derivative
+`∂f/∂u(u(s), s) u'(s) + ∂f/∂t(u(s), s)`, `‖g'(s)‖ ≤ F_u ‖u'(s)‖ + F_t` and
+`‖g'(s)‖ ≤ B s^{α-1}` with `B ≥ 0`. -/
+theorem forcing_deriv_bounds {α T : ℝ} (hα1 : α < 1) (hT : 0 < T)
+    {f : E → ℝ → E} {u : ℝ → E} (hf : C1NearGraph T f u) (hsol : SolutionRegularity 1 α T u)
+    {Fu Ft : ℝ}
     (hFu : ∀ t ∈ Icc 0 T, ‖fderiv ℝ (fun x => f x t) (u t)‖ ≤ Fu)
     (hFt : ∀ t ∈ Icc 0 T, ‖deriv (fun s => f (u t) s) t‖ ≤ Ft) :
     ∃ C B : ℝ, 0 ≤ B ∧
@@ -455,9 +477,8 @@ theorem forcing_deriv_bounds {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 
         (fderiv ℝ (fun x => f x s) (u s) (deriv u s) + deriv (fun τ => f (u s) τ) s) s) ∧
       (∀ s ∈ Ioo 0 T, ‖deriv (fun τ => f (u τ) τ) s‖ ≤ Fu * ‖deriv u s‖ + Ft) ∧
       (∀ s ∈ Ioo 0 T, ‖deriv (fun τ => f (u τ) τ) s‖ ≤ B * s ^ (α - 1)) := by
-  obtain ⟨hCD, C, hC⟩ := regularity hα0 hα1 le_rfl hu hreg
-  obtain ⟨O, hO, hgraph, hC1, -⟩ := hreg
-  have hC1' : ContDiffOn ℝ 1 (Function.uncurry f) O := hC1
+  obtain ⟨hCD, C, hC⟩ := hsol
+  obtain ⟨O, hO, hgraph, hC1'⟩ := hf
   have hT0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT.le⟩
   have hFu0 : 0 ≤ Fu := (norm_nonneg _).trans (hFu 0 hT0)
   have hFt0 : 0 ≤ Ft := (norm_nonneg _).trans (hFt 0 hT0)
@@ -496,14 +517,15 @@ theorem forcing_deriv_bounds {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 
         add_le_add (mul_le_mul_of_nonneg_left (huC s hs) hFu0) (le_mul_of_one_le_right hFt0 h1)
     _ = (Fu * C + Ft * T ^ (1 - α)) * s ^ (α - 1) := by ring
 
-/-- **Lemma 2.3**, final estimate. Assume the hypotheses of Theorem 2.2 with `m = 1`. Let
-`F`, `F_u` and `F_t` bound `|f|`, `‖∂f/∂u‖` and `|∂f/∂t|` on the graph of `u`. For
+/-- **Lemma 2.3**, final estimate. Let `f` be `C¹` near the graph of `u` and assume (Sol_1).
+Let `F`, `F_u` and `F_t` bound `|f|`, `‖∂f/∂u‖` and `|∂f/∂t|` on the graph of `u`. For
 `0 < θ < 1` with `κ = F_u K_{α+1}(θT) (1 - θ)^{α-1} < 1`, the derivative satisfies
 `|u'(t)| ≤ C_θ K_α(t)` on `(0, T]`, with
 `C_θ = (2 θ^{α-1} F + K_{α+1}(θT)(1 - θ)^{α-1} F_t / K_α(T)) / (1 - κ)`. -/
 theorem weighted_derivative_bound {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
-    (hreg : RegularityHyp 1 T f u) {F Fu Ft θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hf : C1NearGraph T f u) (hsol : SolutionRegularity 1 α T u) {F Fu Ft θ : ℝ}
+    (hθ0 : 0 < θ) (hθ1 : θ < 1)
     (hF : ∀ t ∈ Icc 0 T, ‖f (u t) t‖ ≤ F)
     (hFu : ∀ t ∈ Icc 0 T, ‖fderiv ℝ (fun x => f x t) (u t)‖ ≤ Fu)
     (hFt : ∀ t ∈ Icc 0 T, ‖deriv (fun s => f (u t) s) t‖ ≤ Ft)
@@ -511,8 +533,8 @@ theorem weighted_derivative_bound {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
     ∀ t ∈ Ioc 0 T, ‖deriv u t‖ ≤
       (2 * θ ^ (α - 1) * F + kernelInt α (θ * T) * (1 - θ) ^ (α - 1) / kernel α T * Ft) /
         (1 - Fu * kernelInt α (θ * T) * (1 - θ) ^ (α - 1)) * kernel α t := by
-  obtain ⟨hCD, -⟩ := regularity hα0 hα1 le_rfl hu hreg
-  obtain ⟨C, B, -, huC, hgd, hgn, hgB⟩ := forcing_deriv_bounds hα0 hα1 hT hu hreg hFu hFt
+  have hCD := hsol.1
+  obtain ⟨C, B, -, huC, hgd, hgn, hgB⟩ := forcing_deriv_bounds hα1 hT hf hsol hFu hFt
   set g : ℝ → E := fun s => f (u s) s with hg_def
   have hT0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT.le⟩
   have hF0 : 0 ≤ F := (norm_nonneg _).trans (hF 0 hT0)
@@ -703,18 +725,17 @@ theorem weighted_derivative_bound {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
         exact hinterior s hs
     · rw [deriv_zero_of_not_differentiableAt hdiff, norm_zero]; exact hnonneg
 
-/-- **Lemma 2.6** (initial asymptotics). Under the hypotheses of Theorem 2.2 with `m = 1`,
-`u'(t)/K_α(t) → f(u₀, 0)` and `t^{1-α} g'(t) → ∂f/∂u(u₀, 0) f(u₀, 0) / Γ(α)` as `t → 0⁺`,
-where `g(t) = f(u(t), t)`. -/
+/-- **Lemma 2.6** (initial asymptotics). Let `f` be `C¹` near the graph of `u` and assume
+(Sol_1). Then `u'(t)/K_α(t) → f(u₀, 0)` and
+`t^{1-α} g'(t) → ∂f/∂u(u₀, 0) f(u₀, 0) / Γ(α)` as `t → 0⁺`, where `g(t) = f(u(t), t)`. -/
 theorem initial_asymptotics {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
-    (hreg : RegularityHyp 1 T f u) :
+    (hf : C1NearGraph T f u) (hsol : SolutionRegularity 1 α T u) :
     Tendsto (fun t => (kernel α t)⁻¹ • deriv u t) (𝓝[>] 0) (𝓝 (f u0 0)) ∧
       Tendsto (fun t => t ^ (1 - α) • deriv (fun s => f (u s) s) t) (𝓝[>] 0)
         (𝓝 ((Gamma α)⁻¹ • fderiv ℝ (fun x => f x 0) u0 (f u0 0))) := by
-  have hreg' := hreg
-  obtain ⟨O, hO, hgraph, hC1, -⟩ := hreg
-  have hC1' : ContDiffOn ℝ 1 (Function.uncurry f) O := hC1
+  have hf' := hf
+  obtain ⟨O, hO, hgraph, hC1'⟩ := hf
   have hT0 : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, hT.le⟩
   have hu00 : u 0 = u0 := by simpa using hu.2.2 0 hT0
   -- the partial derivatives of `f` along the graph are continuous on `[0, T]`
@@ -729,7 +750,7 @@ theorem initial_asymptotics {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hT : 0
       (fun t ht => deriv_partial_time_eq hO hC1' (hgraph t ht))
   obtain ⟨Fu, hFu⟩ := isCompact_Icc.exists_bound_of_continuousOn hLx
   obtain ⟨Ft, hFt⟩ := isCompact_Icc.exists_bound_of_continuousOn hLt
-  obtain ⟨C, B, hB0, huC, hgd, hgn, hgB⟩ := forcing_deriv_bounds hα0 hα1 hT hu hreg' hFu hFt
+  obtain ⟨C, B, hB0, huC, hgd, hgn, hgB⟩ := forcing_deriv_bounds hα1 hT hf' hsol hFu hFt
   set g : ℝ → E := fun s => f (u s) s with hg_def
   have hgc : ContinuousOn g (Icc 0 T) := hu.2.1
   have hle : 𝓝[>] (0 : ℝ) ≤ 𝓝[Icc 0 T] 0 := by

@@ -21,16 +21,23 @@ Proved here:
 * `away_from_zero_of_equicontinuous`: slopes that are uniformly equicontinuous away from
   zero converge to `u'` there when the nodal values converge uniformly;
   `derivativeConvergence_of_away_from_zero` adds the weighted convergence near zero.
+* Theorem 6.1 (`ab1_uniform_derivatives`), Corollaries 6.3 (`ab1_uniform_corrected`) and
+  6.4 (`ab1_uniform_forcing_derivative`), Theorem 6.5 (`ab1_nonuniform_derivatives`) and
+  Theorem 6.7 (`ab1_smooth_mesh_second_differences`). Theorems 6.9 and 6.10 are proved in
+  `CaputoDiffEq.DerivativesAM2PC`.
 
-Stated only, since their proofs (Appendix B) rest on discrete weighted derivative
-estimates that are not formalized: Theorems 6.1, 6.5, 6.7, 6.9 and 6.10 and
-Corollaries 6.3 and 6.4. The convergence statements are formulated for a sequence of
-meshes `ms ℓ` whose largest step tends to zero (`Refining`).
+The convergence statements are formulated for a sequence of meshes `ms ℓ` whose largest
+step tends to zero (`Refining`).
 
 The regularity hypothesis (Reg) asks for `f ∈ C²` with bounded first and second
 derivatives on an open set containing `Q × [0, T]`, for a bounded convex set `Q`
 containing the exact solution and all computed values (and predictors, for PC). The
-states lie in a finite-dimensional space, as in the manuscript.
+regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
+which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 (the axiom `regularity`, with
+`regularityHyp_of_regHyp`) provides it, but no proof here uses that axiom: the results that
+need (Sol_1) assume it. Theorems 6.1 and 6.5 and Corollaries 6.3 and 6.4 assume (Reg) and
+(Sol_1); Theorem 6.7 assumes only (Reg). The states lie in a finite-dimensional space, as in
+the manuscript.
 -/
 
 open Real Set Filter Topology
@@ -277,6 +284,12 @@ theorem regularityHyp_of_regHyp {f : E → ℝ → E} {Q : Set E} {u : ℝ → E
     h2.iteratedFDeriv_right (by norm_cast; omega)
   obtain ⟨K, t, ht, hK⟩ := h1.exists_lipschitzOnWith
   exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
+
+/-- Hypothesis (Reg) makes `f` `C¹` near the graph of every solution with values in `Q`. -/
+theorem c1NearGraph_of_regHyp {f : E → ℝ → E} {Q : Set E} {u : ℝ → E}
+    (hreg : RegHyp f Q T) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) : C1NearGraph T f u := by
+  obtain ⟨O, hO, hQO, hf, -⟩ := hreg
+  exact ⟨O, hO, fun t ht => hQO ⟨huQ t ht, ht⟩, hf.of_le (by norm_num)⟩
 
 /-! ### Convergence of slopes -/
 
@@ -1394,16 +1407,14 @@ end SlopeBound
 
 /-! ### Regularity of the exact solution -/
 
-/-- Theorem 2.2 with `m = 1`, in the form used below: `u` is differentiable on `(0, T)`,
+/-- (Sol_1) in the form used below: `u` is differentiable on `(0, T)`,
 `|u'(s)| ≤ C_u s^{α-1}` there, and `u'` is uniformly continuous on `(a, T)` for each
 `a > 0`. -/
-lemma exists_deriv_bound_of_regHyp [FiniteDimensional ℝ E] (hα0 : 0 < α) (hα1 : α < 1) {f : E → ℝ → E} {u0 : E}
-    {u : ℝ → E} {Q : Set E} (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
+lemma SolutionRegularity.exists_deriv_bound {u : ℝ → E} (hsol : SolutionRegularity 1 α T u) :
     ∃ Cu, 0 ≤ Cu ∧
       (∀ s ∈ Ioo 0 T, HasDerivAt u (deriv u s) s ∧ ‖deriv u s‖ ≤ Cu * s ^ (α - 1)) ∧
       ∀ a > 0, UniformContinuousOn (deriv u) (Ioo a T) := by
-  obtain ⟨hcd, C, hC⟩ := regularity hα0 hα1 (le_refl 1) hu (regularityHyp_of_regHyp hreg huQ)
+  obtain ⟨hcd, C, hC⟩ := hsol
   have hdiff : ∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s := fun s hs =>
     (hcd.differentiableOn (by norm_num)).differentiableAt (Ioc_mem_nhds hs.1 hs.2)
   have hderiv_eq : ∀ s ∈ Ioo 0 T, derivWithin u (Ioc 0 T) s = deriv u s := fun s hs =>
@@ -1426,13 +1437,13 @@ lemma exists_deriv_bound_of_regHyp [FiniteDimensional ℝ E] (hα0 : 0 < α) (h�
 over the meshes with `h_i ≤ R h_{i+1}` whose AB1 values lie in `Q`. -/
 theorem ab1_forcing_derivative_bound_uniform [FiniteDimensional ℝ E] {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 0 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
     ∃ C, ∀ m : Mesh T, (∀ i, i + 1 < m.N → m.h i ≤ R * m.h (i + 1)) →
       (∀ n ≤ m.N, ab1Seq α m.t f u0 n ∈ Q) →
         ForcingDerivativeBound α m f u (ab1Seq α m.t f u0) C := by
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz hQ
   obtain ⟨Cf, hCf, hfd⟩ := hreg.exists_fderiv_bound
-  obtain ⟨Cu, hCu, hder, -⟩ := exists_deriv_bound_of_regHyp hα0 hα1 hreg hu huQ
+  obtain ⟨Cu, hCu, hder, -⟩ := hsol.exists_deriv_bound
   obtain ⟨M, hM⟩ := ab1_slope_bound_uniform (f := f) (u0 := u0) hα0 hα1 hR hL hlip
   refine ⟨Cf * (Cu + T ^ (1 - α)) + L * (M + T ^ (1 - α)), fun m hstep hU => ?_⟩
   intro i hi s hs
@@ -2372,7 +2383,8 @@ lemma exists_pos_ab1_nodal_error_le [CompleteSpace E] (hα0 : 0 < α) {f : E →
 cells are taken half-open, so that every point of `[δ, T)` lies in one of them. -/
 theorem ab1_away_from_zero [FiniteDimensional ℝ E] [CompleteSpace E] {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 0 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hu : IsVolterraSolution α T f u0 u) (hsol : SolutionRegularity 1 α T u)
+    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ R * (ms ℓ).h (i + 1))
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, ab1Seq α (ms ℓ).t f u0 n ∈ Q) (hrefine : Refining ms) :
     ∀ δ > 0, ∀ ε > 0, ∀ᶠ ℓ in atTop, ∀ i < (ms ℓ).N,
@@ -2380,7 +2392,7 @@ theorem ab1_away_from_zero [FiniteDimensional ℝ E] [CompleteSpace E] {R : ℝ}
         ‖(ms ℓ).slope (ab1Seq α (ms ℓ).t f u0) i - deriv u s‖ ≤ ε := by
   intro δ hδ ε hε
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz hQ
-  obtain ⟨Cu, hCu, hder, hduc⟩ := exists_deriv_bound_of_regHyp hα0 hα1 hreg hu huQ
+  obtain ⟨Cu, hCu, hder, hduc⟩ := hsol.exists_deriv_bound
   obtain ⟨M, hM⟩ := ab1_slope_bound_uniform (f := f) (u0 := u0) hα0 hα1 hR hL hlip
   have hΓ := Gamma_add_one_pos hα0
   have hR1 : 0 < 1 + R := by linarith
@@ -2619,7 +2631,8 @@ theorem norm_deriv_sub_kernel_smul_le [FiniteDimensional ℝ E] [CompleteSpace E
     {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
     (hlip : ∀ x ∈ Q, ∀ y ∈ Q, ∀ s ∈ Icc 0 T, ∀ r ∈ Icc 0 T,
       ‖f x s - f y r‖ ≤ L * (‖x - y‖ + |s - r|))
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hu : IsVolterraSolution α T f u0 u) (hsol : SolutionRegularity 1 α T u)
+    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ R * (ms ℓ).h (i + 1))
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, ab1Seq α (ms ℓ).t f u0 n ∈ Q) (hrefine : Refining ms)
     (hM : ∀ ℓ, SlopeBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) M) :
@@ -2655,7 +2668,7 @@ theorem norm_deriv_sub_kernel_smul_le [FiniteDimensional ℝ E] [CompleteSpace E
   obtain ⟨r₂, hr₂, hr₂'⟩ := Metric.continuousAt_iff.mp hKcont εK (by positivity)
   -- Convergence of the slopes at `s`.
   set ε' := ε / (3 * (s ^ (1 - α) + 1)) with hε'
-  have haway := ab1_away_from_zero hα0 hα1 hR hQ hreg hu huQ hstep hUQ hrefine s hs0 ε'
+  have haway := ab1_away_from_zero hα0 hα1 hR hQ hreg hu hsol huQ hstep hUQ hrefine s hs0 ε'
     (by positivity)
   set θ := min (s / 2) (min (r₁ / 2) (r₂ / 2)) with hθdef
   have hθ : 0 < θ := lt_min (by positivity) (lt_min (by positivity) (by positivity))
@@ -2757,7 +2770,8 @@ theorem norm_deriv_sub_kernel_smul_le [FiniteDimensional ℝ E] [CompleteSpace E
 theorem ab1_corrected_convergence_of [FiniteDimensional ℝ E] [CompleteSpace E] {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hR : 0 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hu : IsVolterraSolution α T f u0 u) (hsol : SolutionRegularity 1 α T u)
+    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ R * (ms ℓ).h (i + 1))
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, ab1Seq α (ms ℓ).t f u0 n ∈ Q) (hrefine : Refining ms) :
     CorrectedConvergence α ms (fun ℓ => ab1Seq α (ms ℓ).t f u0) u (leadingTerm α f u0) := by
@@ -2789,7 +2803,7 @@ theorem ab1_corrected_convergence_of [FiniteDimensional ℝ E] [CompleteSpace E]
     · exact div_nonneg (mul_nonneg (div_nonneg (rpow_nonneg hR1.le _) hα0.le)
         (rpow_nonneg hTpos.le _)) hΓ1.le
   -- The leading term of `u'`: `t^{1-α} |u'(t) - K_α(t) G_0| ≤ C_Y t^α`.
-  have hlead := norm_deriv_sub_kernel_smul_le hα0 hα1 hR hL hM'0 hQ hreg hlip hu huQ hstep hUQ
+  have hlead := norm_deriv_sub_kernel_smul_le hα0 hα1 hR hL hM'0 hQ hreg hlip hu hsol huQ hstep hUQ
     hrefine (fun ℓ i hi => (hM (ms ℓ) (hstep ℓ) (hUQ ℓ) i hi).trans (le_max_left _ _))
   -- The radius `δ` near zero.
   obtain ⟨x₀, hx₀, hK₀⟩ := exists_pos_kernelInt_le hα0
@@ -2812,7 +2826,7 @@ theorem ab1_corrected_convergence_of [FiniteDimensional ℝ E] [CompleteSpace E]
   set ε₁ := ε / (4 * (T ^ (1 - α) + 1)) with hε₁
   have hT1 : 0 ≤ T ^ (1 - α) := rpow_nonneg hTpos.le _
   set ε₂ := ε / (4 * (T ^ (1 - α) + 1) * (‖G0‖ + 1)) with hε₂
-  have haway := ab1_away_from_zero hα0 hα1 hR hQ hreg hu huQ hstep hUQ hrefine δ hδ ε₁
+  have haway := ab1_away_from_zero hα0 hα1 hR hQ hreg hu hsol huQ hstep hUQ hrefine δ hδ ε₁
     (by positivity)
   have hKc : ContinuousOn (kernel α) (Icc (δ / 2) T) := by
     have : ContinuousOn (fun x : ℝ => x ^ (α - 1) / Gamma α) (Icc (δ / 2) T) :=
@@ -7064,21 +7078,19 @@ variable [FiniteDimensional ℝ E]
 
 /-! ### Regularity of the solution and nodal convergence -/
 
--- The axiom `regularity` currently has no `[FiniteDimensional ℝ E]` argument, so this
--- instance may be unused; the option keeps the lemma valid either way.
-set_option linter.unusedSectionVars false in
-/-- Consequences of Theorem 2.2 under (Reg): `u` is differentiable on `(0, T)`, `u'` is
+omit [FiniteDimensional ℝ E] in
+/-- Consequences of (Sol_1) under (Reg): `u` is differentiable on `(0, T)`, `u'` is
 uniformly continuous on `(δ, T)` for each `δ > 0`, `‖u'(s)‖ ≤ C_u s^{α-1}`, and the forcing
 `g(t) = f(u(t), t)` is differentiable on `(0, T)` with `‖g'(s)‖ ≤ C_g s^{α-1}`. -/
-lemma solution_deriv_facts (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E} {u0 : E}
+lemma solution_deriv_facts (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E}
     {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
     (∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s) ∧
     (∀ δ > 0, UniformContinuousOn (deriv u) (Ioo δ T)) ∧
     ∃ Cu Cg : ℝ, 0 ≤ Cu ∧ 0 ≤ Cg ∧ (∀ s ∈ Ioo 0 T, ‖deriv u s‖ ≤ Cu * s ^ (α - 1)) ∧
       ∀ s ∈ Ioo 0 T, HasDerivAt (fun r => f (u r) r) (deriv (fun r => f (u r) r) s) s ∧
         ‖deriv (fun r => f (u r) r) s‖ ≤ Cg * s ^ (α - 1) := by
-  obtain ⟨hcd, C, hC⟩ := regularity hα0 hα1 (m := 1) le_rfl hu (regularityHyp_of_regHyp hreg huQ)
+  obtain ⟨hcd, C, hC⟩ := hsol
   have hnhds : ∀ s ∈ Ioo 0 T, Ioc 0 T ∈ 𝓝 s := fun s hs =>
     Filter.mem_of_superset (isOpen_Ioo.mem_nhds hs) Ioo_subset_Ioc_self
   have hdiff : ∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s := fun s hs =>
@@ -7135,12 +7147,13 @@ is first extended constantly in time outside `[0, T]`, which changes neither the
 the Volterra equation. -/
 lemma uniform_ab1_nodal_convergence (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E}
     {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
-    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hu : IsVolterraSolution α T f u0 u) (hsol : SolutionRegularity 1 α T u)
+    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     ∀ η > 0, ∀ᶠ ℓ in atTop, ∀ n ≤ (uniformMesh hT (ℓ + 2) (by omega)).N,
       ‖ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0 n -
         u ((uniformMesh hT (ℓ + 2) (by omega)).t n)‖ ≤ η := by
-  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα1 hT hQ hreg hsol huQ
   obtain ⟨L, hL, -, hlip, -⟩ := regHyp_bounds hQ hreg
   -- The Hölder bound for `g`.
   have hhol : ∀ s ∈ Icc 0 T, ∀ r ∈ Icc 0 T, r ≤ s →
@@ -7225,15 +7238,15 @@ lemma uniform_ab1_nodal_convergence (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
 /-! ### Theorem 6.1 and Corollaries 6.3 and 6.4 -/
 
 set_option linter.unusedVariables false in
-/-- **Theorem 6.1** (AB1 on uniform meshes). Assume (Reg). On the uniform meshes with
-`N ≥ 2` intervals, the AB1 values satisfy, with constants independent of `N`, the weighted
-slope bound (6.1) and the weighted second-difference bound (6.2). As `τ = T/N → 0`, the
-interpolant derivatives converge in `L^∞(δ, T)` for each `δ > 0`, and with weight
+/-- **Theorem 6.1** (AB1 on uniform meshes). Assume (Reg) and (Sol_1). On the uniform meshes
+with `N ≥ 2` intervals, the AB1 values satisfy, with constants independent of `N`, the
+weighted slope bound (6.1) and the weighted second-difference bound (6.2). As `τ = T/N → 0`,
+the interpolant derivatives converge in `L^∞(δ, T)` for each `δ > 0`, and with weight
 `t^{1-α+ε}` on `(0, T)` for each `ε > 0` (6.3). -/
 theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     (∃ C, ∀ N (hN : 2 ≤ N), SlopeBound α (uniformMesh hT N (by omega))
       (ab1Seq α (uniformMesh hT N (by omega)).t f u0) C) ∧
@@ -7264,10 +7277,10 @@ theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     exact h
   refine ⟨⟨CV, fun N hN => (hbN N (by omega)).1⟩, ⟨CW, fun N hN => hsd N (by omega)⟩, ?_⟩
   -- Steps 3 and 4: convergence away from zero, then with the weight `t^{1-α+ε}`.
-  obtain ⟨hdiff, hderiv, Cu, -, hCu0, -, hub, -⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  obtain ⟨hdiff, hderiv, Cu, -, hCu0, -, hub, -⟩ := solution_deriv_facts hα1 hT hQ hreg hsol huQ
   refine derivativeConvergence_of_away_from_zero hα1
     (away_from_zero_of_equicontinuous (refining_uniformMesh hT)
-      (uniform_ab1_nodal_convergence hα0 hα1 hT hQ hreg hu huQ hUQ) hu.1 hdiff hderiv ?_)
+      (uniform_ab1_nodal_convergence hα0 hα1 hT hQ hreg hu hsol huQ hUQ) hu.1 hdiff hderiv ?_)
     ⟨CV, Filter.Eventually.of_forall fun ℓ => (hbN (ℓ + 2) (by omega)).1⟩ ⟨Cu, fun s hs => ?_⟩
   · -- Equicontinuity of the slopes away from zero, from the second-difference bound.
     intro δ hδ ε hε
@@ -7305,7 +7318,7 @@ theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
             rw [abs_sub_comm]
             exact mul_le_mul_of_nonneg_left (le_abs_self _) hK0
         _ ≤ ε := hfin
-  · -- The weighted bound for `u'` (Theorem 2.2).
+  · -- The weighted bound for `u'`, from (Sol_1).
     have hs0 := hs.1
     calc s ^ (1 - α) * ‖deriv u s‖ ≤ s ^ (1 - α) * (Cu * s ^ (α - 1)) :=
           mul_le_mul_of_nonneg_left (hub s hs) (rpow_nonneg hs0.le _)
@@ -7320,13 +7333,13 @@ slopes converge to `u'` away from zero (Theorem 6.1) and `u'` is continuous on `
 lemma ab1_uniform_continuous_remainder (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     ∃ K, 0 ≤ K ∧ ∀ s ∈ Ioo 0 T,
       s ^ (1 - α) * ‖kernel α s • f u0 0 - deriv u s‖ ≤ K * s ^ α := by
-  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu hsol huQ hUQ
   obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
-  obtain ⟨-, hderiv, -⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  obtain ⟨-, hderiv, -⟩ := solution_deriv_facts hα1 hT hQ hreg hsol huQ
   have hΓ : 0 < Gamma α := Gamma_pos_of_pos hα0
   set K := CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) with hK
   have hK0 : 0 ≤ K := by have := exp_pos 1; have := Gamma_add_one_pos hα0; positivity
@@ -7448,20 +7461,20 @@ lemma ab1_uniform_continuous_remainder (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 <
   linarith [h.1]
 
 /-- **Corollary 6.3** (reconstruction of the leading singular term). Under the hypotheses
-of Theorem 6.1, the corrected reconstruction `u_τ + S - I_τ S` satisfies
+of Theorem 6.1, (Reg) and (Sol_1), the corrected reconstruction `u_τ + S - I_τ S` satisfies
 `‖t^{1-α}((u_τ + S - I_τ S)' - u')‖_{L^∞(0,T)} → 0`. -/
 theorem ab1_uniform_corrected (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     CorrectedConvergence α (fun ℓ => uniformMesh hT (ℓ + 2) (by omega))
       (fun ℓ => ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0) u
       (leadingTerm α f u0) := by
-  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu hsol huQ hUQ
   obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
   obtain ⟨K', hK'0, hcont⟩ :=
-    ab1_uniform_continuous_remainder hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+    ab1_uniform_continuous_remainder hα0 hα1 hT hQ hQb hreg hu hsol huQ hUQ
   have hΓ : 0 < Gamma α := Gamma_pos_of_pos hα0
   intro η hη
   -- Near zero: both remainders are at most a constant times `s^α`.
@@ -7579,20 +7592,23 @@ theorem ab1_uniform_corrected (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
           linarith
       _ = η := mul_one η
 
+-- The proof does not use `hQb`, `hu` or the finite dimension of `E`; the statement keeps the
+-- hypotheses of the manuscript.
 set_option linter.unusedVariables false in
+set_option linter.unusedSectionVars false in
 /-- **Corollary 6.4** (local Hölder estimates for the forcing), main estimate. Under the
-hypotheses of Theorem 6.1, the weighted error `E_τ` of the forcing derivative is bounded
-independently of `N`. With `holder_of_weighted_derivative` this gives
+hypotheses of Theorem 6.1, (Reg) and (Sol_1), the weighted error `E_τ` of the forcing
+derivative is bounded independently of `N`. With `holder_of_weighted_derivative` this gives
 `[g]_{C^α(t_i, t_{i+1})} ≤ |G_{i+1} - G_i|/τ^α + E_τ/α`. -/
 theorem ab1_uniform_forcing_derivative (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     ∃ C, ∀ N (hN : 2 ≤ N), ForcingDerivativeBound α (uniformMesh hT N (by omega)) f u
       (ab1Seq α (uniformMesh hT N (by omega)).t f u0) C := by
   obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
-  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα1 hT hQ hreg hsol huQ
   refine ⟨Cg + CH, fun N hN => ?_⟩
   intro i hi s hs
   have hN0 : 0 < N := by omega
@@ -7615,14 +7631,14 @@ theorem ab1_uniform_forcing_derivative (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 <
     _ = (Cg + CH) * (s ^ (1 - α) * s ^ (α - 1)) := by ring
     _ = Cg + CH := by rw [hone, mul_one]
 
-/-- **Theorem 6.5** (AB1 on nonuniform meshes). Assume (Reg) and `h_i ≤ R h_{i+1}` for a
-fixed `R ≥ 1`. Then the weighted slopes and the weighted forcing-derivative error `E_h` are
-bounded independently of the mesh, and on a refining family the derivatives of `u_h` and
+/-- **Theorem 6.5** (AB1 on nonuniform meshes). Assume (Reg), (Sol_1) and `h_i ≤ R h_{i+1}`
+for a fixed `R ≥ 1`. Then the weighted slopes and the weighted forcing-derivative error `E_h`
+are bounded independently of the mesh, and on a refining family the derivatives of `u_h` and
 of `u_h + S - I_h S` converge as in Theorem 6.1 and Corollary 6.3. -/
 theorem ab1_nonuniform_derivatives {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 1 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
+    (hsol : SolutionRegularity 1 α T u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
     (hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ R * (ms ℓ).h (i + 1))
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, ab1Seq α (ms ℓ).t f u0 n ∈ Q) :
     (∃ C, ∀ ℓ, SlopeBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) C) ∧
@@ -7634,14 +7650,14 @@ theorem ab1_nonuniform_derivatives {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR
   have hR0 : 0 ≤ R := by linarith
   obtain ⟨L, hL, hlip⟩ := hreg.exists_lipschitz hQ
   obtain ⟨M, hM⟩ := ab1_slope_bound_uniform (f := f) (u0 := u0) hα0 hα1 hR0 hL hlip
-  obtain ⟨C, hC⟩ := ab1_forcing_derivative_bound_uniform hα0 hα1 hR0 hQ hreg hu huQ
+  obtain ⟨C, hC⟩ := ab1_forcing_derivative_bound_uniform hα0 hα1 hR0 hQ hreg hsol huQ
   refine ⟨⟨M, fun ℓ => hM (ms ℓ) (hstep ℓ) (hUQ ℓ)⟩, ⟨C, fun ℓ => hC (ms ℓ) (hstep ℓ) (hUQ ℓ)⟩,
-    fun hrefine => ⟨?_, ab1_corrected_convergence_of hα0 hα1 hR0 hQ hreg hu huQ hstep hUQ
+    fun hrefine => ⟨?_, ab1_corrected_convergence_of hα0 hα1 hR0 hQ hreg hu hsol huQ hstep hUQ
       hrefine⟩⟩
-  obtain ⟨Cu, hCu, hder, -⟩ := exists_deriv_bound_of_regHyp hα0 hα1 hreg hu huQ
+  obtain ⟨Cu, hCu, hder, -⟩ := hsol.exists_deriv_bound
   refine derivativeConvergence_of_away_from_zero hα1
-    (fun δ hδ ε hε => (ab1_away_from_zero hα0 hα1 hR0 hQ hreg hu huQ hstep hUQ hrefine δ hδ ε
-      hε).mono fun ℓ h i hi s hs hδs => h i hi s ⟨hs.1.le, hs.2⟩ hδs)
+    (fun δ hδ ε hε => (ab1_away_from_zero hα0 hα1 hR0 hQ hreg hu hsol huQ hstep hUQ hrefine δ hδ
+      ε hε).mono fun ℓ h i hi s hs hδs => h i hi s ⟨hs.1.le, hs.2⟩ hδs)
     ⟨M, Filter.Eventually.of_forall fun ℓ => hM (ms ℓ) (hstep ℓ) (hUQ ℓ)⟩
     ⟨Cu, fun s hs => ?_⟩
   have hss : s ^ (1 - α) * s ^ (α - 1) = 1 := by
@@ -7651,6 +7667,9 @@ theorem ab1_nonuniform_derivatives {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR
     _ = Cu * (s ^ (1 - α) * s ^ (α - 1)) := by ring
     _ = Cu := by rw [hss, mul_one]
 
+-- The proof does not use the finite dimension of `E`; the statement keeps the setting of the
+-- manuscript.
+set_option linter.unusedSectionVars false in
 /-- **Theorem 6.7** (second divided differences on smoothly varying meshes). Assume (Reg)
 and let the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying (6.7). Then the
 weighted second divided differences of the AB1 values are bounded independently of `N`. -/
@@ -7661,6 +7680,9 @@ theorem ab1_smooth_mesh_second_differences {φ : ℝ → ℝ} (hα0 : 0 < α) (h
     (hms : ∀ ℓ, ∀ j ≤ (ms ℓ).N, (ms ℓ).t j = φ (j * (T / (ms ℓ).N)))
     (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, ab1Seq α (ms ℓ).t f u0 n ∈ Q) :
     ∃ C, ∀ ℓ, SecondDiffBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) C := by
+  -- The exact solution is not needed: the bound concerns only the AB1 values.
+  have _ := hu
+  have _ := huQ
   rcases le_or_gt T 0 with hT | hT
   · -- no mesh has an interior node
     refine ⟨0, fun ℓ k hk1 hkN => absurd ?_ (not_lt.mpr hT)⟩
@@ -7671,11 +7693,14 @@ theorem ab1_smooth_mesh_second_differences {φ : ℝ → ℝ} (hα0 : 0 < α) (h
     have := hUQ 0 0 (Nat.zero_le _)
     rwa [ab1Seq] at this
   obtain ⟨L, M, hL, hM, hfM, hfL, hf2⟩ := regHyp_bounds_smooth hQ hQb hreg hu0 hT.le
-  -- Theorem 6.5 gives the weighted slope bound
+  -- the weighted slope bound of Theorem 6.5
   have hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ max 1 (Cφ / c) * (ms ℓ).h (i + 1) :=
     fun ℓ i hi => hP.mesh_step_ratio (ms ℓ) (hms ℓ) hi
-  obtain ⟨⟨CV, hCV⟩, -, -⟩ := ab1_nonuniform_derivatives hα0 hα1 (le_max_left 1 (Cφ / c)) hQ
-    hQb hreg hu huQ hstep hUQ
+  obtain ⟨L₁, hL₁, hlip₁⟩ := hreg.exists_lipschitz hQ
+  obtain ⟨CV, hCV'⟩ := ab1_slope_bound_uniform (f := f) (u0 := u0) (R := max 1 (Cφ / c)) hα0
+    hα1 (zero_le_one.trans (le_max_left _ _)) hL₁ hlip₁
+  have hCV : ∀ ℓ, SlopeBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) CV :=
+    fun ℓ => hCV' (ms ℓ) (hstep ℓ) (hUQ ℓ)
   -- the constants of the per-mesh bounds
   set Fc : ℝ := Cφ * max CV 0 * (c / 2 ^ r) ^ (α - 1) with hFcdef
   have hFc : 0 ≤ Fc := mul_nonneg (mul_nonneg hP.C_pos.le (le_max_right _ _))
