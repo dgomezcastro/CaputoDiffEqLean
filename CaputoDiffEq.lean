@@ -30,3 +30,4 @@ import CaputoDiffEq.ExistenceAndRemarks
 import CaputoDiffEq.AcceptanceTrials
 import CaputoDiffEq.SchemeRemarks
 import CaputoDiffEq.AdaptiveGeneral
+import CaputoDiffEq.RiccatiExistence

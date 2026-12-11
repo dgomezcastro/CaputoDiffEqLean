@@ -203,7 +203,9 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | Bound on the solution, `\|u\| < 1` | `RiccatiReference.norm_lt_one_of_caputo_riccati` | Proved |
 | Inequality (C.1) | `RiccatiReference.re_conj_sub_mul_riccati_sub_le` | Proved |
 | Comparison estimate `‖u - w‖_∞ ≤ ‖ᶜDᵅ w - f(w)‖_∞/μ` | `RiccatiReference.norm_sub_le_of_caputo_riccati` | Proved |
-| Error of the reference, `\|u(t) - R(t^{3/4})\| < 4.5 × 10⁻¹⁸` on `[0, 20]` | `RiccatiReference.riccati_reference_error`, `RiccatiReference.roughHeston_reference_error_of_comparisonPoly` | Proved; the three interval-arithmetic bounds are hypotheses |
+| Existence and uniqueness of the solution on `[0, 20]`, by a smooth cut-off equal to one on the unit disk | `RiccatiExistence.existsUnique_riccati_solution` | Proved; assumes (Sol_1) for the solution of the cut-off equation |
+| Error of the reference, `\|u(t) - R(t^{3/4})\| < 4.5 × 10⁻¹⁸` on `[0, 20]`, for the solution shown to exist | `RiccatiExistence.roughHeston_reference_error_of_diskCutoff` | Proved; the three interval-arithmetic bounds and (Sol_1) for the cut-off solution are hypotheses |
+| Error of the reference for a given solution | `RiccatiReference.riccati_reference_error`, `RiccatiReference.roughHeston_reference_error_of_comparisonPoly` | Proved; the three interval-arithmetic bounds are hypotheses |
 
 ### Appendix D: the geometric Asian series
 
@@ -238,8 +240,9 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 * **Computations in Appendices C, D and E.** The Padé approximants, the Chebyshev
   interpolant `w`, the interval-arithmetic bounds, the choice of rates and weights for the
   factor kernels and the measured errors are not formalized. The error bound of Appendix C
-  assumes the three interval-arithmetic bounds on `w` and a solution on `[0, 20]` satisfying
-  (Sol_1); it proves `|a| + Re b + c < 0` and `μ = 0.9979` for the benchmark parameters.
+  assumes the three interval-arithmetic bounds on `w`, and (Sol_1) for the solution of the
+  cut-off equation, which Theorem 2.2 provides. It proves that the solution exists on
+  `[0, 20]`, and that `|a| + Re b + c < 0` and `μ = 0.9979` for the benchmark parameters.
 * **Convergence of the series.** The local convergence claimed in Appendix D is proved by
   bounding the coefficients with Catalan numbers, `|c_n| ≤ (4σ)^n`, instead of the
   contraction argument sketched there. The same bound gives the local convergence of the
@@ -295,5 +298,6 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
 | `CaputoDiffEq/RiccatiReference.lean` | Appendix C: the Caputo derivative, the extremum principle and the error bound |
+| `CaputoDiffEq/RiccatiExistence.lean` | Appendix C: existence of the Riccati solution on `[0, 20]` |
 | `CaputoDiffEq/SeriesSolutions.lean` | Appendices C and D: the series solutions |
 | `CaputoDiffEq/Multifactor.lean` | Appendix E: factor equations and the kernel replacement error |

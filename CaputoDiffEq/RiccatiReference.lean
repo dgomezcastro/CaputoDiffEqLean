@@ -65,9 +65,9 @@ rest of the library satisfies the Caputo equation at every time:
 * The Taylor coefficients `d_k`, the Padé approximant `R`, the Chebyshev interpolant `w` and the
   interval-arithmetic bounds are computations done outside Lean. The three bounds on `w` enter
   as hypotheses, and `R` is an arbitrary function.
-* The existence of the solution on `[0, 20]` ("can be continued through `T = 20`") is not
-  proved. The results assume a solution of (1.2) on `[0, T]` that satisfies (Sol_1), which
-  Theorem 2.2 provides and which the library assumes in the same way.
+* The results here assume a solution of (1.2) on `[0, T]` that satisfies (Sol_1).
+  `RiccatiExistence.lean` proves that the solution exists on `[0, 20]`, by a cut-off argument,
+  assuming (Sol_1) for the solution of the cut-off equation, which Theorem 2.2 provides.
 * The predictor–corrector reference values on the graded mesh, in the last paragraph of
   Appendix C, are numerical results.
 -/
