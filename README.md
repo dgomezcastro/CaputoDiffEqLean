@@ -6,11 +6,17 @@ are implemented in the Julia package
 [CaputoDiffEq.jl](https://github.com/dgomezcastro/CaputoDiffEq.jl).
 
 Every theorem, lemma and corollary of the manuscript is stated and proved in Lean, with no
-`sorry` and no assumption beyond Lean's standard axioms. As in the manuscript, the results
-that need the regularity of the exact solution assume it as the labelled hypothesis
-(Sol_m), `SolutionRegularity m α T u` in Lean. Theorem 2.2, which the manuscript cites from
-Brunner, Pedas and Vainikko and which gives (Sol_m), is not formalized. The tables below give
-the status of each result.
+`sorry` and no assumption beyond Lean's standard axioms. So are the arguments of the
+appendices: the examples and remarks of Section 6 proved in Appendix B, the analytic parts of
+Appendices C, D and E, and the computable error bounds of Appendix F. The appendices also
+report computations done outside Lean, such as Padé approximants, interval-arithmetic bounds
+and measured errors. These are not formalized; where an argument uses one of their results,
+that result is a hypothesis of the Lean statement.
+
+As in the manuscript, the results that need the regularity of the exact solution assume it
+as the labelled hypothesis (Sol_m), `SolutionRegularity m α T u` in Lean. Theorem 2.2, which
+the manuscript cites from Brunner, Pedas and Vainikko and which gives (Sol_m), is not
+formalized. The tables below give the status of each result.
 
 ## Building
 
@@ -54,6 +60,12 @@ axioms of its own.
 * `SolutionRegularity m α T u` is hypothesis (Sol_m): `u` is `C^m` on `(0, T]` and
   `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. `C1NearGraph T f u` says that `f` is `C¹` on an
   open set containing the graph of `u`.
+* `RiccatiReference.caputoDeriv α w t = ∫₀ᵗ K_{1-α}(t - s) w'(s) ds` is the Caputo
+  derivative. It is used for functions in the class `RiccatiReference.CaputoRegular T`:
+  continuous on `[0, T]`, `C¹` on `(0, T]`, with `w'` integrable on `[0, T]`.
+* Declarations of the files on the appendices live in sub-namespaces named after the file,
+  such as `CaputoDiffEq.ComputableBounds`; the tables give their names relative to
+  `CaputoDiffEq`.
 
 ## Status of the results
 
@@ -102,6 +114,17 @@ axioms of its own.
 | Theorem 6.10 (PC) | `pc_derivatives` | Proved |
 | Theorem 6.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
 
+### Section 6: examples and remarks proved in Appendix B
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| Corollary 6.4, example `f(u, t) = u`, `u₀ = 1`: `E_τ ≥ 1/Γ(α)` | `CounterexamplesAB1.forcing_derivative_first_cell`, `CounterexamplesAB1.uniform_forcing_derivative_bound_ge` | Proved, on every mesh |
+| Remark 6.6 (abrupt decrease of the step) | `CounterexamplesAB1.abrupt_decrease_slope_ge`, `CounterexamplesAB1.abrupt_decrease` | Proved |
+| Remark 6.6: condition (6.6) cannot be dropped from Theorem 6.5 | `CounterexamplesAB1.step_condition_needed` | Proved |
+| Remark 6.8 (a single step increase) | `CounterexamplesAB1.single_increase_slopes`, `CounterexamplesAB1.single_increase_unbounded` | Proved |
+| AM2 two-step example (after Theorem 6.9) | `CounterexamplesAM2PC.am2_two_step_example`, `CounterexamplesAM2PC.am2_secondDiffBound_fails` | Proved |
+| Remark 6.11 (repeated step reductions for PC) | `CounterexamplesAM2PC.pc_step_reductions`, `CounterexamplesAM2PC.pc_step_reductions_not_derivativeConvergence` | Proved |
+
 ### Section 7: graded meshes
 
 | Result | Lean name | Status |
@@ -118,7 +141,9 @@ axioms of its own.
 | Lemma 8.1 (finite termination of adaptive AB1) | `ab1_adaptive_terminates` | Proved |
 | Theorem 8.2, nodal error for Hölder forcing | `ab1_error_holder` | Proved |
 | Theorem 8.2, bound (8.4) | `adaptive_ab1_error` | Proved |
-| Corollary 8.4 (error bound for an AB1 trajectory) | `ab1_trajectory_error` | Proved |
+| Corollary 8.4 (error bound for an AB1 trajectory) | `ComputableBounds.ab1_trajectory_error_computable` | Proved |
+| Corollary 8.4 from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `ab1_trajectory_error` | Proved |
+| Identity (8.5) for the nodal discrepancy `d_k` | `ComputableBounds.pc_nodal_discrepancy` | Proved |
 | Lemma 8.5 (finite termination of the PC rule) | `pc_adaptive_terminates` | Proved |
 
 ### Appendices A and F
@@ -129,12 +154,45 @@ axioms of its own.
 | Beta integral `K_a * K_b = K_{a+b}` | `integral_kernel_mul_kernel`, `integral_kernel_mul_rpow` | Proved |
 | Lemma A.1 (fractional Grönwall) | `fractional_gronwall` | Proved |
 | Lemma A.2 (discrete Grönwall with a split history) | `discrete_gronwall_split` | Proved |
-| Theorem F.1, error bounds | `pc_error_bound` | Proved |
-| Theorem F.1, the tests (F.2) give the tolerance | `pc_acceptance_tolerance`, `pc_acceptance_error` | Proved |
+| Theorem F.1, error bounds | `ComputableBounds.pc_error_bound_computable` | Proved |
+| Theorem F.1, error bounds from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `pc_error_bound` | Proved |
+| Theorem F.1, the tests (F.2) give the tolerance | `ComputableBounds.pc_acceptance_error_computable`, `pc_acceptance_tolerance` | Proved |
 | Theorem F.1, finite acceptance | `pc_acceptance_terminates` | Proved |
+| Appendix F, verification of computed trajectories | `ComputableBounds.pc_error_bound_of_data` | Proved |
 
 Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a bound on
-`|f(Û(s), s) - Ĝ(s)|` gives a bound on `‖Û - u‖_∞` through Lemma A.1.
+`|f(Û(s), s) - Ĝ(s)|` gives a bound on `‖Û - u‖_∞` through Lemma A.1. The file
+`ComputableBounds.lean` derives that bound from the computable quantities `D_i` of the
+manuscript and proves the continuity of `Û` and the integrability of `K_α(t - ·) Ĝ`.
+
+### Appendix C: the European Riccati reference
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| The Taylor series with the recursion for `d_k` solves (1.2) when it converges absolutely, and every solution equals it | `SeriesSolutions.european_series_isVolterraSolution`, `SeriesSolutions.isEuropeanCoeff_of_isVolterraSolution`, `SeriesSolutions.european_solution_eq_series` | Proved, for every `α` |
+| `\|d_k\| ≤ (4σ)^k`, local convergence | `SeriesSolutions.european_coeff_bound`, `SeriesSolutions.european_series_local` | Proved |
+| Extremum principle for the Caputo derivative (Luchko) | `RiccatiReference.caputoDeriv_nonneg_of_isMaxOn` | Proved |
+| A solution of (1.2) satisfying (Sol_1) satisfies the Caputo equation at every `t ∈ (0, T]` | `RiccatiReference.caputoDeriv_eq_of_isVolterraSolution` | Proved |
+| Bound on the solution, `\|u\| < 1` | `RiccatiReference.norm_lt_one_of_caputo_riccati` | Proved |
+| Inequality (C.1) | `RiccatiReference.re_conj_sub_mul_riccati_sub_le` | Proved |
+| Comparison estimate `‖u - w‖_∞ ≤ ‖ᶜDᵅ w - f(w)‖_∞/μ` | `RiccatiReference.norm_sub_le_of_caputo_riccati` | Proved |
+| Error of the reference, `\|u(t) - R(t^{3/4})\| < 4.5 × 10⁻¹⁸` on `[0, 20]` | `RiccatiReference.riccati_reference_error`, `RiccatiReference.roughHeston_reference_error_of_comparisonPoly` | Proved; the three interval-arithmetic bounds are hypotheses |
+
+### Appendix D: the geometric Asian series
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| The series with recursion (D.1) solves the Volterra form of (11.3) when it converges absolutely, and every solution equals it | `SeriesSolutions.asian_series_isVolterraSolution`, `SeriesSolutions.isAsianCoeff_of_isVolterraSolution`, `SeriesSolutions.asian_solution_eq_series` | Proved |
+| Local convergence | `SeriesSolutions.asian_coeff_bound`, `SeriesSolutions.asian_series_local` | Proved |
+| The expansion starts at order `t^{7/4}` | `SeriesSolutions.asian_coeff_leading`, `SeriesSolutions.asian_series_norm_le`, `SeriesSolutions.asian_forcing_norm_le` | Proved |
+
+### Appendix E: weak-Markovian approximation
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| Factor equations: the Volterra equation with kernel `K_α^{(M)}` is equivalent to the factor system | `Multifactor.volterra_expSumKernel_iff_factors` | Proved |
+| Kernel replacement error, `max \|u^{(M)} - u\| ≤ E_α(L T^α) B_M ‖K_α - K_α^{(M)}‖_{L¹(0,T)}` | `Multifactor.kernel_replacement_error_sSup`, `Multifactor.factor_solution_error` | Proved, for every integrable kernel |
+| Uniform convergence of the factor solutions | `Multifactor.factor_solutions_tendstoUniformlyOn` | Proved |
 
 ## Differences from the manuscript
 
@@ -150,12 +208,24 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Theorem 8.2.** The first assertion is stated at the nodes, for forcing that is
   Hölder of order `α`. The interpolation term of the bound for the interpolant is not
   formalized. Lemma 8.1 is proved for finite `ε` and `Δt_max`.
-* **Corollary 8.4 and Theorem F.1.** The manuscript shows that the computable quantities
-  `D_i` bound `|f(Û(s), s) - Ĝ(s)|` on each cell. In Lean this bound is a hypothesis,
-  together with the continuity of `Û` and the integrability of `K_α(t - ·) Ĝ`. For finite
-  acceptance, the bounds `d_k ≤ 2M h^α/Γ(2+α)` and
-  `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` that (8.6) gives for a trial of length `h`
-  are hypotheses.
+* **Finite acceptance in Theorem F.1.** The bounds `d_k ≤ 2M h^α/Γ(2+α)` and
+  `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` that (8.6) gives for a trial of length `h` are
+  hypotheses of `pc_acceptance_terminates`. `ComputableBounds.pc_nodal_discrepancy_le` and
+  `ComputableBounds.pcIndicator_le` prove them on a cell of a mesh, but the trial steps,
+  which are recomputed from the last accepted node, are not modelled as meshes.
+* **Computations in Appendices C, D and E.** The Padé approximants, the Chebyshev
+  interpolant `w`, the interval-arithmetic bounds, the choice of rates and weights for the
+  factor kernels and the measured errors are not formalized. The error bound of Appendix C
+  assumes the three interval-arithmetic bounds on `w` and a solution on `[0, 20]` satisfying
+  (Sol_1); it proves `|a| + Re b + c < 0` and `μ = 0.9979` for the benchmark parameters.
+* **Convergence of the series.** The local convergence claimed in Appendix D is proved by
+  bounding the coefficients with Catalan numbers, `|c_n| ≤ (4σ)^n`, instead of the
+  contraction argument sketched there. The same bound gives the local convergence of the
+  series of Appendix C. Convergence of that series at `T = 0.1` and `T = 1`, where the
+  manuscript evaluates its Taylor polynomial, is not proved.
+* **Remark 6.8.** The expansion `V_k - V_{k-1} = -F(τ)/2 + O(τ)` is replaced by the explicit
+  lower bound `CounterexamplesAB1.single_increase_secondDiff_ge`, which is what the conclusion
+  uses.
 * **Theorem 5.3.** For AM2 and PC, the statements assert a constant independent of the
   mesh, and the proofs give one through an induction over short intervals. The explicit
   constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
@@ -164,7 +234,11 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
   hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
   uses the bound on the forcing at the predictors but not the predictor formula; and
-  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded.
+  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded. The error bounds of
+  Theorem F.1 hold for any nodal values `U_i`, not only for PC values. The bound of
+  Appendix E holds for any integrable kernel, with no condition on the signs of the weights
+  and rates. The AM2 two-step example holds on every mesh whose first two steps are `ℓ²`
+  and `ℓ`, whether or not the later steps are nondecreasing.
 
 ## Files
 
@@ -185,3 +259,9 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 | `CaputoDiffEq/Regularity.lean` | Theorem 2.2, Lemmas 2.3 and 2.6 |
 | `CaputoDiffEq/Derivatives.lean` | Section 6: definitions, Theorems 6.1, 6.5 and 6.7, Corollaries 6.3 and 6.4 |
 | `CaputoDiffEq/DerivativesAM2PC.lean` | Theorems 6.9 and 6.10 |
+| `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
+| `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
+| `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
+| `CaputoDiffEq/RiccatiReference.lean` | Appendix C: the Caputo derivative, the extremum principle and the error bound |
+| `CaputoDiffEq/SeriesSolutions.lean` | Appendices C and D: the series solutions |
+| `CaputoDiffEq/Multifactor.lean` | Appendix E: factor equations and the kernel replacement error |

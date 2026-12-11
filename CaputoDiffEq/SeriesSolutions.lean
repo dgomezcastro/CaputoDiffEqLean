@@ -31,10 +31,8 @@ for each `k ≥ 1`, with the convention `d₀ = 0`; `europeanCoeff` constructs t
   `σ = (|a| + |b| + |c|)/Γ(1+α)` and `C_k` the Catalan numbers, and
   `european_series_local`: for some `T₀ > 0` (one can take `T₀^α = 1/(8σ + 1)`), the series
   converges and solves (1.2) on `[0, T]` for each `0 ≤ T ≤ T₀`.
-* `european_one_sided_damping` is (C.1), `Re(conj(x - y)(f(x) - f(y))) ≤ -μ|x - y|²` with
-  `μ = -Re b - 2c` on the unit disk for real `c ≥ 0`, and `european_boundary_drift` is the
-  bound `Re(η̄ f(η)) ≤ |a| + Re b + c` for `|η| = 1`. `european_benchmark_constants` checks
-  `μ = 0.9979` and `|a| + Re b + c < 0` for the parameters of Section 11 with `ξ = 1`.
+* The damping inequality (C.1) and the error bound of Appendix C are in
+  `RiccatiReference.lean`.
 
 ## Appendix D, geometric Asian series
 
@@ -77,9 +75,6 @@ constructs the sequence (`isAsianCoeff_asianCoeff`). The variable is `x = t^{1/4
   arithmetic bounds `‖w‖_∞ < 0.783`, `‖ᶜDᵅw - f(w)‖_∞ < 4.46 × 10⁻¹⁸` and
   `|w - R| < 1.1 × 10⁻³⁴`, the PC error bounds and the empirical comparisons. These are
   computations, not theorems.
-* The maximum principle for Caputo derivatives cited from Luchko, which Appendix C uses to
-  keep `u` in the unit disk and to prove `‖u - w‖_∞ ≤ ‖ᶜDᵅw - f(w)‖_∞/μ`. The library has no
-  Caputo derivative; only the algebraic inequalities used there are proved.
 * Convergence of the European series at `T = 0.1` and `T = 1`, where Appendix C evaluates
   the degree-96 Taylor polynomial. It depends on the radius of convergence for the benchmark
   parameters, which is a numerical fact; `european_series_local` only gives a smaller `T₀`.
@@ -888,66 +883,6 @@ theorem isEuropeanCoeff_europeanCoeff (α : ℝ) (a b c : ℂ) :
   refine isEuropeanCoeff_iff.mpr ⟨by rw [europeanCoeff], fun n => ?_⟩
   rw [europeanCoeff, europeanForcingCoeff, cauchyCoeff,
     Fin.sum_univ_eq_sum_range (fun j => europeanCoeff α a b c j * europeanCoeff α a b c (n - j))]
-
-/-- **(C.1), one-sided damping on the unit disk.** Let `f(u) = a + bu + cu²` with real
-`c ≥ 0`. For `|x|, |y| ≤ 1`, the identity `f(x) - f(y) = (b + c(x + y))(x - y)` gives
-`Re(conj(x - y)(f(x) - f(y))) ≤ -μ|x - y|²` with `μ = -Re b - 2c`. -/
-theorem european_one_sided_damping {a b : ℂ} {c : ℝ} (hc : 0 ≤ c) {x y : ℂ} (hx : ‖x‖ ≤ 1)
-    (hy : ‖y‖ ≤ 1) :
-    (starRingEnd ℂ (x - y) * ((a + b * x + c * x ^ 2) - (a + b * y + c * y ^ 2))).re ≤
-      -(-b.re - 2 * c) * ‖x - y‖ ^ 2 := by
-  have h : starRingEnd ℂ (x - y) * ((a + b * x + c * x ^ 2) - (a + b * y + c * y ^ 2)) =
-      (b + c * (x + y)) * ((Complex.normSq (x - y) : ℝ) : ℂ) := by
-    rw [← Complex.mul_conj]
-    ring
-  rw [h, Complex.re_mul_ofReal, Complex.normSq_eq_norm_sq]
-  have hre : (b + c * (x + y)).re ≤ b.re + 2 * c := by
-    rw [Complex.add_re, Complex.re_ofReal_mul, Complex.add_re]
-    have := (Complex.re_le_norm x).trans hx
-    have := (Complex.re_le_norm y).trans hy
-    nlinarith
-  nlinarith [sq_nonneg ‖x - y‖]
-
-/-- **Drift on the unit circle (Appendix C).** Let `f(u) = a + bu + cu²` with real `c ≥ 0`.
-For `|η| = 1`, `η̄ f(η) = η̄a + b + cη`, so `Re(η̄ f(η)) ≤ |a| + Re b + c`. -/
-theorem european_boundary_drift {a b : ℂ} {c : ℝ} (hc : 0 ≤ c) {η : ℂ} (hη : ‖η‖ = 1) :
-    (starRingEnd ℂ η * (a + b * η + c * η ^ 2)).re ≤ ‖a‖ + b.re + c := by
-  have hη2 : starRingEnd ℂ η * η = 1 := by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hη]
-    simp
-  have h : starRingEnd ℂ η * (a + b * η + c * η ^ 2) = starRingEnd ℂ η * a + b + c * η := by
-    linear_combination (b + c * η) * hη2
-  rw [h, Complex.add_re, Complex.add_re, Complex.re_ofReal_mul]
-  have h1 : (starRingEnd ℂ η * a).re ≤ ‖a‖ :=
-    (Complex.re_le_norm _).trans (by rw [norm_mul, Complex.norm_conj, hη, one_mul])
-  have h2 : η.re ≤ 1 := (Complex.re_le_norm η).trans hη.le
-  nlinarith
-
-/-- **The constants of Appendix C for the benchmark.** For `ξ = 1` and the parameters
-`κ = 1.15`, `ν = 0.39` of Section 11, (1.4) has `a = -(ξ² + iξ)/2`, `b = iρνξ - κ` and
-`c = ν²/2`. Then `μ = -Re b - 2c = 0.9979` in (C.1), and the drift bound `|a| + Re b + c`
-of `european_boundary_drift` is negative. The correlation `ρ` (`-0.64` in Section 11)
-enters only `Im b`, so the statement holds for every real `ρ`. -/
-theorem european_benchmark_constants {ξ κ ν : ℝ} (ρ : ℝ) (hξ : ξ = 1) (hκ : κ = 1.15)
-    (hν : ν = 0.39) :
-    -(Complex.I * ρ * ν * ξ - κ).re - 2 * (1 / 2 * ν ^ 2) = 0.9979 ∧
-      ‖-(1 / 2) * ((ξ : ℂ) ^ 2 + Complex.I * ξ)‖ + (Complex.I * ρ * ν * ξ - κ).re +
-        1 / 2 * ν ^ 2 < 0 := by
-  have hb : (Complex.I * ρ * ν * ξ - κ).re = -κ := by
-    simp [Complex.mul_re, Complex.sub_re]
-  have ha : ‖-(1 / 2) * ((ξ : ℂ) ^ 2 + Complex.I * ξ)‖ ≤ 1 := by
-    subst hξ
-    rw [norm_mul, norm_neg, norm_div, norm_one, Complex.norm_two]
-    have : ‖((1 : ℝ) : ℂ) ^ 2 + Complex.I * ((1 : ℝ) : ℂ)‖ ≤ 2 := by
-      refine (norm_add_le _ _).trans ?_
-      simp
-      norm_num
-    linarith
-  rw [hb]
-  subst hκ hν
-  constructor
-  · norm_num
-  · linarith
 
 /-! ### Appendix D: the geometric Asian series -/
 
