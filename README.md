@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 14 results that are stated but not yet proved.
+warning for each of the 12 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -86,7 +86,7 @@ as an axiom. "Stated" means stated with `sorry`.
 | Lemma 5.2 | `convergence_of_consistency` | Proved |
 | Inequality (5.3) (exponentially weighted row sum) | `Mesh.sum_ab1Weight_exp_le` | Proved |
 | Theorem 5.3, AB1 with `C_s = 4e^{ωT}`, and with `C_s = 1` when `L = 0` | `ab1_zeroStable`, `ab1_zeroStable_of_const` | Proved |
-| Theorem 5.3, AM2 and PC | `am2_zeroStable`, `pc_zeroStable` | Stated |
+| Theorem 5.3, AM2 and PC | `am2_zeroStable`, `pc_zeroStable` | Proved |
 
 ### Section 6: convergence of derivatives
 
@@ -158,7 +158,8 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` that (8.6) gives for a trial of length `h`
   are hypotheses.
 * **Theorem 5.3.** For AM2 and PC, the statements assert a constant independent of the
-  mesh. The explicit constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
+  mesh, and the proofs give one through an induction over short intervals. The explicit
+  constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
 * **Lemma 7.1** is stated for scalar equations. It assumes that `g` is `C¹` on `(0, T]` for
   AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
 
@@ -167,8 +168,6 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Lemmas 2.3 and 2.6.** Their proofs differentiate `u(t) = u₀ + ∫₀ᵗ K_α(t - s) g(s) ds`
   after splitting the integral at `σ = (1 - θ)t`, as in (2.3), and use Theorem 2.2 for the
   a priori bound on `u'`.
-* **Theorem 5.3 for AM2 and PC.** Stability uses the exponential weight when
-  `ωh ≤ log 2`, and otherwise an induction over a fixed partition of `[0, T]`.
 * **Lemma 7.1.** A Hölder bound for `g`, interpolation errors on graded cells, a Beta
   integral and stability.
 * **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
