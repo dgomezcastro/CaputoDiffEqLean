@@ -24,7 +24,8 @@ meshes `ms ℓ` whose largest step tends to zero (`Refining`).
 
 The regularity hypothesis (Reg) asks for `f ∈ C²` with bounded first and second
 derivatives on an open set containing `Q × [0, T]`, for a bounded convex set `Q`
-containing the exact solution and all computed values (and predictors, for PC).
+containing the exact solution and all computed values (and predictors, for PC). The
+states lie in a finite-dimensional space, as in the manuscript.
 -/
 
 open Real Set Filter Topology
@@ -261,7 +262,7 @@ theorem holder_of_weighted_derivative {g g' : ℝ → E} {H : E} {a b Eh : ℝ} 
 
 /-! ### Statements of the derivative theorems -/
 
-variable [CompleteSpace E]
+variable [FiniteDimensional ℝ E]
 
 /-- **Theorem 6.1** (AB1 on uniform meshes). Assume (Reg). On the uniform meshes with
 `N ≥ 2` intervals, the AB1 values satisfy, with constants independent of `N`, the weighted

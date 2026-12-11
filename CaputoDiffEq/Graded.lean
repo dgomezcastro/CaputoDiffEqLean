@@ -127,9 +127,9 @@ theorem pc_graded_not_full_order (hα : 0 < α) {σ r : ℝ} (hσ0 : 0 < σ) (h�
   nlinarith
 
 /-- **Lemma 7.1** for the predictor–corrector scheme. Let `f(·, t)` be `L`-Lipschitz on a
-set `D` containing the computed values, their predictors and the exact values, and let
-the forcing `g(t) = f(u(t), t)` satisfy `|g^{(j)}(t)| ≤ C_j t^{σ-j}` on `(0, T]` for
-`j = 1, 2` and some `0 < σ ≤ 1`. On the graded mesh `t_n = T (n/N)^r`, `r ≥ 1`, for all
+set `D` containing the computed values, their predictors and the exact values. Let the
+forcing `g(t) = f(u(t), t)` be twice continuously differentiable on `(0, T]` and satisfy
+`|g^{(j)}(t)| ≤ C_j t^{σ-j}` there for `j = 1, 2` and some `0 < σ ≤ 1`. On the graded mesh `t_n = T (n/N)^r`, `r ≥ 1`, for all
 sufficiently large `N`, the maximum nodal error is at most
 `C N^{-min(r(α + σ), 1 + α)}`, with `C` depending only on `T, r, α, σ, L, C₁, C₂`.
 
@@ -140,8 +140,9 @@ theorem graded_rates_pc (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ}
       ∀ (f : ℝ → ℝ → ℝ) (u0 : ℝ) (u : ℝ → ℝ) (D : Set ℝ),
         IsVolterraSolution α T f u0 u →
         (∀ x ∈ D, ∀ y ∈ D, ∀ s, |f x s - f y s| ≤ L * |x - y|) →
-        (∀ t ∈ Ioc 0 T, |deriv (fun s => f (u s) s) t| ≤ C₁ * t ^ (σ - 1) ∧
-          |iteratedDeriv 2 (fun s => f (u s) s) t| ≤ C₂ * t ^ (σ - 2)) →
+        ContDiffOn ℝ 2 (fun s => f (u s) s) (Ioc 0 T) →
+        (∀ t ∈ Ioc 0 T, |derivWithin (fun s => f (u s) s) (Ioc 0 T) t| ≤ C₁ * t ^ (σ - 1) ∧
+          |iteratedDerivWithin 2 (fun s => f (u s) s) (Ioc 0 T) t| ≤ C₂ * t ^ (σ - 2)) →
         (∀ n ≤ N, pcSeq α (gradedMesh hT r (by linarith) N hN0).t f u0 n ∈ D ∧
           pcPredictor α (gradedMesh hT r (by linarith) N hN0).t f u0
             (pcSeq α (gradedMesh hT r (by linarith) N hN0).t f u0) n ∈ D ∧
@@ -151,8 +152,9 @@ theorem graded_rates_pc (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ}
           C * (N : ℝ) ^ (-min (r * (α + σ)) (1 + α)) := by
   sorry
 
-/-- **Lemma 7.1** for AB1: under the hypotheses of `graded_rates_pc` with `j = 1` only, the
-AB1 nodal error on the graded mesh is at most `C N^{-min(r(α + σ), 1)}`.
+/-- **Lemma 7.1** for AB1: under the hypotheses of `graded_rates_pc` with `j = 1` only, so
+that `g` need only be continuously differentiable on `(0, T]`, the AB1 nodal error on the
+graded mesh is at most `C N^{-min(r(α + σ), 1)}`.
 
 Stated only. -/
 theorem graded_rates_ab1 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ : ℝ} (hσ0 : 0 < σ)
@@ -161,7 +163,8 @@ theorem graded_rates_ab1 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ : ℝ} (h�
       ∀ (f : ℝ → ℝ → ℝ) (u0 : ℝ) (u : ℝ → ℝ) (D : Set ℝ),
         IsVolterraSolution α T f u0 u →
         (∀ x ∈ D, ∀ y ∈ D, ∀ s, |f x s - f y s| ≤ L * |x - y|) →
-        (∀ t ∈ Ioc 0 T, |deriv (fun s => f (u s) s) t| ≤ C₁ * t ^ (σ - 1)) →
+        ContDiffOn ℝ 1 (fun s => f (u s) s) (Ioc 0 T) →
+        (∀ t ∈ Ioc 0 T, |derivWithin (fun s => f (u s) s) (Ioc 0 T) t| ≤ C₁ * t ^ (σ - 1)) →
         (∀ n ≤ N, ab1Seq α (gradedMesh hT r (by linarith) N hN0).t f u0 n ∈ D ∧
           u ((gradedMesh hT r (by linarith) N hN0).t n) ∈ D) →
         ∀ n ≤ N, |ab1Seq α (gradedMesh hT r (by linarith) N hN0).t f u0 n -
@@ -179,8 +182,9 @@ theorem graded_rates_am2 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ
       ∀ (f : ℝ → ℝ → ℝ) (u0 : ℝ) (u : ℝ → ℝ) (D : Set ℝ) (U : ℕ → ℝ),
         IsVolterraSolution α T f u0 u →
         (∀ x ∈ D, ∀ y ∈ D, ∀ s, |f x s - f y s| ≤ L * |x - y|) →
-        (∀ t ∈ Ioc 0 T, |deriv (fun s => f (u s) s) t| ≤ C₁ * t ^ (σ - 1) ∧
-          |iteratedDeriv 2 (fun s => f (u s) s) t| ≤ C₂ * t ^ (σ - 2)) →
+        ContDiffOn ℝ 2 (fun s => f (u s) s) (Ioc 0 T) →
+        (∀ t ∈ Ioc 0 T, |derivWithin (fun s => f (u s) s) (Ioc 0 T) t| ≤ C₁ * t ^ (σ - 1) ∧
+          |iteratedDerivWithin 2 (fun s => f (u s) s) (Ioc 0 T) t| ≤ C₂ * t ^ (σ - 2)) →
         IsAM2Solution α (gradedMesh hT r (by linarith) N hN0) f u0 U →
         (∀ n ≤ N, U n ∈ D ∧ u ((gradedMesh hT r (by linarith) N hN0).t n) ∈ D) →
         ∀ n ≤ N, |U n - u ((gradedMesh hT r (by linarith) N hN0).t n)| ≤

@@ -10,7 +10,9 @@ on elementary estimates for the weights, discrete Grönwall arguments or explici
 calculations are complete. Some proofs need analysis that Mathlib does not yet provide,
 such as the fractional Grönwall inequality, the regularity theory of weakly singular
 Volterra equations and the discrete derivative estimates of Appendix B. Those results are
-stated with `sorry`. The tables below give the status of each result.
+stated with `sorry`. Theorem 2.2, which the manuscript cites from Brunner, Pedas and
+Vainikko, is trusted: it is an axiom in Lean. The tables below give the status of each
+result.
 
 ## Building
 
@@ -25,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 19 results that are stated but not yet proved.
+warning for each of the 18 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -35,12 +37,14 @@ import CaputoDiffEq
 ```
 
 lists only `propext`, `Classical.choice` and `Quot.sound`. If a result depends on an
-unproved statement, the list also contains `sorryAx`.
+unproved statement, the list also contains `sorryAx`. If it depends on Theorem 2.2, the
+list contains `CaputoDiffEq.regularity`.
 
 ## Setting
 
 * The states lie in a real normed space `E`, which is complete wherever Bochner integrals
   appear. This covers `ℝ^d` with any norm, including the weighted norms used for pricing.
+  Sections 2 and 6 assume, as the manuscript does, that `E` is finite-dimensional.
 * `kernel α t = t^(α-1)/Γ(α)` is `K_α`, and `kernelInt α t = t^α/Γ(α+1)` is `K_{α+1}`.
 * `Mesh T` is a mesh `0 = t₀ < ⋯ < t_N = T`. `gradedMesh` is `t_n = T (n/N)^r`, and
   `uniformMesh` is the case `r = 1`.
@@ -55,13 +59,14 @@ unproved statement, the list also contains `sorryAx`.
 
 "Proved" means proved in Lean without `sorry`. "Proved from A.1" means proved, but the
 proof uses two stated results: Lemma A.1 and the monotonicity of the Mittag-Leffler
-function (`mittagLeffler_le_mittagLeffler`). "Stated" means stated with `sorry`.
+function (`mittagLeffler_le_mittagLeffler`). "Trusted" means a published result taken as
+an axiom. "Stated" means stated with `sorry`.
 
 ### Section 2: the continuous problem
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 2.2 (regularity) | `regularity` | Stated |
+| Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | `regularity`, under `RegularityHyp` | Trusted |
 | Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Stated |
 | Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Stated |
 
@@ -134,10 +139,12 @@ from Lemma A.1 and `mittagLeffler_le_mittagLeffler`.
 
 ## Differences from the manuscript
 
-* **Smoothness of `f` in Section 2.** Lemma 2.3 assumes that `f` is `C¹` on all of
-  `E × ℝ`, and Lemma 2.6 that it is `C²`. These conditions are sufficient for the
-  hypotheses of Theorem 2.2 that these lemmas use. Lemma 3.4 replaces the hypotheses of
-  Theorem 2.2 by the bounds on `g` and `g''` that its proof uses.
+* **Hypotheses of Theorem 2.2.** `RegularityHyp m` asks that, on an open set containing
+  the graph of `u`, `f` be `C^m` with locally Lipschitz derivatives of order at most `m`.
+  A smooth cut-off that equals one near the graph reduces this to the manuscript's
+  hypotheses without changing `u`. Lemmas 2.3 and 2.6 assume `RegularityHyp 1`, the
+  hypotheses of Theorem 2.2 with `m = 1`. Lemma 3.4 replaces the hypotheses of Theorem 2.2
+  by the bounds on `g` and `g''` that its proof uses.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable. The Hölder part of Theorem 6.7 is
@@ -153,7 +160,31 @@ from Lemma A.1 and `mittagLeffler_le_mittagLeffler`.
   are hypotheses.
 * **Theorem 5.3.** For AM2 and PC, the statements assert a constant independent of the
   mesh. The explicit constant `4e^{ωT}` under `ωh ≤ log 2` is not stated.
-* **Lemma 7.1** is stated for scalar equations.
+* **Lemma 7.1** is stated for scalar equations. It assumes that `g` is `C¹` on `(0, T]` for
+  AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
+
+## What the remaining proofs need
+
+* **Mittag-Leffler function and Lemma A.1.** Mathlib has no Mittag-Leffler function, and
+  its Beta integral is stated for complex arguments. The monotonicity of `E_α` needs the
+  convergence of its series, which follows from the growth of `Γ`. Lemma A.1 follows by
+  iterating the inequality, with the Beta integral `K_α * K_{kα+1} = K_{(k+1)α+1}` at each
+  step. These two results complete Corollary 8.4 and the error bounds of Theorem F.1.
+* **Lemmas 2.3 and 2.6.** Their proofs differentiate `u(t) = u₀ + ∫₀ᵗ K_α(t - s) g(s) ds`
+  after splitting the integral at `σ = (1 - θ)t`, as in (2.3), and use Theorem 2.2 for the
+  a priori bound on `u'`.
+* **Lemma 3.4 and Theorem 5.3 for AM2 and PC.** No new theory is needed. The AM2 sum is
+  the integral of the piecewise linear interpolant, whose error on a cell is at most
+  `h²‖g''‖/8`. Stability uses the exponential weight when `ωh ≤ log 2`, and otherwise an
+  induction over a fixed partition of `[0, T]`.
+* **Lemma 7.1.** A Hölder bound for `g`, interpolation errors on graded cells, a Beta
+  integral and stability.
+* **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
+  weighted norms and a comparison with `u'`, following Appendix B. This is the largest
+  part.
+* **Lemma 8.5.** A contradiction argument: an infinite run has steps tending to zero, so
+  the divided differences become small and the proposed steps have a positive lower
+  bound.
 
 ## Files
 
