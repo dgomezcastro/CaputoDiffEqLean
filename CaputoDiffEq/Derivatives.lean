@@ -16,6 +16,9 @@ Proved here:
 * `holder_of_weighted_derivative`: a weighted bound `t^{1-α} |g' - H_i| ≤ E_h` on a cell
   gives `[g]_{C^α} ≤ h_i^{1-α} |H_i| + E_h/α`, the Hölder estimate of Corollary 6.4 and
   Theorem 6.5.
+* `away_from_zero_of_equicontinuous`: slopes that are uniformly equicontinuous away from
+  zero converge to `u'` there when the nodal values converge uniformly;
+  `derivativeConvergence_of_away_from_zero` adds the weighted convergence near zero.
 
 Stated only, since their proofs (Appendix B) rest on discrete weighted derivative
 estimates that are not formalized: Theorems 6.1, 6.5, 6.7, 6.9 and 6.10 and
@@ -259,6 +262,261 @@ theorem holder_of_weighted_derivative {g g' : ℝ → E} {H : E} {a b Eh : ℝ} 
         · rw [norm_smul, Real.norm_of_nonneg hsr.le]
           exact mul_le_mul_of_nonneg_right hlin (norm_nonneg _)
     _ = ((b - a) ^ (1 - α) * ‖H‖ + Eh / α) * (s - r) ^ α := by ring
+
+/-! ### Convergence of slopes -/
+
+/-- If every step of `m` is at most `θ`, then each `c ∈ [0, T)` satisfies `t_p ≤ c < t_p + θ`
+for some `p < N`. -/
+lemma Mesh.exists_node_le_lt_add (m : Mesh T) {θ c : ℝ} (hθ : ∀ i < m.N, m.h i ≤ θ)
+    (hc0 : 0 ≤ c) (hcT : c < T) : ∃ p < m.N, m.t p ≤ c ∧ c < m.t p + θ := by
+  classical
+  have hex : ∃ j, c < m.t j := ⟨m.N, by rw [m.t_last]; exact hcT⟩
+  have hj : c < m.t (Nat.find hex) := Nat.find_spec hex
+  have hjN : Nat.find hex ≤ m.N := Nat.find_min' hex (by rw [m.t_last]; exact hcT)
+  have hj0 : Nat.find hex ≠ 0 := by
+    intro h
+    rw [h, m.t_zero] at hj
+    linarith
+  obtain ⟨p, hp⟩ : ∃ p, Nat.find hex = p + 1 := ⟨Nat.find hex - 1, by omega⟩
+  have hpc : m.t p ≤ c := not_lt.mp (Nat.find_min hex (by omega))
+  have hstep := hθ p (by omega)
+  rw [hp] at hj
+  simp only [Mesh.h] at hstep
+  exact ⟨p, by omega, hpc, by linarith⟩
+
+/-- If every step of `m` is at most `θ`, then each `c ∈ (0, T]` satisfies `c ≤ t_q ≤ c + θ`
+for some `q ≤ N`. -/
+lemma Mesh.exists_node_ge_le_add (m : Mesh T) {θ c : ℝ} (hθ : ∀ i < m.N, m.h i ≤ θ)
+    (hc0 : 0 < c) (hcT : c ≤ T) : ∃ q ≤ m.N, c ≤ m.t q ∧ m.t q ≤ c + θ := by
+  classical
+  have hex : ∃ j, c ≤ m.t j := ⟨m.N, by rw [m.t_last]; exact hcT⟩
+  have hq : c ≤ m.t (Nat.find hex) := Nat.find_spec hex
+  have hqN : Nat.find hex ≤ m.N := Nat.find_min' hex (by rw [m.t_last]; exact hcT)
+  have hq0 : Nat.find hex ≠ 0 := by
+    intro h
+    rw [h, m.t_zero] at hq
+    linarith
+  obtain ⟨p, hp⟩ : ∃ p, Nat.find hex = p + 1 := ⟨Nat.find hex - 1, by omega⟩
+  have hpc : m.t p < c := not_le.mp (Nat.find_min hex (by omega))
+  have hstep := hθ p (by omega)
+  rw [hp] at hq hqN
+  simp only [Mesh.h] at hstep
+  exact ⟨p + 1, hqN, hq, by linarith⟩
+
+/-- If the slopes on the cells `p ≤ j < q` lie within `ε` of `W`, then the difference
+`U_q - U_p` lies within `ε (t_q - t_p)` of `(t_q - t_p) W`. -/
+lemma Mesh.norm_sub_sub_smul_le_of_slope (m : Mesh T) (U : ℕ → E) (W : E) {ε : ℝ}
+    {p q : ℕ} (hpq : p ≤ q) (hqN : q ≤ m.N)
+    (hslope : ∀ j, p ≤ j → j < q → ‖m.slope U j - W‖ ≤ ε) :
+    ‖(U q - U p) - (m.t q - m.t p) • W‖ ≤ ε * (m.t q - m.t p) := by
+  induction q, hpq using Nat.le_induction with
+  | base => simp
+  | succ q hpq ih =>
+    have ih' := ih (by omega) (fun j hj1 hj2 => hslope j hj1 (by omega))
+    have hhq : 0 < m.h q := m.h_pos (by omega)
+    have hUq : U (q + 1) - U q = m.h q • m.slope U q := by
+      simp only [Mesh.slope, smul_smul, mul_inv_cancel₀ hhq.ne', one_smul]
+    have key : (U (q + 1) - U p) - (m.t (q + 1) - m.t p) • W =
+        ((U q - U p) - (m.t q - m.t p) • W) + m.h q • (m.slope U q - W) := by
+      rw [smul_sub, ← hUq]
+      simp only [Mesh.h, sub_smul]
+      abel
+    have hlast : ‖m.h q • (m.slope U q - W)‖ ≤ m.h q * ε := by
+      rw [norm_smul, Real.norm_of_nonneg hhq.le]
+      exact mul_le_mul_of_nonneg_left (hslope q hpq (by omega)) hhq.le
+    rw [key]
+    calc _ ≤ ‖(U q - U p) - (m.t q - m.t p) • W‖ + ‖m.h q • (m.slope U q - W)‖ :=
+          norm_add_le _ _
+      _ ≤ ε * (m.t q - m.t p) + m.h q * ε := add_le_add ih' hlast
+      _ = ε * (m.t (q + 1) - m.t p) := by simp only [Mesh.h]; ring
+
+/-- Slopes that are uniformly equicontinuous away from zero converge to `u'` there, when the
+nodal values converge uniformly and `u'` is uniformly continuous away from zero. -/
+theorem away_from_zero_of_equicontinuous {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} {u : ℝ → E}
+    (hrefine : Refining ms)
+    (hnodal : ∀ η > 0, ∀ᶠ ℓ in atTop, ∀ n ≤ (ms ℓ).N, ‖U ℓ n - u ((ms ℓ).t n)‖ ≤ η)
+    (hcont : ContinuousOn u (Icc 0 T))
+    (hdiff : ∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s)
+    (hderiv : ∀ δ > 0, UniformContinuousOn (deriv u) (Ioo δ T))
+    (hequi : ∀ δ > 0, ∀ ε > 0, ∃ ρ > 0, ∀ᶠ ℓ in atTop, ∀ i < (ms ℓ).N, ∀ j < (ms ℓ).N,
+      δ ≤ (ms ℓ).t i → δ ≤ (ms ℓ).t j → |(ms ℓ).t i - (ms ℓ).t j| ≤ ρ →
+        ‖(ms ℓ).slope (U ℓ) i - (ms ℓ).slope (U ℓ) j‖ ≤ ε) :
+    ∀ δ > 0, ∀ η > 0, ∀ᶠ ℓ in atTop, ∀ i < (ms ℓ).N,
+      ∀ s ∈ Ioo ((ms ℓ).t i) ((ms ℓ).t (i + 1)), δ ≤ s →
+        ‖(ms ℓ).slope (U ℓ) i - deriv u s‖ ≤ η := by
+  intro δ hδ η hη
+  -- The scale `ρ` of equicontinuity of the slopes and the scale `ω` of uniform continuity
+  -- of `u'`, both for the tolerance `η / 3` on `[δ / 4, T]`.
+  obtain ⟨ρ, hρ, hequi'⟩ := hequi (δ / 4) (by positivity) (η / 3) (by positivity)
+  obtain ⟨ω, hω, huc⟩ :=
+    Metric.uniformContinuousOn_iff.mp (hderiv (δ / 4) (by positivity)) (η / 3) (by positivity)
+  -- The windows have length between `ρ' / 2` and `ρ'`.
+  set ρ' := min (min ρ (ω / 2)) δ
+  have hρ'ρ : ρ' ≤ ρ := (min_le_left _ _).trans (min_le_left _ _)
+  have hρ'ω : ρ' ≤ ω / 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hρ'δ : ρ' ≤ δ := min_le_right _ _
+  have hρ'pos : 0 < ρ' := lt_min (lt_min hρ (by positivity)) hδ
+  set θ := min (δ / 4) (ρ' / 4)
+  have hθδ : θ ≤ δ / 4 := min_le_left _ _
+  have hθρ : θ ≤ ρ' / 4 := min_le_right _ _
+  have hθpos : 0 < θ := lt_min (by positivity) (by positivity)
+  set μ := η * ρ' / 12 with hμdef
+  have hμpos : 0 < μ := by positivity
+  filter_upwards [hrefine θ hθpos, hnodal μ hμpos, hequi'] with ℓ hstep hnod heq
+  intro k hk s hs hδs
+  set m := ms ℓ
+  have hk1 : k + 1 ≤ m.N := hk
+  have hsT : s < T := hs.2.trans_le (m.t_le_T hk1)
+  -- The window `[t_p, t_q]` contains `[c₁, c₁ + ρ' / 2]`, which contains `s`.
+  set c₁ := min s (T - ρ' / 2)
+  have hc₁s : c₁ ≤ s := min_le_left _ _
+  have hc₁T : c₁ ≤ T - ρ' / 2 := min_le_right _ _
+  have hc₁δ : δ / 2 ≤ c₁ := le_min (by linarith) (by linarith)
+  have hsc₂ : s ≤ c₁ + ρ' / 2 := by
+    have : s - ρ' / 2 ≤ c₁ := le_min (by linarith) (by linarith)
+    linarith
+  obtain ⟨p, hpN, hp1, hp2⟩ := m.exists_node_le_lt_add hstep (by linarith) (by linarith)
+  obtain ⟨q, hqN, hq1, hq2⟩ :=
+    m.exists_node_ge_le_add hstep (c := c₁ + ρ' / 2) (by linarith) (by linarith)
+  have hpk : p ≤ k := by
+    by_contra hcon
+    have := m.t_le_t (show k + 1 ≤ p by omega) hpN.le
+    linarith [hs.2]
+  have hkq : k + 1 ≤ q := by
+    by_contra hcon
+    have := m.t_le_t (show q ≤ k by omega) (by omega)
+    linarith [hs.1]
+  have hpq : p ≤ q := by omega
+  set a := m.t p
+  set b := m.t q
+  have hak : a ≤ m.t k := m.t_le_t hpk (by omega)
+  have hkb : m.t (k + 1) ≤ b := m.t_le_t hkq hqN
+  have ha : δ / 4 < a := by linarith
+  have hbT : b ≤ T := m.t_le_T hqN
+  have hDlow : ρ' / 2 ≤ b - a := by linarith
+  have hDup : b - a ≤ ρ' := by linarith
+  have hDpos : 0 < b - a := by linarith
+  -- The slopes in the window lie within `η / 3` of `V_k`.
+  have hwin : ‖(U ℓ q - U ℓ p) - (b - a) • m.slope (U ℓ) k‖ ≤ η / 3 * (b - a) := by
+    refine m.norm_sub_sub_smul_le_of_slope (U ℓ) _ hpq hqN fun j hpj hjq => ?_
+    have haj : a ≤ m.t j := m.t_le_t hpj (by omega)
+    have hjb : m.t j ≤ b := m.t_le_t hjq.le hqN
+    refine heq j (by omega) k hk (by linarith) (by linarith) ?_
+    rw [abs_sub_le_iff]
+    constructor <;> linarith [hs.1, hs.2]
+  -- The nodal errors at the ends of the window are at most `μ`.
+  have hnodal' : ‖(U ℓ q - U ℓ p) - (u b - u a)‖ ≤ 2 * μ := by
+    have h1 := hnod q hqN
+    have h2 := hnod p hpN.le
+    calc ‖(U ℓ q - U ℓ p) - (u b - u a)‖ = ‖(U ℓ q - u b) - (U ℓ p - u a)‖ := by
+          congr 1; abel
+      _ ≤ ‖U ℓ q - u b‖ + ‖U ℓ p - u a‖ := norm_sub_le _ _
+      _ ≤ 2 * μ := by linarith
+  -- Mean value inequality for `x ↦ u x - x • u'(s)` on `[a, b]`.
+  have hmvt : ‖(u b - u a) - (b - a) • deriv u s‖ ≤ η / 3 * (b - a) := by
+    have hsub : Icc a b ⊆ Icc 0 T := Icc_subset_Icc (by linarith) hbT
+    have hsmem : s ∈ Ioo (δ / 4) T := ⟨by linarith, hsT⟩
+    have key := norm_image_sub_le_of_norm_deriv_right_le_segment
+      (f := fun x => u x - x • deriv u s) (f' := fun x => deriv u x - deriv u s)
+      (C := η / 3) ((hcont.mono hsub).sub (continuousOn_id.smul continuousOn_const))
+      (fun x hx => by
+        have hx0 : x ∈ Ioo 0 T := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+        have h1 := (hdiff x hx0).hasDerivAt.sub ((hasDerivAt_id x).smul_const (deriv u s))
+        simp only [one_smul] at h1
+        exact h1.hasDerivWithinAt)
+      (fun x hx => by
+        have hxmem : x ∈ Ioo (δ / 4) T := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+        have hdist : dist x s < ω := by
+          rw [Real.dist_eq, abs_lt]
+          constructor <;> linarith [hx.1, hx.2, hs.1, hs.2]
+        have := huc x hxmem s hsmem hdist
+        rw [dist_eq_norm] at this
+        exact this.le)
+      b ⟨by linarith, le_rfl⟩
+    have heq' : (u b - b • deriv u s) - (u a - a • deriv u s) =
+        (u b - u a) - (b - a) • deriv u s := by
+      rw [sub_smul]; abel
+    simpa only [heq'] using key
+  -- Combine the three estimates.
+  have hcomb : (b - a) • (m.slope (U ℓ) k - deriv u s) =
+      -((U ℓ q - U ℓ p) - (b - a) • m.slope (U ℓ) k) +
+        ((U ℓ q - U ℓ p) - (u b - u a)) + ((u b - u a) - (b - a) • deriv u s) := by
+    rw [smul_sub]; abel
+  have hbound : (b - a) * ‖m.slope (U ℓ) k - deriv u s‖ ≤ (b - a) * η := by
+    calc (b - a) * ‖m.slope (U ℓ) k - deriv u s‖
+        = ‖(b - a) • (m.slope (U ℓ) k - deriv u s)‖ := by
+          rw [norm_smul, Real.norm_of_nonneg hDpos.le]
+      _ ≤ ‖(U ℓ q - U ℓ p) - (b - a) • m.slope (U ℓ) k‖ +
+            ‖(U ℓ q - U ℓ p) - (u b - u a)‖ + ‖(u b - u a) - (b - a) • deriv u s‖ := by
+          rw [hcomb]
+          refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) le_rfl)
+          rw [norm_neg]
+      _ ≤ η / 3 * (b - a) + 2 * μ + η / 3 * (b - a) := by linarith
+      _ ≤ (b - a) * η := by
+          have : 2 * μ ≤ η / 3 * (b - a) := by
+            rw [hμdef]; nlinarith
+          linarith
+  exact le_of_mul_le_mul_left hbound hDpos
+
+/-- Convergence away from zero, a weighted bound on the slopes and a weighted bound on `u'`
+give the two conclusions of `DerivativeConvergence`. -/
+theorem derivativeConvergence_of_away_from_zero (hα1 : α < 1) {ms : ℕ → Mesh T}
+    {U : ℕ → ℕ → E} {u : ℝ → E}
+    (haway : ∀ δ > 0, ∀ η > 0, ∀ᶠ ℓ in atTop, ∀ i < (ms ℓ).N,
+      ∀ s ∈ Ioo ((ms ℓ).t i) ((ms ℓ).t (i + 1)), δ ≤ s →
+        ‖(ms ℓ).slope (U ℓ) i - deriv u s‖ ≤ η)
+    (hslope : ∃ C, ∀ᶠ ℓ in atTop, SlopeBound α (ms ℓ) (U ℓ) C)
+    (hu : ∃ C, ∀ s ∈ Ioo 0 T, s ^ (1 - α) * ‖deriv u s‖ ≤ C) :
+    DerivativeConvergence α ms U u := by
+  refine ⟨haway, fun ε hε η hη => ?_⟩
+  obtain ⟨C₁, hC₁⟩ := hslope
+  obtain ⟨C₂, hC₂⟩ := hu
+  have hT : 0 ≤ T := (ms 0).T_nonneg
+  -- Near zero the factor `s ^ ε ≤ δ ^ ε = η / C` makes the weighted error small.
+  set C := max C₁ 0 + max C₂ 0 + 1 with hCdef
+  have hCpos : 0 < C := by positivity
+  set δ := (η / C) ^ ε⁻¹
+  have hδ : 0 < δ := rpow_pos_of_pos (div_pos hη hCpos) _
+  have hδε : δ ^ ε = η / C := rpow_inv_rpow (div_pos hη hCpos).le hε.ne'
+  -- Away from zero the weight is at most `K = T ^ (1 - α + ε) + 1`.
+  set K := T ^ (1 - α + ε) + 1 with hKdef
+  have hKpos : 0 < K := by positivity
+  filter_upwards [hC₁, haway δ hδ (η / K) (div_pos hη hKpos)] with ℓ hb ha
+  intro i hi s hs
+  have hs0 : 0 < s := ((ms ℓ).t_nonneg (by omega)).trans_lt hs.1
+  have hsT : s < T := hs.2.trans_le ((ms ℓ).t_le_T (by omega))
+  have hexp : 0 < 1 - α + ε := by linarith
+  rcases le_or_gt δ s with hδs | hsδ
+  · calc s ^ (1 - α + ε) * ‖(ms ℓ).slope (U ℓ) i - deriv u s‖
+        ≤ T ^ (1 - α + ε) * (η / K) :=
+          mul_le_mul (rpow_le_rpow hs0.le hsT.le hexp.le) (ha i hi s hs hδs) (norm_nonneg _)
+            (rpow_nonneg hT _)
+      _ ≤ K * (η / K) :=
+          mul_le_mul_of_nonneg_right (by rw [hKdef]; linarith) (div_pos hη hKpos).le
+      _ = η := by field_simp
+  · have hV : s ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i‖ ≤ max C₁ 0 :=
+      calc s ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i‖
+          ≤ (ms ℓ).t (i + 1) ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i‖ :=
+            mul_le_mul_of_nonneg_right (rpow_le_rpow hs0.le hs.2.le (by linarith))
+              (norm_nonneg _)
+        _ ≤ C₁ := hb i hi
+        _ ≤ max C₁ 0 := le_max_left _ _
+    have hu' : s ^ (1 - α) * ‖deriv u s‖ ≤ max C₂ 0 :=
+      (hC₂ s ⟨hs0, hsT⟩).trans (le_max_left _ _)
+    have hw : s ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i - deriv u s‖ ≤ C := by
+      calc s ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i - deriv u s‖
+          ≤ s ^ (1 - α) * (‖(ms ℓ).slope (U ℓ) i‖ + ‖deriv u s‖) :=
+            mul_le_mul_of_nonneg_left (norm_sub_le _ _) (rpow_nonneg hs0.le _)
+        _ ≤ max C₁ 0 + max C₂ 0 := by rw [mul_add]; exact add_le_add hV hu'
+        _ ≤ C := by rw [hCdef]; linarith
+    have hsε : s ^ ε ≤ η / C := hδε ▸ rpow_le_rpow hs0.le hsδ.le hε.le
+    calc s ^ (1 - α + ε) * ‖(ms ℓ).slope (U ℓ) i - deriv u s‖
+        = s ^ ε * (s ^ (1 - α) * ‖(ms ℓ).slope (U ℓ) i - deriv u s‖) := by
+          rw [rpow_add hs0]; ring
+      _ ≤ (η / C) * C :=
+          mul_le_mul hsε hw (mul_nonneg (rpow_nonneg hs0.le _) (norm_nonneg _))
+            (div_pos hη hCpos).le
+      _ = η := by field_simp
 
 /-! ### Statements of the derivative theorems -/
 
