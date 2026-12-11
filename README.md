@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 9 results that are stated but not yet proved.
+warning for each of the 7 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -58,15 +58,16 @@ list contains `CaputoDiffEq.regularity`.
 ## Status of the results
 
 "Proved" means proved in Lean without `sorry`. "Trusted" means a published result taken
-as an axiom. "Stated" means stated with `sorry`.
+as an axiom. "Proved from 2.2" means proved, with the trusted Theorem 2.2 as the only
+assumption beyond Lean's standard axioms. "Stated" means stated with `sorry`.
 
 ### Section 2: the continuous problem
 
 | Result | Lean name | Status |
 | --- | --- | --- |
 | Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | `regularity`, under `RegularityHyp` | Trusted |
-| Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Stated |
-| Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Stated |
+| Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved from 2.2 |
+| Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved from 2.2 |
 
 ### Section 3: weights and consistency
 
@@ -165,9 +166,6 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 
 ## What the remaining proofs need
 
-* **Lemmas 2.3 and 2.6.** Their proofs differentiate `u(t) = u₀ + ∫₀ᵗ K_α(t - s) g(s) ds`
-  after splitting the integral at `σ = (1 - θ)t`, as in (2.3), and use Theorem 2.2 for the
-  a priori bound on `u'`.
 * **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
   weighted norms and a comparison with `u'`, following Appendix B. This is the largest
   part.
