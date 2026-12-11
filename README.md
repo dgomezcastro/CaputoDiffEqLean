@@ -102,6 +102,7 @@ axioms of its own.
 | Inequality (5.4) (exponentially weighted AM2 row sum) | `StabilityConstants.sum_am2Weight_exp_le` | Proved |
 | Theorem 5.3, AM2 and PC with `C_s = 4e^{ωT}` when `ωh ≤ log 2` | `StabilityConstants.am2_zeroStable_exp`, `StabilityConstants.pc_zeroStable_exp` | Proved; the proof gives `2e^{ωT}` and `(8/3)e^{ωT}` (`StabilityConstants.am2_zeroStable_two_exp`, `StabilityConstants.pc_zeroStable_eight_thirds_exp`) |
 | Theorem 5.3, AM2 and PC with `C_s = 1` when `L = 0` | `StabilityConstants.am2_zeroStable_of_const`, `StabilityConstants.pc_zeroStable_of_const` | Proved |
+| Remark 5.4 (localisation on refining prescribed meshes): nodal convergence of AB1, PC and its predictors, and a locally unique AM2 solution near the exact values | `Localisation.ab1_convergence`, `Localisation.pc_convergence`, `Localisation.am2_convergence` | Proved, with a Lipschitz cut-off |
 
 ### Section 6: convergence of derivatives
 
@@ -271,6 +272,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/RelaxationExample.lean` | Corollary 7.2: the relaxation example |
 | `CaputoDiffEq/SecondDerivativeBound.lean` | Bound (2.6) on the second derivative |
 | `CaputoDiffEq/GradedSystems.lean` | Lemma 7.1 for systems |
+| `CaputoDiffEq/Localisation.lean` | Remark 5.4: localisation on refining prescribed meshes |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
