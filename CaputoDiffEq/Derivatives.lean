@@ -3,7 +3,7 @@ import CaputoDiffEq.Convergence
 import CaputoDiffEq.Defect
 
 /-!
-# Convergence of derivatives (Section 6)
+# Convergence of derivatives (Section 5)
 
 On cell `i` the derivative of the piecewise linear interpolant `u_h = I_h U` is the
 slope `V_i = (U_{i+1} - U_i)/h_i`. With `S(t) = f(u₀, 0) t^α / Γ(1 + α)`, the derivative
@@ -13,17 +13,17 @@ of the corrected reconstruction `u_h + S - I_h S` on cell `i` is
 Proved here:
 
 * `ab1Seq_const`: for constant forcing the AB1 values are exact;
-* `ab1_constant_first_cell` (Remark 6.2): for constant forcing `c`, the weighted error
+* `ab1_constant_first_cell` (Remark 5.2): for constant forcing `c`, the weighted error
   `t^{1-α}(u_h' - u')` on the first cell tends to `-c/Γ(α)` as `t → 0⁺`, on every mesh;
 * `holder_of_weighted_derivative`: a weighted bound `t^{1-α} |g' - H_i| ≤ E_h` on a cell
-  gives `[g]_{C^α} ≤ h_i^{1-α} |H_i| + E_h/α`, the Hölder estimate of Corollary 6.4 and
-  Theorem 6.5.
+  gives `[g]_{C^α} ≤ h_i^{1-α} |H_i| + E_h/α`, the Hölder estimate of Corollary 5.4 and
+  Theorem 5.5.
 * `away_from_zero_of_equicontinuous`: slopes that are uniformly equicontinuous away from
   zero converge to `u'` there when the nodal values converge uniformly;
   `derivativeConvergence_of_away_from_zero` adds the weighted convergence near zero.
-* Theorem 6.1 (`ab1_uniform_derivatives`), Corollaries 6.3 (`ab1_uniform_corrected`) and
-  6.4 (`ab1_uniform_forcing_derivative`), Theorem 6.5 (`ab1_nonuniform_derivatives`) and
-  Theorem 6.7 (`ab1_smooth_mesh_second_differences`). Theorems 6.9 and 6.10 are proved in
+* Theorem 5.1 (`ab1_uniform_derivatives`), Corollaries 5.3 (`ab1_uniform_corrected`) and
+  5.4 (`ab1_uniform_forcing_derivative`), Theorem 5.5 (`ab1_nonuniform_derivatives`) and
+  Theorem 5.7 (`ab1_smooth_mesh_second_differences`). Theorems 5.9 and 5.10 are proved in
   `CaputoDiffEq.DerivativesAM2PC`.
 
 The convergence statements are formulated for a sequence of meshes `ms ℓ` whose largest
@@ -34,8 +34,8 @@ derivatives on an open set containing `Q × [0, T]`, for a bounded convex set `Q
 containing the exact solution and all computed values (and predictors, for PC). The
 regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
 which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 of the manuscript provides it;
-here the results that need (Sol_1) assume it. Theorems 6.1 and 6.5 and Corollaries 6.3 and 6.4 assume (Reg) and
-(Sol_1); Theorem 6.7 assumes only (Reg). The states lie in a finite-dimensional space, as in
+here the results that need (Sol_1) assume it. Theorems 5.1 and 5.5 and Corollaries 5.3 and 5.4 assume (Reg) and
+(Sol_1); Theorem 5.7 assumes only (Reg). The states lie in a finite-dimensional space, as in
 the manuscript.
 -/
 
@@ -110,7 +110,7 @@ noncomputable def leadingTerm (α : ℝ) (f : E → ℝ → E) (u0 : E) (t : ℝ
 noncomputable def uniformMesh (hT : 0 < T) (N : ℕ) (hN : 0 < N) : Mesh T :=
   gradedMesh hT 1 one_pos N hN
 
-/-- A mesh map as in (6.7): `φ ∈ C[0, T] ∩ C³(0, T]`, `φ(0) = 0`, `φ(T) = T`, and for
+/-- A mesh map as in (5.7): `φ ∈ C[0, T] ∩ C³(0, T]`, `φ(0) = 0`, `φ(T) = T`, and for
 some `r ≥ 1` and `c, C > 0`, `c x^{r-1} ≤ φ'(x) ≤ C x^{r-1}` and `|φ^{(j)}(x)| ≤ C x^{r-j}`
 for `j = 2, 3` and `0 < x ≤ T`. -/
 structure SmoothMeshMap (T : ℝ) (φ : ℝ → ℝ) : Prop where
@@ -145,7 +145,7 @@ theorem ab1Seq_const (hα : 0 < α) (m : Mesh T) (u0 c : E) (n : ℕ) :
     simp only [ab1Sum]
     rw [← Finset.sum_smul, m.sum_ab1Weight hα]
 
-/-- **Remark 6.2** (obstruction at the critical weight). For constant forcing `f ≡ c`, the
+/-- **Remark 5.2** (obstruction at the critical weight). For constant forcing `f ≡ c`, the
 exact solution is `u(t) = u₀ + K_{α+1}(t) c`, and on every mesh the weighted error of the
 AB1 interpolant on the first cell satisfies `t^{1-α}(u_h'(t) - u'(t)) → -c/Γ(α)` as
 `t → 0⁺`. Hence `‖t^{1-α}(u_h' - u')‖_{L^∞(0,T)} ≥ |c|/Γ(α)` for every mesh. -/
@@ -181,7 +181,7 @@ theorem ab1_constant_first_cell (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) (u0
 `|g(s) - g(r)| ≤ ((b - a)^{1-α} |H| + E_h/α) (s - r)^α`.
 
 On cell `i`, with `H = H_i = (G_{i+1} - G_i)/h_i`, this is the estimate
-`[g]_{C^α(I_i)} ≤ h_i^{1-α} |H_i| + E_h/α` of Corollary 6.4 and Theorem 6.5. -/
+`[g]_{C^α(I_i)} ≤ h_i^{1-α} |H_i| + E_h/α` of Corollary 5.4 and Theorem 5.5. -/
 theorem holder_of_weighted_derivative {g g' : ℝ → E} {H : E} {a b Eh : ℝ} (hα0 : 0 < α)
     (hα1 : α ≤ 1) (ha : 0 ≤ a) (hEh : 0 ≤ Eh) (hg : ContinuousOn g (Icc a b))
     (hg' : ∀ x ∈ Ioo a b, HasDerivAt g (g' x) x)
@@ -532,7 +532,7 @@ theorem derivativeConvergence_of_away_from_zero (hα1 : α < 1) {ms : ℕ → Me
             (div_pos hη hCpos).le
       _ = η := by field_simp
 
-/-! ## Theorem 6.5: AB1 on nonuniform meshes -/
+/-! ## Theorem 5.5: AB1 on nonuniform meshes -/
 
 /-! ### Elementary inequalities for powers -/
 
@@ -1217,7 +1217,7 @@ lemma Mesh.norm_slope_le_rec (m : Mesh T) (hα0 : 0 < α)
         · field_simp
         · apply Finset.sum_congr rfl; intro i _; field_simp
 
-/-- **Weighted slope bound** (first assertion of Theorem 6.5): there is a constant `C`,
+/-- **Weighted slope bound** (first assertion of Theorem 5.5): there is a constant `C`,
 depending only on `α`, `R`, `L`, `|f(u₀, 0)|` and `T`, such that `t_{k+1}^{1-α} |V_k| ≤ C`
 for every mesh with `h_i ≤ R h_{i+1}` whose AB1 values lie in `Q`. -/
 theorem ab1_slope_bound_uniform {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 0 ≤ R) (hL : 0 ≤ L)
@@ -1419,7 +1419,7 @@ lemma SolutionRegularity.exists_deriv_bound {u : ℝ → E} (hsol : SolutionRegu
 
 /-! ### The bound on `E_h` -/
 
-/-- **Bound on `E_h`** (Theorem 6.5): `s^{1-α} |g'(s) - H_i| ≤ C` on each cell, uniformly
+/-- **Bound on `E_h`** (Theorem 5.5): `s^{1-α} |g'(s) - H_i| ≤ C` on each cell, uniformly
 over the meshes with `h_i ≤ R h_{i+1}` whose AB1 values lie in `Q`. -/
 theorem ab1_forcing_derivative_bound_uniform [FiniteDimensional ℝ E] {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 0 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
@@ -2301,7 +2301,7 @@ lemma exists_pos_cell_osc_le {g : ℝ → E} (hg : ContinuousOn g (Icc 0 T)) {ω
   rw [← dist_eq_norm]
   exact (hδg _ hti _ hsT hd).le
 
-/-- **Uniform nodal convergence** of AB1 (Lemma 3.1, Theorem 5.3 and Lemma 5.2): the nodal
+/-- **Uniform nodal convergence** of AB1 (Lemma 3.1, Theorem 4.3 and Lemma 4.2): the nodal
 errors are at most `ε` on every mesh with sufficiently small steps whose AB1 values lie in `Q`.
 `ab1_error_le` is applied to `f` with its time variable clamped to `[0, T]`, which changes
 neither the solution nor the AB1 values. -/
@@ -2364,7 +2364,7 @@ lemma exists_pos_ab1_nodal_error_le [CompleteSpace E] (hα0 : 0 < α) {f : E →
     _ ≤ (Cst + 1) * M := mul_le_mul_of_nonneg_right (by linarith) hMpos.le
     _ = ε := by rw [hM]; field_simp
 
-/-- **Convergence away from zero** (Theorem 6.5): on a refining family of meshes with
+/-- **Convergence away from zero** (Theorem 5.5): on a refining family of meshes with
 `h_i ≤ R h_{i+1}`, the slopes converge to `u'` uniformly on `[δ, T)` for each `δ > 0`. The
 cells are taken half-open, so that every point of `[δ, T)` lies in one of them. -/
 theorem ab1_away_from_zero [FiniteDimensional ℝ E] [CompleteSpace E] {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 0 ≤ R)
@@ -2749,7 +2749,7 @@ theorem norm_deriv_sub_kernel_smul_le [FiniteDimensional ℝ E] [CompleteSpace E
     _ ≤ ε / 3 + (CY * s ^ α + ε / 3) + ε / 3 := add_le_add (add_le_add hpart1 hpart2) hpart3
     _ = CY * s ^ α + ε := by ring
 
-/-- **Convergence of the corrected reconstruction** (Theorem 6.5): on a refining family,
+/-- **Convergence of the corrected reconstruction** (Theorem 5.5): on a refining family,
 `‖t^{1-α}((u_h + S - I_h S)' - u')‖_{L^∞(0,T)} → 0`. Near zero, both the corrected slopes
 (`ab1_corrected_slope_bound`) and `t^{1-α}(u' - S')` (`norm_deriv_sub_kernel_smul_le`) are
 `O(t^α)`; away from zero, the slopes converge and `(I_h S)' → S'`. -/
@@ -2927,7 +2927,7 @@ theorem ab1_corrected_convergence_of [FiniteDimensional ℝ E] [CompleteSpace E]
           gcongr
       _ ≤ ε := by linarith
 
-/-! ## Theorem 6.1: AB1 on uniform meshes -/
+/-! ## Theorem 5.1: AB1 on uniform meshes -/
 
 /-! ### Elementary inequalities for powers -/
 
@@ -3424,7 +3424,7 @@ lemma slope_succ_sub_of_eq {V H : ℕ → E} {G0 : E} {w : ℕ → ℕ → ℝ} 
   simp only [sub_smul, smul_sub, Finset.sum_sub_distrib]
   abel
 
-/-- **Step 1 of Theorem 6.1** (first differences), abstract form. On a uniform mesh, let
+/-- **Step 1 of Theorem 5.1** (first differences), abstract form. On a uniform mesh, let
 `V_k = (A_{k+1,0}/τ) G_0 + ∑_{i<k} A_{k,i} H_i` with `‖H_i‖ ≤ L (‖V_i‖ + 1)`. Then
 `t_{k+1}^{1-α} ‖V_k‖ ≤ 2 e^{ωT} (‖G_0‖/Γ(α+1) + L T^{1-α} K_{α+1}(T))`, with
 `ω = (8 L (1 + 1/Γ(α+1)) + 1)^{1/α}` independent of the mesh. The proof bounds the
@@ -3713,7 +3713,7 @@ lemma uniform_near_history_le (hα0 : 0 < α) (m : Mesh T) {τ : ℝ} (hτ : 0 <
   rw [← Finset.sum_mul, m.sum_ab1Weight_Ico hα0 hpn]
   ring
 
-/-- One step of the induction in Step 2 of Theorem 6.1, for `n + 1 ≥ 2M` with `M ≥ 4`: the
+/-- One step of the induction in Step 2 of Theorem 5.1, for `n + 1 ≥ 2M` with `M ≥ 4`: the
 history is split at `p = n + 1 - q`, `q = ⌊(n + 1)/M⌋`. If the weighted second differences
 before `n` are at most `X`, then the one at `n` is at most an explicit constant plus
 `16 L K_{α+1}(T/M) X`. -/
@@ -3981,7 +3981,7 @@ lemma uniform_second_diff_step (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ 
         exact mul_le_mul_of_nonneg_left (hnorm.trans hsum) hWt0
     _ ≤ _ := by linarith [hwA, hwB, hwC, hwD]
 
-/-- **Step 2 of Theorem 6.1** (second differences), abstract form. On uniform meshes, let
+/-- **Step 2 of Theorem 5.1** (second differences), abstract form. On uniform meshes, let
 `V_k = (A_{k+1,0}/τ) G_0 + ∑_{i<k} A_{k,i} H_i` with `t_{k+1}^{1-α} ‖V_k‖ ≤ C_V`,
 `‖H_i‖ ≤ C_H t_{i+1}^{α-1}` and
 `‖(H_{i+1} - H_i)/τ‖ ≤ L ‖(V_{i+1} - V_i)/τ‖ + C_J t_{i+1}^{2α-2}`. Then
@@ -4180,7 +4180,7 @@ lemma hasDerivAt_forcing {f : E → ℝ → E} {u : ℝ → E} {s L : ℝ}
 
 /-! ### Steps 1 and 2 for AB1 on uniform meshes -/
 
-/-- Bounds (6.1) and (6.2) for AB1 on uniform meshes (Steps 1 and 2 of Theorem 6.1), with
+/-- Bounds (5.1) and (5.2) for AB1 on uniform meshes (Steps 1 and 2 of Theorem 5.1), with
 the bound `‖H_i‖ ≤ C_H t_{i+1}^{α-1}` for the slopes `H_i` of `G_i = f(U_i, t_i)`. The
 constants do not depend on the mesh. -/
 lemma uniform_ab1_bounds (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E} {u0 : E}
@@ -4493,7 +4493,7 @@ lemma uniform_slope_leadingTerm (m : Mesh T) {τ : ℝ} (hm : ∀ n, m.t n = n *
   have h2 : m.t (i + 1) - m.t (0 + 1) = m.t i := by rw [hm, hm, hm]; push_cast; ring
   rw [h1, h2, ← sub_smul, smul_smul]
 
-/-- The discrete remainder of Corollary 6.3 on a uniform mesh: if `‖H_j‖ ≤ C_H t_{j+1}^{α-1}`,
+/-- The discrete remainder of Corollary 5.3 on a uniform mesh: if `‖H_j‖ ≤ C_H t_{j+1}^{α-1}`,
 then `t_{i+1}^{1-α} ‖∑_{j<i} A_{i,j} H_j‖ ≤ 4 e C_H (1 + 1/Γ(α+1)) t_i^α`. -/
 lemma uniform_remainder_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
     (hm : ∀ n, m.t n = n * τ) {H : ℕ → E} {CH : ℝ} (hCH : 0 ≤ CH)
@@ -4549,9 +4549,9 @@ lemma uniform_remainder_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : �
         mul_le_mul_of_nonneg_left hrow (mul_nonneg hCH (exp_pos 1).le)
     _ = CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) * m.t i ^ α := by ring
 
-/-! ## Theorem 6.7: second differences on smooth meshes -/
+/-! ## Theorem 5.7: second differences on smooth meshes -/
 
-/-! ### Proof of Theorem 6.7 -/
+/-! ### Proof of Theorem 5.7 -/
 
 
 /-- For `x/2 ≤ y ≤ 2x`, `y^e ≤ 2^|e| x^e`. -/
@@ -4735,8 +4735,8 @@ lemma sum_range_sub_smul_eq_abel_smooth (D : ℕ → ℝ) (g : ℕ → E) (Q : �
 
 /-! ### The mesh map -/
 
-/-- The data of a mesh map satisfying (6.7): `φ₁, φ₂, φ₃` are its first three derivatives
-on `(0, T)`, continuous up to `T`, with the bounds of (6.7). -/
+/-- The data of a mesh map satisfying (5.7): `φ₁, φ₂, φ₃` are its first three derivatives
+on `(0, T)`, continuous up to `T`, with the bounds of (5.7). -/
 structure PhiData (T : ℝ) (φ φ₁ φ₂ φ₃ : ℝ → ℝ) (r c C : ℝ) : Prop where
   T_pos : 0 < T
   r_ge : 1 ≤ r
@@ -4754,7 +4754,7 @@ structure PhiData (T : ℝ) (φ φ₁ φ₂ φ₃ : ℝ → ℝ) (r c C : ℝ) :
   bound₂ : ∀ y ∈ Ioc 0 T, |φ₂ y| ≤ C * y ^ (r - 2)
   bound₃ : ∀ y ∈ Ioc 0 T, |φ₃ y| ≤ C * y ^ (r - 3)
 
-/-- A mesh map satisfying (6.7) on `[0, T]` with `T > 0` gives `PhiData` for its derivatives
+/-- A mesh map satisfying (5.7) on `[0, T]` with `T > 0` gives `PhiData` for its derivatives
 within `(0, T]`. -/
 lemma SmoothMeshMap.exists_phiData {φ : ℝ → ℝ} (hφ : SmoothMeshMap T φ) (hT : 0 < T) :
     ∃ r c C, PhiData T φ (derivWithin φ (Ioc 0 T))
@@ -6809,7 +6809,7 @@ lemma mesh_step_le (hP : PhiData T φ φ₁ φ₂ φ₃ r c C) (m : Mesh T)
   rw [show ((j : ℝ) + 1) * (T / m.N) - (j : ℝ) * (T / m.N) = T / m.N by ring] at h
   exact h
 
-/-- The first differences of `U` from the weighted slope bound of Theorem 6.5:
+/-- The first differences of `U` from the weighted slope bound of Theorem 5.5:
 `‖U_{j+1} - U_j‖ ≤ τ F x_{j+1}^{rα-1}` with `F = C max(C_V, 0) (c/2^r)^{α-1}`. -/
 lemma mesh_first_diff (hP : PhiData T φ φ₁ φ₂ φ₃ r c C) (hα1 : α < 1) {CV : ℝ}
     (m : Mesh T) (U : ℕ → E) (hm : ∀ j ≤ m.N, m.t j = φ (j * (T / m.N)))
@@ -7026,7 +7026,7 @@ namespace PhiData
 variable {φ φ₁ φ₂ φ₃ : ℝ → ℝ} {r c C : ℝ}
 
 /-- On the meshes `t_j = φ(jT/N)`, adjacent steps satisfy `h_i ≤ max(1, C/c) h_{i+1}`, the
-step condition of Theorem 6.5. -/
+step condition of Theorem 5.5. -/
 lemma mesh_step_ratio (hP : PhiData T φ φ₁ φ₂ φ₃ r c C) (m : Mesh T)
     (hm : ∀ j ≤ m.N, m.t j = φ (j * (T / m.N))) {i : ℕ} (hi : i + 1 < m.N) :
     m.h i ≤ max 1 (C / c) * m.h (i + 1) := by
@@ -7221,14 +7221,14 @@ lemma uniform_ab1_nodal_convergence (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
         rw [mul_div_assoc', div_le_iff₀ (by positivity)]
         nlinarith
 
-/-! ### Theorem 6.1 and Corollaries 6.3 and 6.4 -/
+/-! ### Theorem 5.1 and Corollaries 5.3 and 5.4 -/
 
 set_option linter.unusedVariables false in
-/-- **Theorem 6.1** (AB1 on uniform meshes). Assume (Reg) and (Sol_1). On the uniform meshes
+/-- **Theorem 5.1** (AB1 on uniform meshes). Assume (Reg) and (Sol_1). On the uniform meshes
 with `N ≥ 2` intervals, the AB1 values satisfy, with constants independent of `N`, the
-weighted slope bound (6.1) and the weighted second-difference bound (6.2). As `τ = T/N → 0`,
+weighted slope bound (5.1) and the weighted second-difference bound (5.2). As `τ = T/N → 0`,
 the interpolant derivatives converge in `L^∞(δ, T)` for each `δ > 0`, and with weight
-`t^{1-α+ε}` on `(0, T)` for each `ε > 0` (6.3). -/
+`t^{1-α+ε}` on `(0, T)` for each `ε > 0` (5.3). -/
 theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -7243,7 +7243,7 @@ theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
   obtain ⟨CV, CH, CW, hCV0, -, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
   have hbN := fun N (hN : 0 < N) => hb (uniformMesh hT N hN) (T / N)
     (div_pos hT (Nat.cast_pos.mpr hN)) (uniformMesh_t hT N hN) (hUQ N hN)
-  -- Steps 1 and 2: the bounds (6.1) and (6.2).
+  -- Steps 1 and 2: the bounds (5.1) and (5.2).
   have hsd : ∀ N (hN : 0 < N), ∀ k, 1 ≤ k → k < N →
       (uniformMesh hT N hN).t (k + 1) ^ (2 - α) *
         ‖(uniformMesh hT N hN).secondDiff (ab1Seq α (uniformMesh hT N hN).t f u0) k‖ ≤ CW := by
@@ -7312,10 +7312,10 @@ theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
       _ = Cu := by
           rw [← rpow_add hs0, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero, mul_one]
 
-/-- The continuous remainder of Corollary 6.3:
+/-- The continuous remainder of Corollary 5.3:
 `s^{1-α} ‖K_α(s) f(u₀, 0) - u'(s)‖ ≤ K s^α` on `(0, T)`. It is the limit of the same bound
 for the discrete remainder `V_i - (I_τ S)'`, which holds on every uniform mesh, since the
-slopes converge to `u'` away from zero (Theorem 6.1) and `u'` is continuous on `(0, T)`. -/
+slopes converge to `u'` away from zero (Theorem 5.1) and `u'` is continuous on `(0, T)`. -/
 lemma ab1_uniform_continuous_remainder (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -7446,8 +7446,8 @@ lemma ab1_uniform_continuous_remainder (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 <
   rw [Real.dist_eq, abs_lt] at h
   linarith [h.1]
 
-/-- **Corollary 6.3** (reconstruction of the leading singular term). Under the hypotheses
-of Theorem 6.1, (Reg) and (Sol_1), the corrected reconstruction `u_τ + S - I_τ S` satisfies
+/-- **Corollary 5.3** (reconstruction of the leading singular term). Under the hypotheses
+of Theorem 5.1, (Reg) and (Sol_1), the corrected reconstruction `u_τ + S - I_τ S` satisfies
 `‖t^{1-α}((u_τ + S - I_τ S)' - u')‖_{L^∞(0,T)} → 0`. -/
 theorem ab1_uniform_corrected (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
@@ -7582,8 +7582,8 @@ theorem ab1_uniform_corrected (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
 -- hypotheses of the manuscript.
 set_option linter.unusedVariables false in
 set_option linter.unusedSectionVars false in
-/-- **Corollary 6.4** (local Hölder estimates for the forcing), main estimate. Under the
-hypotheses of Theorem 6.1, (Reg) and (Sol_1), the weighted error `E_τ` of the forcing
+/-- **Corollary 5.4** (local Hölder estimates for the forcing), main estimate. Under the
+hypotheses of Theorem 5.1, (Reg) and (Sol_1), the weighted error `E_τ` of the forcing
 derivative is bounded independently of `N`. With `holder_of_weighted_derivative` this gives
 `[g]_{C^α(t_i, t_{i+1})} ≤ |G_{i+1} - G_i|/τ^α + E_τ/α`. -/
 theorem ab1_uniform_forcing_derivative (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
@@ -7617,10 +7617,10 @@ theorem ab1_uniform_forcing_derivative (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 <
     _ = (Cg + CH) * (s ^ (1 - α) * s ^ (α - 1)) := by ring
     _ = Cg + CH := by rw [hone, mul_one]
 
-/-- **Theorem 6.5** (AB1 on nonuniform meshes). Assume (Reg), (Sol_1) and `h_i ≤ R h_{i+1}`
+/-- **Theorem 5.5** (AB1 on nonuniform meshes). Assume (Reg), (Sol_1) and `h_i ≤ R h_{i+1}`
 for a fixed `R ≥ 1`. Then the weighted slopes and the weighted forcing-derivative error `E_h`
 are bounded independently of the mesh, and on a refining family the derivatives of `u_h` and
-of `u_h + S - I_h S` converge as in Theorem 6.1 and Corollary 6.3. -/
+of `u_h + S - I_h S` converge as in Theorem 5.1 and Corollary 5.3. -/
 theorem ab1_nonuniform_derivatives {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR : 1 ≤ R)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -7656,8 +7656,8 @@ theorem ab1_nonuniform_derivatives {R : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hR
 -- The proof does not use the finite dimension of `E`; the statement keeps the setting of the
 -- manuscript.
 set_option linter.unusedSectionVars false in
-/-- **Theorem 6.7** (second divided differences on smoothly varying meshes). Assume (Reg)
-and let the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying (6.7). Then the
+/-- **Theorem 5.7** (second divided differences on smoothly varying meshes). Assume (Reg)
+and let the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying (5.7). Then the
 weighted second divided differences of the AB1 values are bounded independently of `N`. -/
 theorem ab1_smooth_mesh_second_differences {φ : ℝ → ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hφ : SmoothMeshMap T φ) {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E}
@@ -7679,7 +7679,7 @@ theorem ab1_smooth_mesh_second_differences {φ : ℝ → ℝ} (hα0 : 0 < α) (h
     have := hUQ 0 0 (Nat.zero_le _)
     rwa [ab1Seq] at this
   obtain ⟨L, M, hL, hM, hfM, hfL, hf2⟩ := regHyp_bounds_smooth hQ hQb hreg hu0 hT.le
-  -- the weighted slope bound of Theorem 6.5
+  -- the weighted slope bound of Theorem 5.5
   have hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ max 1 (Cφ / c) * (ms ℓ).h (i + 1) :=
     fun ℓ i hi => hP.mesh_step_ratio (ms ℓ) (hms ℓ) hi
   obtain ⟨L₁, hL₁, hlip₁⟩ := hreg.exists_lipschitz hQ

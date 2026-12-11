@@ -6,7 +6,7 @@ set_option autoImplicit false
 # Series solutions of the Riccati equations (Appendices C and D)
 
 Appendices C and D compute reference solutions of the European Riccati equation (1.4) and of
-the geometric Asian Riccati equation (11.3) from Taylor series in a fractional power of `t`,
+the geometric Asian Riccati equation (10.3) from Taylor series in a fractional power of `t`,
 followed by Padé approximants. This file proves the statements about the series. States are
 complex numbers: `IsVolterraSolution` is used with `E = ℂ` as a real normed space, so a
 solution satisfies the Volterra form (1.2), `u(t) = u₀ + ∫₀ᵗ K_α(t - s) f(u(s), s) ds`, with
@@ -36,21 +36,21 @@ for each `k ≥ 1`, with the convention `d₀ = 0`; `europeanCoeff` constructs t
 
 ## Appendix D, geometric Asian series
 
-`asianForcing b κ ρ ν` is the forcing `F_ζ(u, t)` of (11.3) with `z(t) = bt`, where
+`asianForcing b κ ρ ν` is the forcing `F_ζ(u, t)` of (10.3) with `z(t) = bt`, where
 `b = ζ/T` in the paper; the parameters are complex (real in the paper). `IsAsianCoeff` is
 recursion (D.1) with `c_j = 0` for `j < 3` and `c_{n-4} = 0` for `n < 4`, and `asianCoeff`
 constructs the sequence (`isAsianCoeff_asianCoeff`). The variable is `x = t^{1/4}` and
 `α = 3/4`.
 
 * `asian_series_isVolterraSolution`: if `∑ |cₙ| T^{n/4} < ∞`, then `u(t) = ∑ cₙ t^{n/4}`
-  solves the Volterra form of (11.3) on `[0, T]`.
+  solves the Volterra form of (10.3) on `[0, T]`.
 * `isAsianCoeff_of_isVolterraSolution`: conversely, a solution of this form on `[0, T]`,
   `T > 0`, has coefficients satisfying (D.1). Together the two results check (D.1) against
-  (11.3): the recursion is exactly the coefficient identity of the equation.
-* `asian_solution_eq_series`: every continuous solution of (11.3) on `[0, T]` equals the
+  (10.3): the recursion is exactly the coefficient identity of the equation.
+* `asian_solution_eq_series`: every continuous solution of (10.3) on `[0, T]` equals the
   series.
 * `asian_coeff_leading`: `cₙ = 0` for `n < 7` and `c₇ = -(b/2)/Γ(11/4)`;
-  `asian_series_norm_le` and `asian_forcing_norm_le` give the claims of Section 11.2,
+  `asian_series_norm_le` and `asian_forcing_norm_le` give the claims of Section 10.2,
   `u_ζ(t) = O(t^{7/4})` and `F_ζ(u_ζ(t), t) = -ζt/(2T) + O(t^{7/4})`, on `[0, T]`.
 * `asian_coeff_le_catalan`, `asian_coeff_bound` and `asian_series_local`: local convergence
   ("the series converges locally"). Instead of the contraction on bounded holomorphic
@@ -78,7 +78,7 @@ constructs the sequence (`isAsianCoeff_asianCoeff`). The variable is `x = t^{1/4
 * Convergence of the European series at `T = 0.1` and `T = 1`, where Appendix C evaluates
   the degree-96 Taylor polynomial. It depends on the radius of convergence for the benchmark
   parameters, which is a numerical fact; `european_series_local` only gives a smaller `T₀`.
-* The derivative bounds of Lemma 7.1 with `σ = 1` for the Asian forcing, which would need
+* The derivative bounds of Lemma 6.1 with `σ = 1` for the Asian forcing, which would need
   term-by-term differentiation of the series.
 -/
 
@@ -886,7 +886,7 @@ theorem isEuropeanCoeff_europeanCoeff (α : ℝ) (a b c : ℂ) :
 
 /-! ### Appendix D: the geometric Asian series -/
 
-/-- The geometric Asian Riccati forcing (11.3) with transform argument `z(t) = b t`, where
+/-- The geometric Asian Riccati forcing (10.3) with transform argument `z(t) = b t`, where
 `b = ζ/T` in the paper: `F(u, t) = ½(z(t)² - z(t)) + (ρνz(t) - κ)u + ½ν²u²`. -/
 noncomputable def asianForcing (b κ ρ ν : ℂ) (u : ℂ) (t : ℝ) : ℂ :=
   1 / 2 * ((b * t) ^ 2 - b * t) + (ρ * ν * (b * t) - κ) * u + 1 / 2 * ν ^ 2 * u ^ 2
@@ -971,7 +971,7 @@ lemma asian_forcing_expansion {T : ℝ} (hT : 0 ≤ T) (b κ ρ ν : ℂ) {c : �
 
 /-- **Appendix D, the geometric Asian series.** Let `c` satisfy recursion (D.1). If
 `∑ |cₙ| T^{n/4} < ∞`, then `u(t) = ∑_{n ≥ 0} cₙ t^{n/4}` solves the Volterra form of
-(11.3) with `α = 3/4`, `z(t) = bt` and `u₀ = 0` on `[0, T]`. -/
+(10.3) with `α = 3/4`, `z(t) = bt` and `u₀ = 0` on `[0, T]`. -/
 theorem asian_series_isVolterraSolution {T : ℝ} (hT : 0 ≤ T) {b κ ρ ν : ℂ} {c : ℕ → ℂ}
     (hc : IsAsianCoeff b κ ρ ν c) (hsum : Summable fun n => ‖c n‖ * (T ^ (1 / 4 : ℝ)) ^ n) :
     IsVolterraSolution (3 / 4) T (asianForcing b κ ρ ν) 0 (fracSeries (1 / 4) c) := by
@@ -981,7 +981,7 @@ theorem asian_series_isVolterraSolution {T : ℝ} (hT : 0 ≤ T) {b κ ρ ν : �
     hφ hf hlow hrec
 
 /-- **Converse for Appendix D.** If `T > 0`, `∑ |cₙ| T^{n/4} < ∞` and `u(t) = ∑ cₙ t^{n/4}`
-solves the Volterra form of (11.3) on `[0, T]`, then `c` satisfies recursion (D.1),
+solves the Volterra form of (10.3) on `[0, T]`, then `c` satisfies recursion (D.1),
 including `c₀ = c₁ = c₂ = 0`. -/
 theorem isAsianCoeff_of_isVolterraSolution {T : ℝ} (hT : 0 < T) {b κ ρ ν : ℂ} {c : ℕ → ℂ}
     (hsum : Summable fun n => ‖c n‖ * (T ^ (1 / 4 : ℝ)) ^ n)
@@ -992,7 +992,7 @@ theorem isAsianCoeff_of_isVolterraSolution {T : ℝ} (hT : 0 < T) {b κ ρ ν : 
     (by norm_num) (by norm_num) hT hsum hφ hf hu)
 
 /-- **The Asian Riccati solution is the series.** Every continuous solution of the Volterra
-form of (11.3) on `[0, T]` equals `∑ cₙ t^{n/4}` whenever `∑ |cₙ| T^{n/4} < ∞`. -/
+form of (10.3) on `[0, T]` equals `∑ cₙ t^{n/4}` whenever `∑ |cₙ| T^{n/4} < ∞`. -/
 theorem asian_solution_eq_series {T : ℝ} (hT : 0 ≤ T) {b κ ρ ν : ℂ} {c : ℕ → ℂ}
     (hc : IsAsianCoeff b κ ρ ν c) (hsum : Summable fun n => ‖c n‖ * (T ^ (1 / 4 : ℝ)) ^ n)
     {u : ℝ → ℂ} (hu : IsVolterraSolution (3 / 4) T (asianForcing b κ ρ ν) 0 u) :
@@ -1202,7 +1202,7 @@ theorem asian_coeff_bound {b κ ρ ν : ℂ} {c : ℕ → ℂ} (hc : IsAsianCoef
 
 /-- **Local convergence of the Asian series (Appendix D).** There is `T₀ > 0` such that for
 each `0 ≤ T ≤ T₀` the series `∑ |cₙ| T^{n/4}` converges and `u(t) = ∑ cₙ t^{n/4}` solves the
-Volterra form of (11.3) on `[0, T]`. One can take `T₀ = (8σ)^{-4}`. -/
+Volterra form of (10.3) on `[0, T]`. One can take `T₀ = (8σ)^{-4}`. -/
 theorem asian_series_local {b κ ρ ν : ℂ} {c : ℕ → ℂ} (hc : IsAsianCoeff b κ ρ ν c) :
     ∃ T₀ : ℝ, 0 < T₀ ∧ ∀ T ∈ Set.Icc 0 T₀,
       (Summable fun n => ‖c n‖ * (T ^ (1 / 4 : ℝ)) ^ n) ∧

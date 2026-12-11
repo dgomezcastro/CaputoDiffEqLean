@@ -2,9 +2,9 @@ import CaputoDiffEq.Acceptance
 import CaputoDiffEq.DerivativesAM2PC
 
 /-!
-# Error bounds from computable quantities (Corollary 8.4 and Theorem F.1)
+# Error bounds from computable quantities (Corollary 7.4 and Theorem F.1)
 
-`ab1_trajectory_error` (Corollary 8.4) and `pc_error_bound` (Theorem F.1) assume a bound on the
+`ab1_trajectory_error` (Corollary 7.4) and `pc_error_bound` (Theorem F.1) assume a bound on the
 defect `|f(Û(s), s) - Ĝ(s)|`, the continuity of `Û` and the integrability of `K_α(t - ·) Ĝ`,
 where `Ĝ` is the interpolated forcing and `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ĝ(s) ds`. This file
 proves these facts. It derives the defect bound from the quantities `D_i` that the manuscript
@@ -19,7 +19,7 @@ computes, so the error bounds hold with these quantities in place of the hypothe
 * `pcIndicator` is the indicator `H_i` of (F.1), and `pcDefectBound` is
   `D_i = H_i + L_u max{d_i, d_{i+1}}`.
 * `jump G j` is the jump `J_j`, `ab1Variation` is `V_i`, and `ab1DefectBound` is the quantity
-  `D_i` of Corollary 8.4.
+  `D_i` of Corollary 7.4.
 
 ## Main results
 
@@ -30,11 +30,11 @@ computes, so the error bounds hold with these quantities in place of the hypothe
 * `pc_error_bound_of_data`: the paragraph "Verification of computed trajectories" of
   Appendix F. For stored data `G_i` with `|f(U_i, t_i) - G_i| ≤ η`, the bounds hold with
   `D_i + η` in place of `D_i`.
-* `ab1_trajectory_error_computable`: **Corollary 8.4**,
+* `ab1_trajectory_error_computable`: **Corollary 7.4**,
   `max_i |U_i - u(t_i)| ≤ ‖Û - u‖_∞ ≤ E_α(L_u T^α) K_{α+1}(T) D_max`.
-* `pc_nodal_discrepancy`: the identity `d_k = h_{k-1}^α/Γ(2+α) |G_k - f(V^P_k, t_k)|` of (8.5).
+* `pc_nodal_discrepancy`: the identity `d_k = h_{k-1}^α/Γ(2+α) |G_k - f(V^P_k, t_k)|` of (7.5).
   With it, `pc_nodal_discrepancy_le` and `pcIndicator_le` prove the bounds on `d_k` and `H_{k-1}`
-  that (8.6) gives and that `pc_acceptance_terminates` assumes.
+  that (7.6) gives and that `pc_acceptance_terminates` assumes.
 
 ## Steps of the proofs
 
@@ -728,7 +728,7 @@ theorem pc_defect_le [CompleteSpace E] {Lu Lt η : ℝ} (hα0 : 0 < α) (hα1 : 
 /-- **Theorem F.1, error bounds, for stored data** (the paragraph "Verification of computed
 trajectories" of Appendix F). Let `U_i` be computed states on a mesh and `G_i` stored forcing
 values with `|f(U_i, t_i) - G_i| ≤ η`. Let `I_h G` be the piecewise linear interpolant (3.2) of
-the `G_i` and `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) (I_h G)(s) ds` the continuous approximation (8.5).
+the `G_i` and `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) (I_h G)(s) ds` the continuous approximation (7.5).
 Assume the joint bound (Lip_{u,t}) with `L_u, L_t ≥ 0` on a set containing the ranges of `u`
 and `Û` and the states `U_i`. Let `d_max` bound the discrepancies `d_i = |Û(t_i) - U_i|` and
 `D_max` bound the computable quantities `D_i` (`pcDefectBound`) on every cell. Then, with
@@ -778,7 +778,7 @@ theorem pc_error_bound_of_data [CompleteSpace E] {Lu Lt η dmax Dmax : ℝ} (hα
 
 /-- **Theorem F.1, error bounds.** Let `U_i` be computed states on a mesh, `G_i = f(U_i, t_i)`,
 `I_h G` the piecewise linear interpolant (3.2) and `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) (I_h G)(s) ds`
-the continuous approximation (8.5). Assume (Lip_{u,t}) with `L_u, L_t ≥ 0` on a set containing
+the continuous approximation (7.5). Assume (Lip_{u,t}) with `L_u, L_t ≥ 0` on a set containing
 the ranges of `u` and `Û` and the computed states. Let `d_max` bound
 `d_i = |Û(t_i) - U_i|` and `D_max` bound `D_i = H_i + L_u max{d_i, d_{i+1}}`, where `H_i` is the
 computable indicator (F.1). Then, with `C_T = K_{α+1}(T) E_α(L_u T^α)`,
@@ -915,7 +915,7 @@ theorem slopeMajorant_eq_integral (hα : 0 < α) (m : Mesh T) {G : ℕ → E} {G
     norm_slope m G (by have := Finset.mem_range.mp hj; omega)]
 
 omit [NormedSpace ℝ E] in
-/-- If `|G_j| ≤ M` for `j ≤ i + 1`, as (8.6) gives, the indicator (F.1) satisfies
+/-- If `|G_j| ≤ M` for `j ≤ i + 1`, as (7.6) gives, the indicator (F.1) satisfies
 `H_i ≤ 2 L_u M K_{α+1}(h_i/2) + L_t h_i/2`. `AcceptanceTrials.trialIndicator_le` applies it
 to each trial step of the acceptance rule. -/
 lemma pcIndicator_le {Lu Lt M : ℝ} (hα : 0 < α) (hLu : 0 ≤ Lu) {t : ℕ → ℝ} {G : ℕ → E}
@@ -952,7 +952,7 @@ lemma pcApprox_node [CompleteSpace E] (hα : 0 < α) (m : Mesh T) {G : ℕ → E
       Finset.sum_range_succ, sub_self, kernelIntTwo_zero hα, sub_zero]
     simp only [kernelInt_add_one]
 
-/-- **Identity (8.5).** For the PC values, `Û(t_k) - U_k = C_{k,k} (G_k - f(V^P_k, t_k))` with
+/-- **Identity (7.5).** For the PC values, `Û(t_k) - U_k = C_{k,k} (G_k - f(V^P_k, t_k))` with
 `C_{k,k} = h_{k-1}^α/Γ(2+α)`, so
 `d_k = |Û(t_k) - U_k| = h_{k-1}^α/Γ(2+α) |G_k - f(V^P_k, t_k)|` for `k ≥ 1`. -/
 theorem pc_nodal_discrepancy [CompleteSpace E] (hα : 0 < α) (m : Mesh T) {f : E → ℝ → E}
@@ -977,7 +977,7 @@ theorem pc_nodal_discrepancy [CompleteSpace E] (hα : 0 < α) (m : Mesh T) {f : 
     rw [← neg_sub, h, ← smul_neg, neg_sub]
   rw [heq, norm_smul, hw, Real.norm_of_nonneg hw0, hG k hk, add_comm 2 α]
 
-/-- Under (8.6), `|f(U_k, t_k)| ≤ M` and `|f(V^P_k, t_k)| ≤ M`, the nodal discrepancy of the PC
+/-- Under (7.6), `|f(U_k, t_k)| ≤ M` and `|f(V^P_k, t_k)| ≤ M`, the nodal discrepancy of the PC
 values satisfies `d_k ≤ 2 M h_{k-1}^α/Γ(2+α)`. `AcceptanceTrials.norm_trialApprox_sub_le`
 applies it to each trial step of the acceptance rule. -/
 theorem pc_nodal_discrepancy_le [CompleteSpace E] {M : ℝ} (hα : 0 < α) (m : Mesh T)
@@ -999,7 +999,7 @@ theorem pc_nodal_discrepancy_le [CompleteSpace E] {M : ℝ} (hα : 0 < α) (m : 
         m.h (k - 1) ^ α / Gamma (2 + α) * (2 * M) := mul_le_mul_of_nonneg_left hn hc
     _ = 2 * M * m.h (k - 1) ^ α / Gamma (2 + α) := by ring
 
-/-! ### Corollary 8.4 -/
+/-! ### Corollary 7.4 -/
 
 /-- The jumps of the left-endpoint interpolant: `J_0 = G_0` and `J_j = G_j - G_{j-1}` for
 `j ≥ 1`. -/
@@ -1011,7 +1011,7 @@ def jump (G : ℕ → E) : ℕ → E
 noncomputable def ab1Variation (α : ℝ) (t : ℕ → ℝ) (G : ℕ → E) (i : ℕ) : ℝ :=
   ∑ j ∈ range (i + 1), ‖jump G j‖ * (kernelInt α (t (i + 1) - t j) - kernelInt α (t i - t j))
 
-/-- The computable defect bound of Corollary 8.4,
+/-- The computable defect bound of Corollary 7.4,
 `D_i = L_u min{V_i, 2 M_i K_{α+1}(h_i)} + L_t h_i`, with `M_i = max_{0 ≤ j ≤ i} |G_j|`. -/
 noncomputable def ab1DefectBound (α Lu Lt : ℝ) (t : ℕ → ℝ) (G : ℕ → E) (i : ℕ) : ℝ :=
   Lu * min (ab1Variation α t G i) (2 * forcingMax G i * kernelInt α (t (i + 1) - t i)) +
@@ -1044,9 +1044,9 @@ lemma norm_cellConv_sub_le_ab1Variation (hα : 0 < α) (m : Mesh T) (G : ℕ →
   nlinarith [mul_le_mul_of_nonneg_right (sub_le_sub_right h2 (kernelInt α (m.t i - m.t j)))
     (norm_nonneg (jump G j))]
 
-/-- **Corollary 8.4** (a computable error bound for an AB1 trajectory). Let `U` be the AB1
+/-- **Corollary 7.4** (a computable error bound for an AB1 trajectory). Let `U` be the AB1
 values on a mesh, `G_i = f(U_i, t_i)`, `Ḡ = G_i` on each cell `[t_i, t_{i+1})`, and
-`Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ḡ(s) ds` the continuous AB1 approximation (8.2). Assume
+`Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ḡ(s) ds` the continuous AB1 approximation (7.2). Assume
 (Lip_{u,t}) with `L_u, L_t ≥ 0` on a set containing the ranges of `u` and `Û`, and let `D_max`
 bound the computable quantities `D_i = L_u min{V_i, 2 M_i K_{α+1}(h_i)} + L_t h_i`
 (`ab1DefectBound`). Then `Û(t_i) = U_i` and

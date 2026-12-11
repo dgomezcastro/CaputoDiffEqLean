@@ -3,7 +3,7 @@ import CaputoDiffEq.Consistency
 /-!
 # From a defect bound to an error bound
 
-The error bounds of Corollary 8.4 and Theorem F.1 share one argument. Let
+The error bounds of Corollary 7.4 and Theorem F.1 share one argument. Let
 `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ĝ(s) ds` for some forcing approximation `Ĝ`. If
 `|f(Û(s), s) - Ĝ(s)| ≤ D` and `f(·, s)` is `L_u`-Lipschitz, then `|Û - u|` satisfies a
 Volterra inequality, and Lemma A.1 gives `‖Û - u‖_∞ ≤ E_α(L_u T^α) K_{α+1}(T) D`.

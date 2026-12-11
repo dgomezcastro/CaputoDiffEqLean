@@ -3,17 +3,17 @@ import CaputoDiffEq.DerivativesAM2PC
 set_option autoImplicit false
 
 /-!
-# Localisation on refining prescribed meshes (Remark 5.4)
+# Localisation on refining prescribed meshes (Remark 4.4)
 
-Theorem 5.3 of the manuscript assumes (Lip) with one constant on a set `D` that contains the
-computed values. Remark 5.4 removes this assumption on refining prescribed meshes. Let `f` be
+Theorem 4.3 of the manuscript assumes (Lip) with one constant on a set `D` that contains the
+computed values. Remark 4.4 removes this assumption on refining prescribed meshes. Let `f` be
 continuous on `Q × [0, T]` for an open set `Q`, and assume (Lip) locally in `Q`: each point of
 `Q` has a neighbourhood on which `f(·, t)` is Lipschitz, with a constant independent of
 `t ∈ [0, T]`. Let `u` solve the Volterra equation with its trajectory `K = u([0, T])` in `Q`;
 `K` is compact because `u` is continuous. Multiplying `f` by a cut-off that equals one near
 `K` and vanishes outside a closed neighbourhood of `K` in `Q` gives a right-hand side `F` that
 satisfies (Lip) on the whole space. The exact solution also solves the equation with `F`, the
-schemes for `F` converge by Theorem 5.3, and on fine meshes their values lie where the cut-off
+schemes for `F` converge by Theorem 4.3, and on fine meshes their values lie where the cut-off
 is one, so they are also the values of the schemes for `f`.
 
 ## The cut-off
@@ -40,8 +40,8 @@ require; the schemes and the Volterra equation only use times in `[0, T]`.
   `g(t) = f(u(t), t)`, the AB1 and AM2 residuals tend to zero as the largest step tends to
   zero. For AM2 only the continuity of `g` is used, not the bound on `g''` of Lemma 3.4.
 * `ab1_nodal_convergence_of_lipschitz`, `pc_nodal_convergence_of_lipschitz`,
-  `am2_nodal_convergence_of_lipschitz`: if (Lip) holds on the whole space, Theorem 5.3 and
-  Lemma 5.2 give uniform nodal convergence on refining prescribed meshes, for AM2 once the
+  `am2_nodal_convergence_of_lipschitz`: if (Lip) holds on the whole space, Theorem 4.3 and
+  Lemma 4.2 give uniform nodal convergence on refining prescribed meshes, for AM2 once the
   steps are at most `h_*^{AM2}/2`, which holds for all fine meshes.
 * `norm_pcPredictor_sub_le`, `pcPredictor_exact_sub`: the computed predictor differs from the
   exact-data predictor by at most `L K_{α+1}(T) max_{i<n} |U_i - u(t_i)|`, and the exact-data
@@ -337,7 +337,7 @@ section LocalisedProblem
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 
-/-- **Remark 5.4, the localised right-hand side.** Let `Q` be open, let `f` be continuous on
+/-- **Remark 4.4, the localised right-hand side.** Let `Q` be open, let `f` be continuous on
 `Q × [0, T]`, and assume (Lip) locally in `Q`: each point of `Q` has a neighbourhood on which
 `f(·, t)` is Lipschitz, with a constant independent of `t ∈ [0, T]`. For a nonempty compact
 `K ⊆ Q` there is `δ > 0` such that the support of the cut-off `cutoff K δ`, which equals one
@@ -364,7 +364,7 @@ theorem exists_localisation {f : E → ℝ → E} {Q K : Set E} (hQ : IsOpen Q) 
       x y s).trans ?_
     exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
 
-/-- **Remark 5.4, the exact solution is unchanged.** If `u` solves the Volterra equation with
+/-- **Remark 4.4, the exact solution is unchanged.** If `u` solves the Volterra equation with
 right-hand side `f` and its trajectory lies in `K`, then it solves the Volterra equation with
 the localised right-hand side, because the cut-off equals one on `K`. -/
 theorem isVolterraSolution_localisedRhs {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {K : Set E}
@@ -382,7 +382,7 @@ theorem isVolterraSolution_localisedRhs {f : E → ℝ → E} {u0 : E} {u : ℝ 
   simp only
   rw [hF s ⟨hs.1, hs.2.trans ht.2⟩]
 
-/-- The localisation of Remark 5.4 for the trajectory of a solution: under the hypotheses of
+/-- The localisation of Remark 4.4 for the trajectory of a solution: under the hypotheses of
 the remark there are `δ > 0` and a right-hand side `F` that satisfies (Lip) on the whole space
 with a constant `L > 0`, that has `u` as a solution of its Volterra equation, and that equals
 `f` at the times of `[0, T]` and the states within distance `δ` of the trajectory. -/
@@ -506,7 +506,7 @@ lemma isAM2Solution_of_agree {m : Mesh T} {F f : E → ℝ → E} {u0 : E} {U : 
   conv_lhs => rw [hU.2 k hk1 hkN]
   rw [hsum, hagree k hkN]
 
-/-- **Remark 5.4, the predictor estimate.** If `F(·, t)` is `L`-Lipschitz on a set `D` that
+/-- **Remark 4.4, the predictor estimate.** If `F(·, t)` is `L`-Lipschitz on a set `D` that
 contains the nodal values `U_i` and the exact values `u(t_i)`, and `|U_i - u(t_i)| ≤ e` for
 each `i < n`, then the computed predictor differs from the exact-data predictor by at most
 `L K_{α+1}(T) e`. -/
@@ -532,7 +532,7 @@ lemma norm_pcPredictor_sub_le (hα : 0 < α) (m : Mesh T) {F : E → ℝ → E} 
           (kernelInt_le_kernelInt hα (m.t_nonneg hn) (m.t_le_T hn)) he0
     _ = L * kernelInt α T * e := by ring
 
-/-- **Remark 5.4.** The exact-data predictor `V_n^P[u]` differs from `u(t_n)` by the AB1
+/-- **Remark 4.4.** The exact-data predictor `V_n^P[u]` differs from `u(t_n)` by the AB1
 residual at `t_n`. -/
 lemma pcPredictor_exact_sub (t : ℕ → ℝ) (F : E → ℝ → E) (u0 : E) (u : ℝ → E) (n : ℕ) :
     pcPredictor α t F u0 (fun i => u (t i)) n - u (t n) =
@@ -735,7 +735,7 @@ lemma am2Residual_eventually_le (hα : 0 < α) {g u : ℝ → E} {u0 : E}
 
 /-- **Uniform nodal convergence of AB1** for a right-hand side `F` that satisfies (Lip) on the
 whole space: on a refining family of meshes, `max_n |U_n - u(t_n)| → 0`. This combines the
-vanishing residuals with Theorem 5.3 and Lemma 5.2 (`ab1_error_le`). -/
+vanishing residuals with Theorem 4.3 and Lemma 4.2 (`ab1_error_le`). -/
 theorem ab1_nodal_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E} {u0 : E} {u : ℝ → E}
     {L : ℝ} (hL : 0 < L) (hlip : ∀ x y : E, ∀ s, ‖F x s - F y s‖ ≤ L * ‖x - y‖)
     (hu : IsVolterraSolution α T F u0 u) {ms : ℕ → Mesh T} (hrefine : Refining ms) :
@@ -760,7 +760,7 @@ theorem ab1_nodal_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E} 
 
 /-- **Uniform nodal convergence of the predictor–corrector** for a right-hand side `F` that
 satisfies (Lip) on the whole space, on a refining family of meshes. The residual (3.11) is
-bounded through the AM2 and AB1 residuals, and Theorem 5.3 (`pc_zeroStable`) with Lemma 5.2
+bounded through the AM2 and AB1 residuals, and Theorem 4.3 (`pc_zeroStable`) with Lemma 4.2
 gives the nodal bound. -/
 theorem pc_nodal_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E} {u0 : E} {u : ℝ → E}
     {L : ℝ} (hL : 0 < L) (hlip : ∀ x y : E, ∀ s, ‖F x s - F y s‖ ≤ L * ‖x - y‖)
@@ -865,7 +865,7 @@ theorem pcPredictor_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E
 
 /-- **Uniform nodal convergence of AM2** for a right-hand side `F` that satisfies (Lip) on the
 whole space: if `U ℓ` solves AM2 on the meshes of a refining family (for all large `ℓ`), then
-`max_n |U_n - u(t_n)| → 0`. Theorem 5.3 (`am2_zeroStable` with `ρ = 1/2`) applies once the
+`max_n |U_n - u(t_n)| → 0`. Theorem 4.3 (`am2_zeroStable` with `ρ = 1/2`) applies once the
 steps are at most `h_*/2`. -/
 theorem am2_nodal_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E} {u0 : E} {u : ℝ → E}
     {L : ℝ} (hL : 0 < L) (hlip : ∀ x y : E, ∀ s, ‖F x s - F y s‖ ≤ L * ‖x - y‖)
@@ -922,13 +922,13 @@ theorem am2_nodal_convergence_of_lipschitz (hα : 0 < α) {F : E → ℝ → E} 
 
 end GlobalLipschitz
 
-/-! ## Remark 5.4 for the original right-hand side -/
+/-! ## Remark 4.4 for the original right-hand side -/
 
 section Main
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {T α : ℝ}
 
-/-- **Remark 5.4 for AB1.** Let `Q` be open, let `f` be continuous on `Q × [0, T]`, and assume
+/-- **Remark 4.4 for AB1.** Let `Q` be open, let `f` be continuous on `Q × [0, T]`, and assume
 (Lip) locally in `Q`: each point of `Q` has a neighbourhood on which `f(·, t)` is Lipschitz,
 with a constant independent of `t ∈ [0, T]`. Let `u` solve the Volterra equation with its
 trajectory `u([0, T])` in `Q`. Then on a refining family of prescribed meshes the AB1 values
@@ -955,7 +955,7 @@ theorem ab1_convergence (hα : 0 < α) {f : E → ℝ → E} {u0 : E} {u : ℝ �
   rw [← eq_ab1Seq_of_isAB1Solution hsol n hn]
   exact (hℓ n hn).trans (min_le_left _ _)
 
-/-- **Remark 5.4 for the predictor–corrector.** Under the hypotheses of `ab1_convergence`, on a
+/-- **Remark 4.4 for the predictor–corrector.** Under the hypotheses of `ab1_convergence`, on a
 refining family of prescribed meshes the predictor–corrector values and their predictors both
 converge uniformly to the exact nodal values: `max_n |U_n - u(t_n)| → 0` and
 `max_n |V_n^P - u(t_n)| → 0`. No assumption is made on where the computed values or
@@ -1005,7 +1005,7 @@ theorem pc_convergence (hα : 0 < α) {f : E → ℝ → E} {u0 : E} {u : ℝ �
     rw [hs.2 n hn]
     exact h n hn
 
-/-- **Remark 5.4 for AM2.** Under the hypotheses of `ab1_convergence`, there are `ρ > 0` and
+/-- **Remark 4.4 for AM2.** Under the hypotheses of `ab1_convergence`, there are `ρ > 0` and
 nodal values `U ℓ` such that, for all sufficiently fine meshes of a refining family, `U ℓ`
 solves the original AM2 scheme, `max_n |U_n - u(t_n)| → 0`, and `U ℓ` is the only solution of
 the AM2 scheme whose nodal values lie within `ρ` of the exact ones. The values `U ℓ` solve the

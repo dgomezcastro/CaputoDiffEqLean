@@ -3,16 +3,16 @@ import CaputoDiffEq.Stability
 set_option autoImplicit false
 
 /-!
-# Explicit stability constants for AM2 and the predictor–corrector (Theorem 5.3)
+# Explicit stability constants for AM2 and the predictor–corrector (Theorem 4.3)
 
-Theorem 5.3 of the manuscript assumes (Lip) on a set `D` with a constant `L`. For `L > 0`
+Theorem 4.3 of the manuscript assumes (Lip) on a set `D` with a constant `L`. For `L > 0`
 it sets `ω = (4L)^{1/α}` and states that AB1 admits `C_s = 4 e^{ωT}` on arbitrary meshes,
 that the same constant works for AM2 and AB1–AM2 if `ω h ≤ log 2`, where `h = max_i h_i`,
 and that all three schemes admit `C_s = 1` if `L = 0`. The AB1 statements are
 `ab1_zeroStable` and `ab1_zeroStable_of_const` in `CaputoDiffEq/Stability.lean`. This file
 proves the statements for AM2 and AB1–AM2.
 
-* `sum_am2Weight_exp_le` is inequality (5.4): if every step is at most `h`, then
+* `sum_am2Weight_exp_le` is inequality (4.4): if every step is at most `h`, then
   `∑_{i=0}^{n} A^{AM2}_{n,i} e^{-ω(t_n - t_i)} ≤ e^{ωh} ω^{-α}`.
 * `am2_zeroStable_exp` and `pc_zeroStable_exp`: if `L > 0` and `ω h_i ≤ log 2` for each
   step, AM2 and AB1–AM2 are 0-stable with `C_s = 4 e^{ωT}`. The proofs give the smaller
@@ -25,16 +25,16 @@ The proofs follow the manuscript. With `ε` bounding the residuals, they show th
 weighted maximum `E = max_n e^{-ω t_n} ‖U_n - W_n‖` satisfies `E ≤ ε + q E`, with `q = 1/2`
 for AM2 and `q = 5/8` for AB1–AM2, so that `E ≤ ε / (1 - q)`. Since `E` is a maximum over
 all nodes, the new-node term of AM2, which contains `‖U_n - W_n‖` itself, is bounded in the
-same way as the history terms. For AB1–AM2, the new-node term of (5.4) gives
+same way as the history terms. For AB1–AM2, the new-node term of (4.4) gives
 `L A^{AM2}_{n,n} ≤ 1/2` for each `n`.
 
-The manuscript proves (5.4) by bounding the integrand: both nodes of the cell that contains
+The manuscript proves (4.4) by bounding the integrand: both nodes of the cell that contains
 `s` satisfy `t_i ≤ s + h`. Here each cell is compared with its AB1 weight instead,
 `B_{n,i} e^{-ω(t_n - t_i)} + C_{n,i+1} e^{-ω(t_n - t_{i+1})} ≤ e^{ωh} A_{n,i} e^{-ω(t_n - t_i)}`,
-and (5.3) bounds the sum of the right-hand sides.
+and (4.3) bounds the sum of the right-hand sides.
 
 As in `ab1_zeroStable`, (Lip) is assumed for every time `s`, although only the nodes
-`t_i ∈ [0, T]` are used. Nothing in the explicit constants of Theorem 5.3 is left out. The
+`t_i ∈ [0, T]` are used. Nothing in the explicit constants of Theorem 4.3 is left out. The
 mesh-independent constants for AM2 with `h ≤ ρ h_*` and for AB1–AM2 on arbitrary meshes are
 `am2_zeroStable` and `pc_zeroStable` in `CaputoDiffEq/Stability.lean`.
 -/
@@ -45,9 +45,9 @@ namespace CaputoDiffEq.StabilityConstants
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 
-/-! ## Inequality (5.4) -/
+/-! ## Inequality (4.4) -/
 
-/-- **Inequality (5.4)**. If every step of the mesh is at most `h`, the exponentially
+/-- **Inequality (4.4)**. If every step of the mesh is at most `h`, the exponentially
 weighted AM2 row sum, including the new node `i = n`, satisfies
 `∑_{i ≤ n} A^{AM2}_{n,i} e^{-ω(t_n - t_i)} ≤ e^{ωh} ω^{-α}`. -/
 theorem sum_am2Weight_exp_le (hα : 0 < α) (m : Mesh T) {ω h : ℝ} (hω : 0 < ω)
@@ -97,7 +97,7 @@ theorem sum_am2Weight_exp_le (hα : 0 < α) (m : Mesh T) {ω h : ℝ} (hω : 0 <
     _ ≤ exp (ω * h) * ω ^ (-α) :=
         mul_le_mul_of_nonneg_left (m.sum_ab1Weight_exp_le hα hω hn) (exp_pos _).le
 
-/-- Inequality (5.4) when `ω h_i ≤ log 2` for each step:
+/-- Inequality (4.4) when `ω h_i ≤ log 2` for each step:
 `∑_{i ≤ n} A^{AM2}_{n,i} e^{-ω(t_n - t_i)} ≤ 2 ω^{-α}`. -/
 lemma sum_am2Weight_exp_le_two (hα : 0 < α) (m : Mesh T) {ω : ℝ} (hω : 0 < ω)
     (hh : ∀ i < m.N, ω * m.h i ≤ log 2) {n : ℕ} (hn : n ≤ m.N) :
@@ -170,7 +170,7 @@ lemma zeroStable_of_le {N : ℕ} {u0 : E} {Φ : ℕ → (ℕ → E) → E} {adm 
 
 /-! ## AM2 and the predictor–corrector with `L > 0` -/
 
-/-- **Theorem 5.3**, AM2 with `L > 0`, with the constant that the proof gives. If `f(·, t)`
+/-- **Theorem 4.3**, AM2 with `L > 0`, with the constant that the proof gives. If `f(·, t)`
 is `L`-Lipschitz on `D` and every step satisfies `ω h_i ≤ log 2` with `ω = (4L)^{1/α}`, then
 AM2 is 0-stable with constant `2 e^{ωT}`: the weighted maximum
 `E = max_n e^{-ω t_n} ‖U_n - W_n‖` satisfies `E ≤ ε + E/2`. -/
@@ -244,7 +244,7 @@ theorem am2_zeroStable_two_exp (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E)
         le_exp_mul_of_exp_neg_mul_le hωpos.le (m.t_le_T hn) (by positivity) (hweighted n hn)
     _ = 2 * exp (ω * T) * ε := by ring
 
-/-- **Theorem 5.3**, AM2 with `L > 0`. If `f(·, t)` is `L`-Lipschitz on `D` and every step
+/-- **Theorem 4.3**, AM2 with `L > 0`. If `f(·, t)` is `L`-Lipschitz on `D` and every step
 satisfies `ω h_i ≤ log 2` with `ω = (4L)^{1/α}`, then AM2 is 0-stable with the AB1 constant
 `4 e^{ωT}`. -/
 theorem am2_zeroStable_exp (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0 : E)
@@ -256,7 +256,7 @@ theorem am2_zeroStable_exp (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0
   zeroStable_of_le (am2_zeroStable_two_exp hα m f u0 hL hlip hh)
     (by nlinarith [exp_pos ((4 * L) ^ (1 / α) * T)])
 
-/-- **Theorem 5.3**, predictor–corrector with `L > 0`, with the constant that the proof
+/-- **Theorem 4.3**, predictor–corrector with `L > 0`, with the constant that the proof
 gives. If `f(·, t)` is `L`-Lipschitz on `D`, the computed predictors lie in `D`, and every step
 satisfies `ω h_i ≤ log 2` with `ω = (4L)^{1/α}`, then AB1–AM2 is 0-stable with constant
 `(8/3) e^{ωT}`: the weighted maximum `E = max_n e^{-ω t_n} ‖U_n - W_n‖` satisfies
@@ -315,7 +315,7 @@ theorem pc_zeroStable_eight_thirds_exp (hα : 0 < α) (m : Mesh T) (f : E → �
           add_le_add (add_le_add hA (mul_le_mul_of_nonneg_left hP ha0)) (hδ n hn1 hn)
       _ = ε + L * ∑ i ∈ range n, am2Weight α m.t n i * e i +
           L ^ 2 * am2Weight α m.t n n * ∑ i ∈ range n, ab1Weight α m.t n i * e i := by ring
-  -- Split (5.4) into the history part and the new-node weight `a_n = A^{AM2}_{n,n}`.
+  -- Split (4.4) into the history part and the new-node weight `a_n = A^{AM2}_{n,n}`.
   have h54 : ∀ n ≤ m.N,
       ∑ i ∈ range n, am2Weight α m.t n i * exp (-(ω * (m.t n - m.t i))) +
         am2Weight α m.t n n ≤ 2 * ω ^ (-α) := by
@@ -326,7 +326,7 @@ theorem pc_zeroStable_eight_thirds_exp (hα : 0 < α) (m : Mesh T) (f : E → �
       ∑ i ∈ range n, am2Weight α m.t n i * exp (-(ω * (m.t n - m.t i))) ≤ 2 * ω ^ (-α) := by
     intro n hn
     linarith [h54 n hn, m.am2Weight_nonneg hα le_rfl hn]
-  -- The new-node term of (5.4) gives `L a_n ≤ 1/2`.
+  -- The new-node term of (4.4) gives `L a_n ≤ 1/2`.
   have hdiag : ∀ n ≤ m.N, L * am2Weight α m.t n n ≤ 1 / 2 := by
     intro n hn
     have hrest : 0 ≤ ∑ i ∈ range n, am2Weight α m.t n i * exp (-(ω * (m.t n - m.t i))) :=
@@ -385,7 +385,7 @@ theorem pc_zeroStable_eight_thirds_exp (hα : 0 < α) (m : Mesh T) (f : E → �
         le_exp_mul_of_exp_neg_mul_le hωpos.le (m.t_le_T hn) (by positivity) (hweighted n hn)
     _ = 8 / 3 * exp (ω * T) * ε := by ring
 
-/-- **Theorem 5.3**, predictor–corrector with `L > 0`. If `f(·, t)` is `L`-Lipschitz on `D`,
+/-- **Theorem 4.3**, predictor–corrector with `L > 0`. If `f(·, t)` is `L`-Lipschitz on `D`,
 the computed predictors lie in `D`, and every step satisfies `ω h_i ≤ log 2` with
 `ω = (4L)^{1/α}`, then AB1–AM2 is 0-stable with the AB1 constant `4 e^{ωT}`. -/
 theorem pc_zeroStable_exp (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0 : E)
@@ -402,7 +402,7 @@ theorem pc_zeroStable_exp (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0 
 
 /-! ## AM2 and the predictor–corrector with `L = 0` -/
 
-/-- **Theorem 5.3**, AM2 with `L = 0`: if `f(·, t)` is constant on `D`, AM2 is 0-stable
+/-- **Theorem 4.3**, AM2 with `L = 0`: if `f(·, t)` is constant on `D`, AM2 is 0-stable
 with constant `1` on every mesh. -/
 theorem am2_zeroStable_of_const (m : Mesh T) (f : E → ℝ → E) (u0 : E) {D : Set E}
     (hconst : ∀ x ∈ D, ∀ y ∈ D, ∀ s, f x s = f y s) :
@@ -424,7 +424,7 @@ theorem am2_zeroStable_of_const (m : Mesh T) (f : E → ℝ → E) (u0 : E) {D :
   rw [hdiff, norm_neg, one_mul]
   exact hδ n hn hnN
 
-/-- **Theorem 5.3**, predictor–corrector with `L = 0`: if `f(·, t)` is constant on `D` and
+/-- **Theorem 4.3**, predictor–corrector with `L = 0`: if `f(·, t)` is constant on `D` and
 the computed predictors lie in `D`, AB1–AM2 is 0-stable with constant `1` on every mesh. -/
 theorem pc_zeroStable_of_const (m : Mesh T) (f : E → ℝ → E) (u0 : E) {D : Set E}
     (hconst : ∀ x ∈ D, ∀ y ∈ D, ∀ s, f x s = f y s) :

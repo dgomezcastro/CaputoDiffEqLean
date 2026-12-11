@@ -7,7 +7,7 @@ import CaputoDiffEq.ComputableBounds
 abstract test quantities `d k h` and `H k h`, and assumes the bounds
 `d_k ≤ 2M h^α/Γ(2+α)` and `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` for every trial length `h`.
 This file models the trial steps and the accept-or-halve rule, derives these bounds from
-(8.6), and proves Theorem F.1 for the mesh that the rule generates. The trial node `t_k` of the
+(7.6), and proves Theorem F.1 for the mesh that the rule generates. The trial node `t_k` of the
 manuscript is `t_{n+1}` here, where `n = k - 1` is the index of the last accepted node.
 
 ## The trial step
@@ -17,7 +17,7 @@ manuscript is `t_{n+1}` here, where `n = k - 1` is the index of the last accepte
 * `trialPredictor`, `trialCorrector`: the AB1 predictor `V^P_{n+1}` and the AM2 corrector
   `U_{n+1}` of (3.10), recomputed from the accepted history for each trial length `h`.
 * `trialDiscrepancy`: `d_{n+1} = h^α/Γ(2+α) |G_{n+1} - f(V^P_{n+1}, t_{n+1})|`, computed with
-  (8.5). `trialDiscrepancy_eq_norm_sub` proves that it equals `|Û(t_{n+1}) - U_{n+1}|` for the
+  (7.5). `trialDiscrepancy_eq_norm_sub` proves that it equals `|Û(t_{n+1}) - U_{n+1}|` for the
   continuous approximation `Û` of the trial.
 * `trialIndicator`: the indicator `H_n` of (F.1) on the trial cell `[t_n, t_n + h]`, with the
   provisional value `G_{n+1}`.
@@ -26,7 +26,7 @@ manuscript is `t_{n+1}` here, where `n = k - 1` is the index of the last accepte
 
 ## Main results
 
-* `trialDiscrepancy_le`, `norm_trialApprox_sub_le`, `trialIndicator_le`: under (8.6), a trial of
+* `trialDiscrepancy_le`, `norm_trialApprox_sub_le`, `trialIndicator_le`: under (7.6), a trial of
   length `h` has `d_{n+1} ≤ 2M h^α/Γ(2+α)` and `H_n ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2`, the two
   bounds in the proof of Theorem F.1. The last two apply
   `ComputableBounds.pc_nodal_discrepancy_le` and `ComputableBounds.pcIndicator_le` to the last
@@ -36,14 +36,14 @@ manuscript is `t_{n+1}` here, where `n = k - 1` is the index of the last accepte
   doubled if both tests (F.2) pass with half their limits, and limited to `T - t_{n+1}`.
 * `run_invariant`: in every state of the rule, the accepted nodes and values are PC values on a
   mesh of `[0, t_n]`, and every accepted cell passed both tests (F.2).
-* `run_reaches_T`: **Theorem F.1, finite acceptance.** If (8.6) holds with one `M` for every
+* `run_reaches_T`: **Theorem F.1, finite acceptance.** If (7.6) holds with one `M` for every
   trial that the rule performs, including rejected trials, and `|f(u₀, 0)| ≤ M`, then the rule
   reaches `T` after finitely many trials. The proof applies `pc_acceptance_terminates` to the
   accepted states.
 * `RunInvariant.error_le`: **Theorem F.1, accuracy.** When the rule has reached `T`, `Û` and the
   computed values have absolute error at most `tol`, by
-  `ComputableBounds.pc_acceptance_error_computable`. This part does not use (8.6).
-* `pc_acceptance_rule`: **Theorem F.1** for the generated mesh. Under (8.6) the rule reaches
+  `ComputableBounds.pc_acceptance_error_computable`. This part does not use (7.6).
+* `pc_acceptance_rule`: **Theorem F.1** for the generated mesh. Under (7.6) the rule reaches
   `T` after finitely many trials; its accepted nodes form a mesh of `[0, T]`, its accepted
   values are the PC values on that mesh, and their errors are at most `tol`.
 
@@ -57,8 +57,8 @@ The tests at acceptance carry over to the final mesh because `d_k` and `H_{k-1}`
   `2 M_{k-1} K_{α+1}(h_{k-1}/2)` and computes `F(t_k) - F(t_{k-1})` only if needed. Since
   `L_u, C_T ≥ 0`, this two-stage test accepts exactly when `C_T H_{k-1} ≤ tol/2`, which is the
   test modelled here.
-* The combination of (F.2) with the step proposal of Algorithm 2, and the derivation of (8.6)
-  from (Lip) on `ℝ^d` with Theorem 5.3, both discussed after Theorem F.1. Here (8.6) is a
+* The combination of (F.2) with the step proposal of Algorithm 2, and the derivation of (7.6)
+  from (Lip) on `ℝ^d` with Theorem 4.3, both discussed after Theorem F.1. Here (7.6) is a
   hypothesis, as in the statement of Theorem F.1.
 -/
 
@@ -200,7 +200,7 @@ noncomputable def trialForcing (α : ℝ) (f : E → ℝ → E) (u0 : E) (t : �
   f (trialValues U n (trialCorrector α f u0 t U n h) i) (trialNodes t n h i)
 
 /-- The nodal discrepancy `d_{n+1} = h^α/Γ(2+α) |G_{n+1} - f(V^P_{n+1}, t_{n+1})|` of the trial
-step, computed with (8.5). This is `d_k` of (F.2) with `k = n + 1`;
+step, computed with (7.5). This is `d_k` of (F.2) with `k = n + 1`;
 `trialDiscrepancy_eq_norm_sub` shows that it equals `|Û(t_{n+1}) - U_{n+1}|`. -/
 noncomputable def trialDiscrepancy (α : ℝ) (f : E → ℝ → E) (u0 : E) (t : ℕ → ℝ) (U : ℕ → E)
     (n : ℕ) (h : ℝ) : ℝ :=
@@ -285,10 +285,10 @@ lemma trialMesh_isPCSolution {α h : ℝ} {f : E → ℝ → E} {u0 : E} {t : �
 
 /-! ### The bounds on `d_k` and `H_{k-1}` for a trial -/
 
-/-- **Identity (8.5) for a trial.** Let `I_h G` be the piecewise linear interpolant of the
+/-- **Identity (7.5) for a trial.** Let `I_h G` be the piecewise linear interpolant of the
 forcing values of a trial step of length `h > 0` on the trial mesh, and
-`Û(τ) = u₀ + ∫₀^τ K_α(τ - s) (I_h G)(s) ds` the continuous approximation (8.5). Then the
-discrepancy computed by (8.5) is `d_{n+1} = |Û(t_n + h) - U_{n+1}|`. -/
+`Û(τ) = u₀ + ∫₀^τ K_α(τ - s) (I_h G)(s) ds` the continuous approximation (7.5). Then the
+discrepancy computed by (7.5) is `d_{n+1} = |Û(t_n + h) - U_{n+1}|`. -/
 theorem trialDiscrepancy_eq_norm_sub [CompleteSpace E] {α h : ℝ} (hα : 0 < α) {f : E → ℝ → E}
     {u0 : E} {t : ℕ → ℝ} {U : ℕ → E} {n : ℕ} (hist : IsPCHistory α f u0 t U n) (hh : 0 < h)
     {Ghat Uhat : ℝ → E}
@@ -311,7 +311,7 @@ theorem trialDiscrepancy_eq_norm_sub [CompleteSpace E] {α h : ℝ} (hα : 0 < �
   rw [hstep, hpred, trialNodes_succ, trialValues_succ] at key
   rw [key, trialDiscrepancy]
 
-/-- **The bound on `d_k` for a trial.** If (8.6) holds for a trial of length `h ≥ 0`, that is,
+/-- **The bound on `d_k` for a trial.** If (7.6) holds for a trial of length `h ≥ 0`, that is,
 `|f(U_{n+1}, t_{n+1})| ≤ M` and `|f(V^P_{n+1}, t_{n+1})| ≤ M` for its corrector and predictor at
 `t_{n+1} = t_n + h`, then `d_{n+1} ≤ 2 M h^α/Γ(2+α)`. -/
 theorem trialDiscrepancy_le {α h M : ℝ} (hα : 0 < α) (hh : 0 ≤ h) {f : E → ℝ → E} {u0 : E}
@@ -356,7 +356,7 @@ theorem norm_trialApprox_sub_le [CompleteSpace E] {α h M : ℝ} (hα : 0 < α) 
   rwa [trialNodes_succ, trialValues_succ] at key
 
 /-- **The bound on `H_{k-1}` for a trial.** If the forcing values of the accepted history and of
-the trial corrector are at most `M`, as (8.6) gives, then a trial of length `h ≥ 0` has
+the trial corrector are at most `M`, as (7.6) gives, then a trial of length `h ≥ 0` has
 `H_n ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2`. This is `ComputableBounds.pcIndicator_le` on the last
 cell of the trial mesh. -/
 theorem trialIndicator_le {α Lu Lt M h : ℝ} (hα : 0 < α) (hLu : 0 ≤ Lu) (hh : 0 ≤ h)
@@ -467,13 +467,13 @@ def initState (T : ℝ) (u0 : E) : RunState E where
 noncomputable def run (α T Lu Lt tol : ℝ) (f : E → ℝ → E) (u0 : E) (m : ℕ) : RunState E :=
   (step α T Lu Lt tol f u0)^[m] (initState T u0)
 
-/-- Hypothesis (8.6) for the trial performed at state `s`, if `t_n < T`: the forcing at the
+/-- Hypothesis (7.6) for the trial performed at state `s`, if `t_n < T`: the forcing at the
 trial corrector and at the trial predictor at `t_n + L` is at most `M`. -/
 def TrialForcingLe (α T : ℝ) (f : E → ℝ → E) (u0 : E) (M : ℝ) (s : RunState E) : Prop :=
   s.t s.n < T → ‖f (trialCorrector α f u0 s.t s.U s.n s.L) (s.t s.n + s.L)‖ ≤ M ∧
     ‖f (trialPredictor α f u0 s.t s.U s.n s.L) (s.t s.n + s.L)‖ ≤ M
 
-/-- The discrepancy `d_{i+1} = h_i^α/Γ(2+α) |G_{i+1} - f(V^P_{i+1}, t_{i+1})|` (8.5) at the right
+/-- The discrepancy `d_{i+1} = h_i^α/Γ(2+α) |G_{i+1} - f(V^P_{i+1}, t_{i+1})|` (7.5) at the right
 end of cell `i` of a history. -/
 noncomputable def cellDiscrepancy (α : ℝ) (f : E → ℝ → E) (u0 : E) (t : ℕ → ℝ) (U : ℕ → E)
     (i : ℕ) : ℝ :=
@@ -621,7 +621,7 @@ theorem run_invariant (hT : 0 ≤ T) (m : ℕ) :
     rw [run_succ]
     exact ih.step
 
-/-- Under (8.6) for every trial performed and `|f(u₀, 0)| ≤ M`, every accepted forcing value
+/-- Under (7.6) for every trial performed and `|f(u₀, 0)| ≤ M`, every accepted forcing value
 is at most `M`. -/
 theorem run_forcing_le {M : ℝ} (hM0 : ‖f u0 0‖ ≤ M)
     (hM : ∀ m, TrialForcingLe α T f u0 M (run α T Lu Lt tol f u0 m)) (m : ℕ) :
@@ -654,7 +654,7 @@ theorem run_forcing_le {M : ℝ} (hM0 : ‖f u0 0‖ ≤ M)
     · rw [step_of_not_passes hlt hp]
       exact ih
 
-/-- Under (8.6), the trial performed at each state before the rule stops satisfies the bounds
+/-- Under (7.6), the trial performed at each state before the rule stops satisfies the bounds
 `d_{n+1} ≤ 2 M L^α/Γ(2+α)` and `H_n ≤ 2 L_u M K_{α+1}(L/2) + L_t L/2`, where `L` is its
 length. -/
 theorem run_trial_bounds (hα : 0 < α) (hLu : 0 ≤ Lu) (hT : 0 ≤ T) {M : ℝ} (hM0 : ‖f u0 0‖ ≤ M)
@@ -734,7 +734,7 @@ noncomputable def acceptIndex (α T Lu Lt tol : ℝ) (f : E → ℝ → E) (u0 :
         + 1)
 
 /-- **Theorem F.1, finite acceptance.** Let `α > 0`, `T ≥ 0`, `tol > 0` and `L_u ≥ 0`. Suppose that
-(8.6) holds with one `M` for all trials, including rejected trials: `|f(u₀, 0)| ≤ M`, and every
+(7.6) holds with one `M` for all trials, including rejected trials: `|f(u₀, 0)| ≤ M`, and every
 trial that the rule performs has `|f(U_{n+1}, t_{n+1})| ≤ M` and `|f(V^P_{n+1}, t_{n+1})| ≤ M`.
 Then the rule reaches `T` after finitely many trials: some state has `t_n = T`.
 
@@ -849,7 +849,7 @@ theorem run_reaches_T (hα : 0 < α) (hT : 0 ≤ T) (htol : 0 < tol) (hLu : 0 �
 and has reached `T`, such as a state of the rule with `t_n = T` (`run_invariant`). Its accepted
 nodes form a mesh of `[0, T]`, and its accepted values `U_i` are the PC values on it. Let
 `G_i = f(U_i, t_i)`, let `I_h G` be their piecewise linear interpolant (3.2) and
-`Û(τ) = u₀ + ∫₀^τ K_α(τ - r) (I_h G)(r) dr` the continuous approximation (8.5). Assume
+`Û(τ) = u₀ + ∫₀^τ K_α(τ - r) (I_h G)(r) dr` the continuous approximation (7.5). Assume
 (Lip_{u,t}) with `L_u, L_t ≥ 0` on a set `D` containing the ranges of `u` and `Û` and the
 accepted values. Then `|Û - u| ≤ tol` on `[0, T]` and `|U_i - u(t_i)| ≤ tol` at every accepted
 node. This needs no bound on the forcing: every accepted cell passed (F.2), and
@@ -891,14 +891,14 @@ theorem RunInvariant.error_le [CompleteSpace E] {s : RunState E}
     htest_d fun i hi => (hs.tests i hi).2
 
 /-- **Theorem F.1, finite acceptance and accuracy, for the generated mesh.** Let `0 < α < 1`,
-`0 ≤ T`, `tol > 0` and `L_u, L_t ≥ 0`. Suppose that (8.6) holds with one `M` for all trials,
+`0 ≤ T`, `tol > 0` and `L_u, L_t ≥ 0`. Suppose that (7.6) holds with one `M` for all trials,
 including rejected trials: `|f(u₀, 0)| ≤ M`, and every trial that the rule performs has
 `|f(U_{n+1}, t_{n+1})| ≤ M` and `|f(V^P_{n+1}, t_{n+1})| ≤ M`. Assume (Lip_{u,t}) on a set `D`
 containing the range of the solution `u`.
 
 Then, after some number `m` of trials, the rule reaches `T`. Its accepted nodes form a mesh of
 `[0, T]` and its accepted values are the PC values on it. If `D` also contains the range of the
-continuous approximation `Û` (8.5) of these data and the accepted values, then
+continuous approximation `Û` (7.5) of these data and the accepted values, then
 `|Û - u| ≤ tol` on `[0, T]` and `|U_i - u(t_i)| ≤ tol` at every node. -/
 theorem pc_acceptance_rule [CompleteSpace E] (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 ≤ T)
     (htol : 0 < tol) (hLu : 0 ≤ Lu) (hLt : 0 ≤ Lt) {M : ℝ} (hM0 : ‖f u0 0‖ ≤ M)

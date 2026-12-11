@@ -3,13 +3,13 @@ import CaputoDiffEq.DerivativesAM2PC
 set_option autoImplicit false
 
 /-!
-# Counterexamples for AM2 and the predictor–corrector (Section 6 and Appendix B)
+# Counterexamples for AM2 and the predictor–corrector (Section 5 and Appendix B)
 
-This file formalizes the two examples of Section 6 of the manuscript whose proofs are in
-Appendix B: the AM2 two-step example after Theorem 6.9 (Appendix B.4) and Remark 6.11
+This file formalizes the two examples of Section 5 of the manuscript whose proofs are in
+Appendix B: the AM2 two-step example after Theorem 5.9 (Appendix B.4) and Remark 5.11
 (Appendix B.5). Every step of the two proofs is proved; nothing is assumed.
 
-## The AM2 two-step example (after Theorem 6.9)
+## The AM2 two-step example (after Theorem 5.9)
 
 For `f ≡ 1` and `u₀ = 0`:
 
@@ -23,9 +23,9 @@ For `f ≡ 1` and `u₀ = 0`:
   `am2_two_step_secondDiff_ge` and `am2_two_step_secondDiff_le`);
 * the meshes `twoStepMesh hT k` of `[0, T]` (steps `ℓ_k², ℓ_k, …, ℓ_k, 2ℓ_k - ℓ_k²`) form a
   refining family of nondecreasing meshes with `ℓ_k → 0`, on which the second-difference
-  bound of Theorem 6.9 fails for every constant (`am2_secondDiffBound_fails`).
+  bound of Theorem 5.9 fails for every constant (`am2_secondDiffBound_fails`).
 
-## Remark 6.11 (repeated step reductions at a positive time)
+## Remark 5.11 (repeated step reductions at a positive time)
 
 The system `ᶜDᵅ x = t`, `ᶜDᵅ y = x` with zero initial data has states in `ℝ × ℝ` and forcing
 `chainForcing`. On every mesh:
@@ -51,11 +51,11 @@ The family `reductionFamily q` takes `ℓ = H^q`. For `q ≥ 2` and all large `p
 at least `c H ℓ^{α-1}` with `c = (2^α - 1) K_α(1)/(8Γ(α+2))` (`reductionFamily_slope_ge`).
 For an integer `q > 1/(1-α)` this tends to infinity: the family is refining, its step ratios
 lie in `[1/2, 1]`, and the PC slopes of `y` are unbounded near `t = 1/2`
-(`pc_step_reductions`, Remark 6.11). With the exact solution
+(`pc_step_reductions`, Remark 5.11). With the exact solution
 `(t^{1+α}/Γ(2+α), t^{1+2α}/Γ(2+2α))` (`chainSolution`, `chainSolution_isVolterraSolution`),
 the PC slopes therefore do not converge to `u'` away from `t = 0`
-(`pc_step_reductions_not_derivativeConvergence`). Theorem 6.10 does not apply to these meshes
-because they violate (6.8) for every constant (`reductionFamily_not_pastSteps`).
+(`pc_step_reductions_not_derivativeConvergence`). Theorem 5.10 does not apply to these meshes
+because they violate (5.8) for every constant (`reductionFamily_not_pastSteps`).
 -/
 
 open Real Set Filter Topology MeasureTheory Finset
@@ -80,7 +80,7 @@ lemma meshOfSteps_h {T : ℝ} (N : ℕ) (h : ℕ → ℝ) (hpos : ∀ i < N, 0 <
     (hsum : ∑ i ∈ range N, h i = T) (i : ℕ) : (meshOfSteps N h hpos hsum).h i = h i := by
   simp [Mesh.h, meshOfSteps, Finset.sum_range_succ]
 
-/-! ## The AM2 two-step example (after Theorem 6.9) -/
+/-! ## The AM2 two-step example (after Theorem 5.9) -/
 
 /-- For `f ≡ 1` and `u₀ = 0`, the AM2 values are exact: `U_k = t_k^α/Γ(1+α)`. -/
 theorem am2_const_exact {T : ℝ} (hα : 0 < α) (m : Mesh T) {U : ℕ → ℝ}
@@ -174,7 +174,7 @@ lemma am2_two_step_weighted_eq {T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (m : Me
     abs_of_nonneg hdiff0, show 2 - α = (1 - α) + 1 by ring, Real.rpow_add ht2pos, Real.rpow_one]
   field_simp
 
-/-- **The two-step example after Theorem 6.9**, explicit lower bound. For `f ≡ 1` and
+/-- **The two-step example after Theorem 5.9**, explicit lower bound. For `f ≡ 1` and
 `u₀ = 0`, on every mesh whose first two steps are `ℓ²` and `ℓ` with `0 < ℓ ≤ 1`, the weighted
 second divided difference of the AM2 values at `t₁` satisfies
 `t₂^{2-α} |2(V₁ - V₀)/(h₀ + h₁)| ≥ 2(ℓ^{α-1} - 1)/Γ(1+α)`. -/
@@ -216,7 +216,7 @@ theorem am2_two_step_secondDiff_ge {T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (m 
           div_le_div_of_nonneg_right hpow hΓ.le
         linarith
 
-/-- **The two-step example after Theorem 6.9**, explicit upper bound: for `0 < ℓ ≤ 1`,
+/-- **The two-step example after Theorem 5.9**, explicit upper bound: for `0 < ℓ ≤ 1`,
 `t₂^{2-α} |2(V₁ - V₀)/(h₀ + h₁)| ≤ 2^{2-α} ℓ^{α-1}/Γ(1+α)`. -/
 theorem am2_two_step_secondDiff_le {T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T)
     {U : ℕ → ℝ} (hU : IsAM2Solution α m (fun _ _ => (1 : ℝ)) 0 U) (hN : 2 ≤ m.N) {ℓ : ℝ}
@@ -244,7 +244,7 @@ theorem am2_two_step_secondDiff_le {T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (m 
     _ = 2 ^ (2 - α) * ℓ ^ (α - 1) / Gamma (α + 1) := by
         rw [hV0, ← h22, ← hprod1]; ring
 
-/-- **The two-step example after Theorem 6.9.** For `f ≡ 1` and `u₀ = 0`, let the first
+/-- **The two-step example after Theorem 5.9.** For `f ≡ 1` and `u₀ = 0`, let the first
 two steps of a mesh be `ℓ²` and `ℓ`, with `0 < ℓ ≤ 2^{-1/(1-α)}`. Whatever the remaining
 steps, the weighted second divided difference of the AM2 values at `t₁` satisfies
 `ℓ^{α-1}/Γ(1+α) ≤ t₂^{2-α} |2(V₁ - V₀)/(h₀ + h₁)| ≤ 2^{2-α} ℓ^{α-1}/Γ(1+α)`, so it grows
@@ -348,11 +348,11 @@ lemma tendsto_twoStepEll_inv {T : ℝ} (hT : 0 < T) :
   rw [e]
   exact (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop).atTop_div_const hT
 
-/-- **The two-step example after Theorem 6.9: the second-difference bound fails on
+/-- **The two-step example after Theorem 5.9: the second-difference bound fails on
 nondecreasing meshes.** For `f ≡ 1` and `u₀ = 0` on `[0, T]`, the meshes `twoStepMesh hT k`
 form a refining family of nondecreasing meshes whose first two steps are `ℓ_k²` and `ℓ_k`,
 with `ℓ_k → 0`. For every `C`, the bound `max_{1≤i<N} t_{i+1}^{2-α} |2(V_i - V_{i-1})/(h_{i-1} +
-h_i)| ≤ C` of Theorem 6.9 fails for the AM2 values on all but finitely many of them. -/
+h_i)| ≤ C` of Theorem 5.9 fails for the AM2 values on all but finitely many of them. -/
 theorem am2_secondDiffBound_fails (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (hT : 0 < T) :
     Refining (twoStepMesh hT) ∧
       (∀ k i, i + 1 < (twoStepMesh hT k).N →
@@ -415,7 +415,7 @@ theorem am2_secondDiffBound_fails (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (hT 
     rw [lt_div_iff₀ hΓ |>.symm] at hbig
     linarith
 
-/-! ## Remark 6.11: repeated step reductions at a positive time -/
+/-! ## Remark 5.11: repeated step reductions at a positive time -/
 
 /-- The forcing of the system `ᶜDᵅ x = t`, `ᶜDᵅ y = x`, with state `(x, y) ∈ ℝ × ℝ`. -/
 def chainForcing (z : ℝ × ℝ) (t : ℝ) : ℝ × ℝ := (t, z.1)
@@ -436,7 +436,7 @@ lemma am2Quad_nodes {T : ℝ} (hα : 0 < α) (m : Mesh T) {k : ℕ} (hk : k ≤ 
   rw [Finset.sum_congr rfl hs, Finset.sum_range_sub' (fun j => kernelIntTwo α (m.t k - m.t j)),
     m.t_zero, sub_zero, sub_self, kernelIntTwo_zero hα, sub_zero]
 
-/-- **Remark 6.11, exact `x` values.** For every PC solution of `ᶜDᵅ x = t`, `ᶜDᵅ y = x` with
+/-- **Remark 5.11, exact `x` values.** For every PC solution of `ᶜDᵅ x = t`, `ᶜDᵅ y = x` with
 zero initial data, the corrected `x` values are exact: `X_k = x(t_k) = t_k^{1+α}/Γ(2+α)`. -/
 theorem pc_chain_fst {T : ℝ} (hα : 0 < α) (m : Mesh T) {U : ℕ → ℝ × ℝ}
     (hU : IsPCSolution α m chainForcing 0 U) {k : ℕ} (hk : k ≤ m.N) :
@@ -575,7 +575,7 @@ lemma Gamma_add_one_le_Gamma_add_two (hα : 0 < α) : Gamma (α + 1) ≤ Gamma (
   have := Gamma_pos_of_pos (show 0 < α + 1 by linarith)
   nlinarith
 
-/-- **Remark 6.11, increment of the predictor error.** On any mesh whose steps are at most
+/-- **Remark 5.11, increment of the predictor error.** On any mesh whose steps are at most
 `H`, `|R(t_{k+1}) - R(t_k)| ≤ 2 H h_k^α/Γ(1+α)`. -/
 theorem predictorErrorX_succ_sub_le {T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {H : ℝ}
     (hH : ∀ i < m.N, m.h i ≤ H) {k : ℕ} (hk : k < m.N) :
@@ -710,7 +710,7 @@ lemma cellConv_bounds {T : ℝ} (hα : 0 < α) (m : Mesh T) {H : ℕ → ℝ} {C
     · rw [mul_comm C]
       exact mul_le_mul_of_nonneg_left (hHC i le_rfl) hlast
 
-/-- **Remark 6.11, the quadrature part has bounded slopes.** The AM2 quadrature
+/-- **Remark 5.11, the quadrature part has bounded slopes.** The AM2 quadrature
 `Q_k = (K_α * I_h x)(t_k)` of the exact values `x(t_j) = K_{α+2}(t_j)` satisfies
 `0 ≤ Q_{k+1} - Q_k ≤ h_k K_{α+1}(T)²` on every mesh of `[0, T]`. -/
 theorem am2Quad_exact_x_succ_sub {T : ℝ} (hα : 0 < α) (m : Mesh T) {k : ℕ} (hk : k < m.N) :
@@ -765,19 +765,19 @@ theorem am2Quad_exact_x_succ_sub {T : ℝ} (hα : 0 < α) (m : Mesh T) {k : ℕ}
       _ = m.h k * kernelInt α T ^ 2 := by
           rw [intervalIntegral.integral_const, smul_eq_mul]; rfl
 
-/-! ### The meshes of Remark 6.11 -/
+/-! ### The meshes of Remark 5.11 -/
 
-/-- The exponent `e_i` of the step `h_i = 2^{-e_i}` of the mesh of Remark 6.11, with
+/-- The exponent `e_i` of the step `h_i = 2^{-e_i}` of the mesh of Remark 5.11, with
 `H = 2^{-(p+1)}`: `e_i = p + 1` for the first `2^p` steps, then `p + 2, …, p + 1 + J` for the
 next `J` steps, then `p + 1 + J`. -/
 def reductionExp (p J i : ℕ) : ℕ :=
   if i < 2 ^ p then p + 1 else if i < 2 ^ p + J then p + 2 + (i - 2 ^ p) else p + 1 + J
 
-/-- The number of cells of the mesh of Remark 6.11: `2^p` cells of length `H`, `J` cells of
+/-- The number of cells of the mesh of Remark 5.11: `2^p` cells of length `H`, `J` cells of
 lengths `H/2, …, H/2^J = ℓ` and `2^J (2^p - 1) + 1` cells of length `ℓ`. -/
 def reductionN (p J : ℕ) : ℕ := 2 ^ p + J + (2 ^ J * (2 ^ p - 1) + 1)
 
-/-- The steps `h_i = 2^{-e_i}` of the mesh of Remark 6.11. -/
+/-- The steps `h_i = 2^{-e_i}` of the mesh of Remark 5.11. -/
 noncomputable def reductionStep (p J i : ℕ) : ℝ := (1 / 2) ^ reductionExp p J i
 
 lemma reductionStep_pos (p J i : ℕ) : 0 < reductionStep p J i := by
@@ -828,7 +828,7 @@ lemma sum_reductionStep (p J : ℕ) :
   have e2 : (2 : ℝ) ^ J * (1 / 2) ^ J = 1 := by rw [← mul_pow]; norm_num
   linear_combination (1 / 2 : ℝ) * e1 + ((2 ^ p * (1 / 2) ^ p - (1 / 2) ^ p) / 2) * e2
 
-/-- **The meshes of Remark 6.11.** With `H = 2^{-(p+1)}` and `ℓ = H/2^J`: steps of length `H`
+/-- **The meshes of Remark 5.11.** With `H = 2^{-(p+1)}` and `ℓ = H/2^J`: steps of length `H`
 up to `t = 1/2`, then the steps `H/2, H/4, …, ℓ`, halving at each step, then steps of length
 `ℓ` up to `t = 1`. -/
 noncomputable def reductionMesh (p J : ℕ) : Mesh 1 :=
@@ -906,7 +906,7 @@ lemma reductionExp_cell_pred (p J : ℕ) (hJ : 1 ≤ J) :
 lemma reductionMesh_two_pow_le_N (p J : ℕ) : 2 ^ p ≤ (reductionMesh p J).N := by
   rw [reductionMesh_N, reductionN]; omega
 
-/-- On the mesh of Remark 6.11, the nodes `t_n ≥ 1/2` are those with `n ≥ 2^p`. -/
+/-- On the mesh of Remark 5.11, the nodes `t_n ≥ 1/2` are those with `n ≥ 2^p`. -/
 lemma reductionMesh_two_pow_le_of_half_le {p J n : ℕ} (htn : 1 / 2 ≤ (reductionMesh p J).t n) :
     2 ^ p ≤ n := by
   by_contra hcon
@@ -914,7 +914,7 @@ lemma reductionMesh_two_pow_le_of_half_le {p J n : ℕ} (htn : 1 / 2 ≤ (reduct
   rw [reductionMesh_t_head] at this
   linarith
 
-/-- On the mesh of Remark 6.11, the predictor error at every node `t_n ≥ 1/2` satisfies
+/-- On the mesh of Remark 5.11, the predictor error at every node `t_n ≥ 1/2` satisfies
 `R(t_n) ≤ -K_α(1) H/4` with `H = 2^{-(p+1)}`. -/
 lemma reduction_predictorErrorX_le (hα0 : 0 < α) (hα1 : α < 1) (p J : ℕ) {n : ℕ}
     (hn : n ≤ (reductionMesh p J).N) (htn : 1 / 2 ≤ (reductionMesh p J).t n) :
@@ -927,7 +927,7 @@ lemma reduction_predictorErrorX_le (hα0 : 0 < α) (hα1 : α < 1) (p J : ℕ) {
   calc kernel α 1 * (1 / 2) ^ (p + 1) / 4 = kernel α 1 / 2 * (1 / 2) ^ (p + 2) := by ring
     _ ≤ _ := hP
 
-/-- **Remark 6.11, size of the predictor error.** On the mesh of Remark 6.11 with
+/-- **Remark 5.11, size of the predictor error.** On the mesh of Remark 5.11 with
 `H = 2^{-(p+1)}`, at every node `t_n ≥ 1/2` the predictor error for `x` satisfies
 `|R(t_n)| ≥ K_α(1) H/4`. -/
 theorem reduction_predictorErrorX_abs_ge (hα0 : 0 < α) (hα1 : α < 1) (p J : ℕ) {n : ℕ}
@@ -949,7 +949,7 @@ lemma reductionMesh_h_cell_pred (p J : ℕ) (hJ : 1 ≤ J) :
   rw [reductionMesh_h, reductionStep, reductionExp_cell_pred p J hJ]
   ring
 
-/-- **Remark 6.11, the slope on the first cell of length `ℓ`.** On the mesh of Remark 6.11
+/-- **Remark 5.11, the slope on the first cell of length `ℓ`.** On the mesh of Remark 5.11
 with `H = 2^{-(p+1)}`, `ℓ = H/2^J` and `J ≥ 1`, let `n = 2^p + J - 1` be the first cell of
 length `ℓ`; the previous cell has length `2ℓ`. For every PC solution of `ᶜDᵅ x = t`,
 `ᶜDᵅ y = x` with zero initial data, the slope of `y` on cell `n` satisfies
@@ -1033,9 +1033,9 @@ theorem reduction_pc_slope_ge (hα0 : 0 < α) (hα1 : α < 1) {p J : ℕ} (hJ : 
         linarith
 
 
-/-! ### The refining family of Remark 6.11 -/
+/-! ### The refining family of Remark 5.11 -/
 
-/-- **The family of meshes of Remark 6.11.** For a fixed integer `q ≥ 1`, the `p`-th mesh has
+/-- **The family of meshes of Remark 5.11.** For a fixed integer `q ≥ 1`, the `p`-th mesh has
 `H = 2^{-(p+1)}` and `ℓ = H^q`, that is, `J = (p + 1)(q - 1)` halvings
 (`reductionFamily_ell`). -/
 noncomputable def reductionFamily (q p : ℕ) : Mesh 1 := reductionMesh p ((p + 1) * (q - 1))
@@ -1089,7 +1089,7 @@ lemma two_le_of_one_lt_mul (hα0 : 0 < α) {q : ℕ} (hq : 1 < (q : ℝ) * (1 - 
   have : (q : ℝ) ≤ 1 := by exact_mod_cast (by omega : q ≤ 1)
   nlinarith
 
-/-- **Remark 6.11, quantitative form.** For `q ≥ 2`, on the meshes `reductionFamily q p`
+/-- **Remark 5.11, quantitative form.** For `q ≥ 2`, on the meshes `reductionFamily q p`
 with `H = 2^{-(p+1)}` and `ℓ = H^q`, for all large `p` the PC slope of `y` on the first cell
 of length `ℓ` satisfies `V^y ≥ c H ℓ^{α-1}` with `c = (2^α - 1) K_α(1)/(8 Γ(α+2)) > 0`. -/
 theorem reductionFamily_slope_ge (hα0 : 0 < α) (hα1 : α < 1) {q : ℕ} (hq : 2 ≤ q) :
@@ -1123,7 +1123,7 @@ theorem reductionFamily_slope_ge (hα0 : 0 < α) (hα1 : α < 1) {q : ℕ} (hq :
     exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   exact hlow.trans h
 
-/-- **Remark 6.11 (repeated step reductions at a positive time).** Consider
+/-- **Remark 5.11 (repeated step reductions at a positive time).** Consider
 `ᶜDᵅ x = t`, `ᶜDᵅ y = x` with zero initial data on `[0, 1]`, and fix an integer
 `q > 1/(1 - α)`. The meshes `reductionFamily q p` (steps `H = 2^{-(p+1)}` up to `1/2`, then
 halving at each step down to `ℓ = H^q`, then steps `ℓ`) form a refining family with
@@ -1250,7 +1250,7 @@ lemma norm_deriv_chainSolution_le (hα : 0 < α) {s : ℝ} (hs : s ∈ Set.Ioc 0
   simp only [Real.norm_eq_abs, abs_of_nonneg h1, abs_of_nonneg h2]
   exact max_le (by linarith) (by linarith)
 
-/-- The meshes of Remark 6.11 violate (6.8), `max_{j ≤ i} h_j ≤ B h_i`, for every constant `B`:
+/-- The meshes of Remark 5.11 violate (5.8), `max_{j ≤ i} h_j ≤ B h_i`, for every constant `B`:
 on the first cell of length `ℓ = H^q`, the first step `H` is longer than `B ℓ` for all large
 `p`. -/
 theorem reductionFamily_not_pastSteps {q : ℕ} (hq : 2 ≤ q) (B : ℝ) :
@@ -1283,10 +1283,10 @@ theorem reductionFamily_not_pastSteps {q : ℕ} (hq : 2 ≤ q) (B : ℝ) :
     nlinarith
   linarith
 
-/-- **Remark 6.11, failure of local convergence.** On the meshes of Remark 6.11, the PC slopes
+/-- **Remark 5.11, failure of local convergence.** On the meshes of Remark 5.11, the PC slopes
 do not converge to the derivative of the exact solution on `[δ, 1]`: the conclusion
-`DerivativeConvergence` of Theorem 6.10 fails. Theorem 6.10 does not apply because these
-meshes violate (6.8) (`reductionFamily_not_pastSteps`). -/
+`DerivativeConvergence` of Theorem 5.10 fails. Theorem 5.10 does not apply because these
+meshes violate (5.8) (`reductionFamily_not_pastSteps`). -/
 theorem pc_step_reductions_not_derivativeConvergence (hα0 : 0 < α) (hα1 : α < 1) {q : ℕ}
     (hq : 1 < (q : ℝ) * (1 - α)) {U : ℕ → ℕ → ℝ × ℝ}
     (hU : ∀ p, IsPCSolution α (reductionFamily q p) chainForcing 0 (U p)) :

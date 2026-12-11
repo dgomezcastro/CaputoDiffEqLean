@@ -43,7 +43,7 @@ predictor and the corrector of the predictor–corrector, whose AM2 weights are 
 row sum `K_{α+1}(t_k)`. By induction, `ab1Seq_mem` and `pcSeq_mem` show that if
 `M K_{α+1}(T') < dist(u₀, Qᶜ)`, all AB1 states and all predictors and corrected values at nodes
 `t_k ≤ T'` lie in `Q`; the `_of_closedBall_subset` versions assume the ball condition instead.
-With `T' = T` they give the hypotheses of Section 6 that all computed states lie in `Q`.
+With `T' = T` they give the hypotheses of Section 5 that all computed states lie in `Q`.
 
 ## Remark 2.4
 

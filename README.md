@@ -7,7 +7,7 @@ are implemented in the Julia package
 
 Every theorem, lemma, corollary and remark of the manuscript, except the cited Theorem 2.2,
 is stated and proved in Lean, with no `sorry` and no assumption beyond Lean's standard
-axioms. So are the existence argument of Section 2, the examples of Sections 6 and 7, and the
+axioms. So are the existence argument of Section 2, the examples of Section 5 and the sharpness examples of Corollary 6.2, and the
 arguments of the appendices: the analytic parts of Appendices C, D and E, and the computable
 error bounds and the acceptance rule of Appendix F. The appendices also report computations
 done outside Lean, such as Padé approximants, interval-arithmetic bounds and measured errors.
@@ -48,7 +48,7 @@ axioms of its own.
 
 * The states lie in a real normed space `E`, which is complete wherever Bochner integrals
   appear. This covers `ℝ^d` with any norm, including the weighted norms used for pricing.
-  Sections 2 and 6 assume, as the manuscript does, that `E` is finite-dimensional.
+  Sections 2 and 5 assume, as the manuscript does, that `E` is finite-dimensional.
 * `kernel α t = t^(α-1)/Γ(α)` is `K_α`, and `kernelInt α t = t^α/Γ(α+1)` is `K_{α+1}`.
 * `Mesh T` is a mesh `0 = t₀ < ⋯ < t_N = T`. `gradedMesh` is `t_n = T (n/N)^r`, and
   `uniformMesh` is the case `r = 1`.
@@ -99,78 +99,78 @@ axioms of its own.
 | Lemma 3.4 from bounds on `g` and `g''` | `am2_consistency` | Proved |
 | Inequality (3.11) (PC consistency) | `pc_consistency` | Proved |
 
-### Section 5: stability
+### Section 4: stability
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Definition 5.1 (0-stability) | `ZeroStable` | Definition |
-| Lemma 5.2 | `convergence_of_consistency` | Proved |
-| Inequality (5.3) (exponentially weighted row sum) | `Mesh.sum_ab1Weight_exp_le` | Proved |
-| Theorem 5.3, AB1 with `C_s = 4e^{ωT}`, and with `C_s = 1` when `L = 0` | `ab1_zeroStable`, `ab1_zeroStable_of_const` | Proved |
-| Theorem 5.3, AM2 and PC | `am2_zeroStable`, `pc_zeroStable` | Proved |
-| Inequality (5.4) (exponentially weighted AM2 row sum) | `StabilityConstants.sum_am2Weight_exp_le` | Proved |
-| Theorem 5.3, AM2 and PC with `C_s = 4e^{ωT}` when `ωh ≤ log 2` | `StabilityConstants.am2_zeroStable_exp`, `StabilityConstants.pc_zeroStable_exp` | Proved; the proof gives `2e^{ωT}` and `(8/3)e^{ωT}` (`StabilityConstants.am2_zeroStable_two_exp`, `StabilityConstants.pc_zeroStable_eight_thirds_exp`) |
-| Theorem 5.3, AM2 and PC with `C_s = 1` when `L = 0` | `StabilityConstants.am2_zeroStable_of_const`, `StabilityConstants.pc_zeroStable_of_const` | Proved |
-| Remark 5.4 (localisation on refining prescribed meshes): nodal convergence of AB1, PC and its predictors, and a locally unique AM2 solution near the exact values | `Localisation.ab1_convergence`, `Localisation.pc_convergence`, `Localisation.am2_convergence` | Proved, with a Lipschitz cut-off |
+| Definition 4.1 (0-stability) | `ZeroStable` | Definition |
+| Lemma 4.2 | `convergence_of_consistency` | Proved |
+| Inequality (4.3) (exponentially weighted row sum) | `Mesh.sum_ab1Weight_exp_le` | Proved |
+| Theorem 4.3, AB1 with `C_s = 4e^{ωT}`, and with `C_s = 1` when `L = 0` | `ab1_zeroStable`, `ab1_zeroStable_of_const` | Proved |
+| Theorem 4.3, AM2 and PC | `am2_zeroStable`, `pc_zeroStable` | Proved |
+| Inequality (4.4) (exponentially weighted AM2 row sum) | `StabilityConstants.sum_am2Weight_exp_le` | Proved |
+| Theorem 4.3, AM2 and PC with `C_s = 4e^{ωT}` when `ωh ≤ log 2` | `StabilityConstants.am2_zeroStable_exp`, `StabilityConstants.pc_zeroStable_exp` | Proved; the proof gives `2e^{ωT}` and `(8/3)e^{ωT}` (`StabilityConstants.am2_zeroStable_two_exp`, `StabilityConstants.pc_zeroStable_eight_thirds_exp`) |
+| Theorem 4.3, AM2 and PC with `C_s = 1` when `L = 0` | `StabilityConstants.am2_zeroStable_of_const`, `StabilityConstants.pc_zeroStable_of_const` | Proved |
+| Remark 4.4 (localisation on refining prescribed meshes): nodal convergence of AB1, PC and its predictors, and a locally unique AM2 solution near the exact values | `Localisation.ab1_convergence`, `Localisation.pc_convergence`, `Localisation.am2_convergence` | Proved, with a Lipschitz cut-off |
 
-### Section 6: convergence of derivatives
-
-| Result | Lean name | Status |
-| --- | --- | --- |
-| Theorem 6.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Proved |
-| Remark 6.2 (error at the critical weight) | `ab1_constant_first_cell` | Proved, on every mesh |
-| Corollary 6.3 (corrected reconstruction) | `ab1_uniform_corrected` | Proved |
-| Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved |
-| Corollary 6.4 and Theorem 6.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
-| Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved |
-| Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved |
-| Theorem 6.7, Hölder estimate on the preceding cell | `SmoothMeshHolder.ab1_smooth_mesh_holder` | Proved |
-| Theorem 6.9 (AM2) | `am2_derivatives` | Proved |
-| Theorem 6.10 (PC) | `pc_derivatives` | Proved |
-| Theorem 6.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
-
-### Section 6: examples and remarks proved in Appendix B
+### Section 5: convergence of derivatives
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Corollary 6.4, example `f(u, t) = u`, `u₀ = 1`: `E_τ ≥ 1/Γ(α)` | `CounterexamplesAB1.forcing_derivative_first_cell`, `CounterexamplesAB1.uniform_forcing_derivative_bound_ge` | Proved, on every mesh |
-| Remark 6.6 (abrupt decrease of the step) | `CounterexamplesAB1.abrupt_decrease_slope_ge`, `CounterexamplesAB1.abrupt_decrease` | Proved |
-| Remark 6.6: condition (6.6) cannot be dropped from Theorem 6.5 | `CounterexamplesAB1.step_condition_needed` | Proved |
-| Remark 6.8 (a single step increase) | `CounterexamplesAB1.single_increase_slopes`, `CounterexamplesAB1.single_increase_unbounded` | Proved |
-| AM2 two-step example (after Theorem 6.9) | `CounterexamplesAM2PC.am2_two_step_example`, `CounterexamplesAM2PC.am2_secondDiffBound_fails` | Proved |
-| Remark 6.11 (repeated step reductions for PC) | `CounterexamplesAM2PC.pc_step_reductions`, `CounterexamplesAM2PC.pc_step_reductions_not_derivativeConvergence` | Proved |
+| Theorem 5.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Proved |
+| Remark 5.2 (error at the critical weight) | `ab1_constant_first_cell` | Proved, on every mesh |
+| Corollary 5.3 (corrected reconstruction) | `ab1_uniform_corrected` | Proved |
+| Corollary 5.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved |
+| Corollary 5.4 and Theorem 5.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
+| Theorem 5.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved |
+| Theorem 5.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Proved |
+| Theorem 5.7, Hölder estimate on the preceding cell | `SmoothMeshHolder.ab1_smooth_mesh_holder` | Proved |
+| Theorem 5.9 (AM2) | `am2_derivatives` | Proved |
+| Theorem 5.10 (PC) | `pc_derivatives` | Proved |
+| Theorem 5.10, second differences on smooth meshes | `pc_secondDiffBound_smooth` | Proved |
 
-### Section 7: graded meshes
-
-| Result | Lean name | Status |
-| --- | --- | --- |
-| Graded mesh step bounds used in Lemma 7.1 | `gradedMesh.h_zero`, `gradedMesh.h_le`, `gradedMesh.t_succ_le` | Proved |
-| Lemma 7.1 (AB1, AM2, PC), for systems | `GradedSystems.graded_rates_ab1_system`, `GradedSystems.graded_rates_am2_system`, `GradedSystems.graded_rates_pc_system` | Proved |
-| Lemma 7.1 for scalar equations | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved; special cases of the above |
-| Corollary 7.2, `c_{α,σ} > 0` and the first PC error `c_{α,σ} h₀^{α+σ}` | `sharpnessConstant_pos`, `pc_first_step_error`, `pc_tpow_first_node_error` | Proved |
-| Corollary 7.2, gradings below `r_*` lose the order `1 + α` | `pc_graded_not_full_order` | Proved |
-| Corollary 7.2, relaxation `ᶜDᵅu = 1 - u`: the solution `1 - E_α(-t^α)`, expansion (7.3) and its positive leading coefficient | `RelaxationExample.solution_isVolterraSolution`, `RelaxationExample.first_pc_error`, `RelaxationExample.leading_coeff_pos` | Proved |
-| Corollary 7.2, relaxation is in the class of Lemma 7.1 with `σ = α` and needs `r ≥ (1+α)/(2α)` | `RelaxationExample.forcing_regularity`, `RelaxationExample.graded_full_order_iff` | Proved |
-
-### Section 8: adaptive schemes
+### Section 5: examples and remarks proved in Appendix B
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Lemma 8.1 (finite termination of adaptive AB1), with `ε` and `Δt_max` possibly infinite | `AdaptiveGeneral.ab1_adaptive_terminates_of_caps`, `AdaptiveGeneral.ab1_adaptive_terminates_of_C1` | Proved |
-| Lemma 8.1 for finite `ε` and `Δt_max` | `ab1_adaptive_terminates` | Proved |
-| Theorem 8.2 with `f` of class `C¹` near the compact set `D` | `AdaptiveGeneral.ab1_error_of_C1`, `AdaptiveGeneral.adaptive_ab1_error_of_C1`, `AdaptiveGeneral.adaptive_ab1_interpolant_error_of_solutionRegularity_of_C1` | Proved |
-| Theorem 8.2, bound (8.4) on meshes generated by Algorithm 1 | `AdaptiveGeneral.adaptive_ab1_run_error_of_C1` | Proved |
-| Theorem 8.2, nodal error for Hölder forcing | `ab1_error_holder` | Proved |
-| Theorem 8.2, bound (8.4) | `adaptive_ab1_error` | Proved |
-| Theorem 8.2, first assertion: nodal and interpolant errors at most `C(T) h^α` | `AdaptiveInterpolant.ab1_nodal_error`, `AdaptiveInterpolant.ab1_interpolant_error`, `AdaptiveInterpolant.ab1_interpolant_error_exists` | Proved |
-| Theorem 8.2, bound (8.4) for the interpolant, with the term `[u]_{C^α} h^α` | `AdaptiveInterpolant.adaptive_ab1_interpolant_error_of_solutionRegularity` | Proved |
-| Corollary 8.4 (error bound for an AB1 trajectory) | `ComputableBounds.ab1_trajectory_error_computable` | Proved |
-| Corollary 8.4 from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `ab1_trajectory_error` | Proved |
-| Identity (8.5) for the nodal discrepancy `d_k` | `ComputableBounds.pc_nodal_discrepancy` | Proved |
-| Lemma 8.5 (finite termination of the PC rule), with `ε` and `Δt_max` possibly infinite | `AdaptiveGeneral.pc_adaptive_terminates_of_caps`, `AdaptiveGeneral.pc_adaptive_terminates_of_C1` | Proved |
-| Lemma 8.5 for finite `ε` and `Δt_max` | `pc_adaptive_terminates` | Proved |
-| Remark 8.3 (a zero indicator can miss the forcing) | `AdaptiveGeneral.ab1_zero_indicator`, `AdaptiveGeneral.ab1_zero_indicator_not_tendsto`, `AdaptiveGeneral.reliability_of_holder` | Proved |
-| Remark 8.6 (choice of the maximum step) | `AdaptiveGeneral.pc_zero_indicator`, `AdaptiveGeneral.ab1_refining_of_eps`, `AdaptiveGeneral.pc_refining_of_eps`, `AdaptiveGeneral.pc_run_nodal_convergence` | Proved |
+| Corollary 5.4, example `f(u, t) = u`, `u₀ = 1`: `E_τ ≥ 1/Γ(α)` | `CounterexamplesAB1.forcing_derivative_first_cell`, `CounterexamplesAB1.uniform_forcing_derivative_bound_ge` | Proved, on every mesh |
+| Remark 5.6 (abrupt decrease of the step) | `CounterexamplesAB1.abrupt_decrease_slope_ge`, `CounterexamplesAB1.abrupt_decrease` | Proved |
+| Remark 5.6: condition (5.6) cannot be dropped from Theorem 5.5 | `CounterexamplesAB1.step_condition_needed` | Proved |
+| Remark 5.8 (a single step increase) | `CounterexamplesAB1.single_increase_slopes`, `CounterexamplesAB1.single_increase_unbounded` | Proved |
+| AM2 two-step example (after Theorem 5.9) | `CounterexamplesAM2PC.am2_two_step_example`, `CounterexamplesAM2PC.am2_secondDiffBound_fails` | Proved |
+| Remark 5.11 (repeated step reductions for PC) | `CounterexamplesAM2PC.pc_step_reductions`, `CounterexamplesAM2PC.pc_step_reductions_not_derivativeConvergence` | Proved |
+
+### Section 6: graded meshes
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| Graded mesh step bounds used in Lemma 6.1 | `gradedMesh.h_zero`, `gradedMesh.h_le`, `gradedMesh.t_succ_le` | Proved |
+| Lemma 6.1 (AB1, AM2, PC), for systems | `GradedSystems.graded_rates_ab1_system`, `GradedSystems.graded_rates_am2_system`, `GradedSystems.graded_rates_pc_system` | Proved |
+| Lemma 6.1 for scalar equations | `graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc` | Proved; special cases of the above |
+| Corollary 6.2, `c_{α,σ} > 0` and the first PC error `c_{α,σ} h₀^{α+σ}` | `sharpnessConstant_pos`, `pc_first_step_error`, `pc_tpow_first_node_error` | Proved |
+| Corollary 6.2, gradings below `r_*` lose the order `1 + α` | `pc_graded_not_full_order` | Proved |
+| Corollary 6.2, relaxation `ᶜDᵅu = 1 - u`: the solution `1 - E_α(-t^α)`, expansion (6.3) and its positive leading coefficient | `RelaxationExample.solution_isVolterraSolution`, `RelaxationExample.first_pc_error`, `RelaxationExample.leading_coeff_pos` | Proved |
+| Corollary 6.2, relaxation is in the class of Lemma 6.1 with `σ = α` and needs `r ≥ (1+α)/(2α)` | `RelaxationExample.forcing_regularity`, `RelaxationExample.graded_full_order_iff` | Proved |
+
+### Section 7: adaptive schemes
+
+| Result | Lean name | Status |
+| --- | --- | --- |
+| Lemma 7.1 (finite termination of adaptive AB1), with `ε` and `Δt_max` possibly infinite | `AdaptiveGeneral.ab1_adaptive_terminates_of_caps`, `AdaptiveGeneral.ab1_adaptive_terminates_of_C1` | Proved |
+| Lemma 7.1 for finite `ε` and `Δt_max` | `ab1_adaptive_terminates` | Proved |
+| Theorem 7.2 with `f` of class `C¹` near the compact set `D` | `AdaptiveGeneral.ab1_error_of_C1`, `AdaptiveGeneral.adaptive_ab1_error_of_C1`, `AdaptiveGeneral.adaptive_ab1_interpolant_error_of_solutionRegularity_of_C1` | Proved |
+| Theorem 7.2, bound (7.4) on meshes generated by Algorithm 1 | `AdaptiveGeneral.adaptive_ab1_run_error_of_C1` | Proved |
+| Theorem 7.2, nodal error for Hölder forcing | `ab1_error_holder` | Proved |
+| Theorem 7.2, bound (7.4) | `adaptive_ab1_error` | Proved |
+| Theorem 7.2, first assertion: nodal and interpolant errors at most `C(T) h^α` | `AdaptiveInterpolant.ab1_nodal_error`, `AdaptiveInterpolant.ab1_interpolant_error`, `AdaptiveInterpolant.ab1_interpolant_error_exists` | Proved |
+| Theorem 7.2, bound (7.4) for the interpolant, with the term `[u]_{C^α} h^α` | `AdaptiveInterpolant.adaptive_ab1_interpolant_error_of_solutionRegularity` | Proved |
+| Corollary 7.4 (error bound for an AB1 trajectory) | `ComputableBounds.ab1_trajectory_error_computable` | Proved |
+| Corollary 7.4 from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `ab1_trajectory_error` | Proved |
+| Identity (7.5) for the nodal discrepancy `d_k` | `ComputableBounds.pc_nodal_discrepancy` | Proved |
+| Lemma 7.5 (finite termination of the PC rule), with `ε` and `Δt_max` possibly infinite | `AdaptiveGeneral.pc_adaptive_terminates_of_caps`, `AdaptiveGeneral.pc_adaptive_terminates_of_C1` | Proved |
+| Lemma 7.5 for finite `ε` and `Δt_max` | `pc_adaptive_terminates` | Proved |
+| Remark 7.3 (a zero indicator can miss the forcing) | `AdaptiveGeneral.ab1_zero_indicator`, `AdaptiveGeneral.ab1_zero_indicator_not_tendsto`, `AdaptiveGeneral.reliability_of_holder` | Proved |
+| Remark 7.6 (choice of the maximum step) | `AdaptiveGeneral.pc_zero_indicator`, `AdaptiveGeneral.ab1_refining_of_eps`, `AdaptiveGeneral.pc_refining_of_eps`, `AdaptiveGeneral.pc_run_nodal_convergence` | Proved |
 
 ### Appendices A and F
 
@@ -187,7 +187,7 @@ axioms of its own.
 | Theorem F.1, finite acceptance from bounds on each trial | `pc_acceptance_terminates` | Proved |
 | Appendix F, verification of computed trajectories | `ComputableBounds.pc_error_bound_of_data` | Proved |
 
-Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a bound on
+Corollary 7.4 and Theorem F.1 share the argument of `volterra_defect_error`: a bound on
 `|f(Û(s), s) - Ĝ(s)|` gives a bound on `‖Û - u‖_∞` through Lemma A.1. The file
 `ComputableBounds.lean` derives that bound from the computable quantities `D_i` of the
 manuscript and proves the continuity of `Û` and the integrability of `K_α(t - ·) Ĝ`.
@@ -211,7 +211,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| The series with recursion (D.1) solves the Volterra form of (11.3) when it converges absolutely, and every solution equals it | `SeriesSolutions.asian_series_isVolterraSolution`, `SeriesSolutions.isAsianCoeff_of_isVolterraSolution`, `SeriesSolutions.asian_solution_eq_series` | Proved |
+| The series with recursion (D.1) solves the Volterra form of (10.3) when it converges absolutely, and every solution equals it | `SeriesSolutions.asian_series_isVolterraSolution`, `SeriesSolutions.isAsianCoeff_of_isVolterraSolution`, `SeriesSolutions.asian_solution_eq_series` | Proved |
 | Local convergence | `SeriesSolutions.asian_coeff_bound`, `SeriesSolutions.asian_series_local` | Proved |
 | The expansion starts at order `t^{7/4}` | `SeriesSolutions.asian_coeff_leading`, `SeriesSolutions.asian_series_norm_le`, `SeriesSolutions.asian_forcing_norm_le` | Proved |
 
@@ -226,16 +226,16 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 ## Differences from the manuscript
 
 * **Regularity of the solution.** Lemmas 2.3 and 2.6 assume `C1NearGraph` and
-  `SolutionRegularity 1`. Theorems 6.1, 6.5, 6.9 and 6.10 and Corollaries 6.3 and 6.4
+  `SolutionRegularity 1`. Theorems 5.1, 5.5, 5.9 and 5.10 and Corollaries 5.3 and 5.4
   assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 and bound (2.6) assume `C2NearGraph`,
-  that `f` is `C²` on an open set containing the graph of `u`, and (Sol_2). Theorem 8.2
+  that `f` is `C²` on an open set containing the graph of `u`, and (Sol_2). Theorem 7.2
   assumes (Sol_1) and that `f` is `C¹` on `O × [0, T]` for an open set `O` containing the
   compact set `D`; this gives the bound on `f` and (Lip_{u,t}) on `D × [0, T]`
   (`AdaptiveGeneral.C1OnCylinder.exists_lipschitz`).
-* **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
+* **Limits as `h → 0`.** The statements of Section 5 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable.
-* **Finite acceptance in Theorem F.1** assumes (8.6) at every trial and also
+* **Finite acceptance in Theorem F.1** assumes (7.6) at every trial and also
   `|f(u₀, 0)| ≤ M` at the initial node, which is not a trial; the manuscript now states this.
 * **Computations in Appendices C, D and E.** The Padé approximants, the Chebyshev
   interpolant `w`, the interval-arithmetic bounds, the choice of rates and weights for the
@@ -248,21 +248,21 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
   contraction argument sketched there. The same bound gives the local convergence of the
   series of Appendix C. Convergence of that series at `T = 0.1` and `T = 1`, where the
   manuscript evaluates its Taylor polynomial, is not proved.
-* **Remark 6.8.** The expansion `V_k - V_{k-1} = -F(τ)/2 + O(τ)` is replaced by the explicit
+* **Remark 5.8.** The expansion `V_k - V_{k-1} = -F(τ)/2 + O(τ)` is replaced by the explicit
   lower bound `CounterexamplesAB1.single_increase_secondDiff_ge`, which is what the conclusion
   uses.
-* **Lemma 7.1** assumes that `g` is `C¹` on `(0, T]` for AB1 and `C²` for AM2 and PC; the
+* **Lemma 6.1** assumes that `g` is `C¹` on `(0, T]` for AB1 and `C²` for AM2 and PC; the
   manuscript now states this explicitly.
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
-  hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
+  hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 7.5
   uses the bound on the forcing at the predictors but not the predictor formula; and
-  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded. The error bounds of
+  Theorem 5.1 and Corollary 5.4 do not use that `Q` is bounded. The error bounds of
   Theorem F.1 hold for any nodal values `U_i`, not only for PC values. The bound of
   Appendix E holds for any integrable kernel, with no condition on the signs of the weights
   and rates. The AM2 two-step example holds on every mesh whose first two steps are `ℓ²`
   and `ℓ`, whether or not the later steps are nondecreasing. For the predictor–corrector,
-  Lemma 7.1 does not need the predictors computed from the exact values to lie in `D`.
-  Theorem 8.2 needs `f` only of class `C¹`, not `C²`, and bound (8.4) does not use (Sol_1).
+  Lemma 6.1 does not need the predictors computed from the exact values to lie in `D`.
+  Theorem 7.2 needs `f` only of class `C¹`, not `C²`, and bound (7.4) does not use (Sol_1).
 
 ## Files
 
@@ -270,33 +270,33 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | --- | --- |
 | `CaputoDiffEq/Kernel.lean` | The kernels `K_α` and `K_{α+1}` and their integrals |
 | `CaputoDiffEq/Mesh.lean` | Meshes and graded meshes |
-| `CaputoDiffEq/Weights.lean` | AB1 and AM2 weights, row sums, inequality (5.3) |
+| `CaputoDiffEq/Weights.lean` | AB1 and AM2 weights, row sums, inequality (4.3) |
 | `CaputoDiffEq/Gronwall.lean` | Lemmas A.1 and A.2, the Mittag-Leffler function |
 | `CaputoDiffEq/Schemes.lean` | AB1, AM2 and the predictor–corrector |
-| `CaputoDiffEq/Stability.lean` | Definition 5.1, Lemma 5.2, Theorem 5.3 |
+| `CaputoDiffEq/Stability.lean` | Definition 4.1, Lemma 4.2, Theorem 4.3 |
 | `CaputoDiffEq/Consistency.lean` | Lemmas 3.1 and 3.4, inequality (3.11) |
-| `CaputoDiffEq/Graded.lean` | Lemma 7.1, Corollary 7.2 |
-| `CaputoDiffEq/Convergence.lean` | AB1 error bounds, Theorem 8.2 |
+| `CaputoDiffEq/Graded.lean` | Lemma 6.1, Corollary 6.2 |
+| `CaputoDiffEq/Convergence.lean` | AB1 error bounds, Theorem 7.2 |
 | `CaputoDiffEq/Defect.lean` | From a defect bound to an error bound |
-| `CaputoDiffEq/Adaptive.lean` | Lemmas 8.1 and 8.5, Corollary 8.4 |
+| `CaputoDiffEq/Adaptive.lean` | Lemmas 7.1 and 7.5, Corollary 7.4 |
 | `CaputoDiffEq/Acceptance.lean` | Theorem F.1 |
 | `CaputoDiffEq/Regularity.lean` | Theorem 2.2, Lemmas 2.3 and 2.6 |
-| `CaputoDiffEq/Derivatives.lean` | Section 6: definitions, Theorems 6.1, 6.5 and 6.7, Corollaries 6.3 and 6.4 |
-| `CaputoDiffEq/DerivativesAM2PC.lean` | Theorems 6.9 and 6.10 |
-| `CaputoDiffEq/StabilityConstants.lean` | Theorem 5.3: the explicit constants for AM2 and PC, inequality (5.4) |
-| `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 6.7: the Hölder estimate |
-| `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 8.2: the bounds for the interpolant |
-| `CaputoDiffEq/RelaxationExample.lean` | Corollary 7.2: the relaxation example |
+| `CaputoDiffEq/Derivatives.lean` | Section 5: definitions, Theorems 5.1, 5.5 and 5.7, Corollaries 5.3 and 5.4 |
+| `CaputoDiffEq/DerivativesAM2PC.lean` | Theorems 5.9 and 5.10 |
+| `CaputoDiffEq/StabilityConstants.lean` | Theorem 4.3: the explicit constants for AM2 and PC, inequality (4.4) |
+| `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 5.7: the Hölder estimate |
+| `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 7.2: the bounds for the interpolant |
+| `CaputoDiffEq/RelaxationExample.lean` | Corollary 6.2: the relaxation example |
 | `CaputoDiffEq/SecondDerivativeBound.lean` | Bound (2.6) on the second derivative |
-| `CaputoDiffEq/GradedSystems.lean` | Lemma 7.1 for systems |
-| `CaputoDiffEq/Localisation.lean` | Remark 5.4: localisation on refining prescribed meshes |
+| `CaputoDiffEq/GradedSystems.lean` | Lemma 6.1 for systems |
+| `CaputoDiffEq/Localisation.lean` | Remark 4.4: localisation on refining prescribed meshes |
 | `CaputoDiffEq/ExistenceAndRemarks.lean` | Existence and uniqueness of solutions, Remarks 2.1, 2.4 and 2.5 |
 | `CaputoDiffEq/AcceptanceTrials.lean` | Theorem F.1: the acceptance rule with its trial steps |
 | `CaputoDiffEq/SchemeRemarks.lean` | Remarks 3.2 and 3.3, Lemma 3.4 under its stated hypotheses |
-| `CaputoDiffEq/AdaptiveGeneral.lean` | Lemmas 8.1 and 8.5 with infinite caps, Theorem 8.2 for `C¹` forcing, Remarks 8.3 and 8.6 |
-| `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
-| `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
-| `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
+| `CaputoDiffEq/AdaptiveGeneral.lean` | Lemmas 7.1 and 7.5 with infinite caps, Theorem 7.2 for `C¹` forcing, Remarks 7.3 and 7.6 |
+| `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 5.6 and 5.8, the example in Corollary 5.4 |
+| `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 5.11 |
+| `CaputoDiffEq/ComputableBounds.lean` | Corollary 7.4 and Theorem F.1 with the computable quantities `D_i` |
 | `CaputoDiffEq/RiccatiReference.lean` | Appendix C: the Caputo derivative, the extremum principle and the error bound |
 | `CaputoDiffEq/RiccatiExistence.lean` | Appendix C: existence of the Riccati solution on `[0, 20]` |
 | `CaputoDiffEq/SeriesSolutions.lean` | Appendices C and D: the series solutions |

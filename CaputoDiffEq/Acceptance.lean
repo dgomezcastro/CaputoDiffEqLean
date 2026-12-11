@@ -24,7 +24,7 @@ namespace CaputoDiffEq
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 
 /-- **Theorem F.1**, error bounds. Let `Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ĝ(s) ds` be the
-continuous PC approximation (8.5), with `Ĝ = I_h G`. Suppose `f(·, s)` is `L_u`-Lipschitz
+continuous PC approximation (7.5), with `Ĝ = I_h G`. Suppose `f(·, s)` is `L_u`-Lipschitz
 on a set containing the ranges of `u` and `Û`, that `|f(Û(s), s) - Ĝ(s)| ≤ D_max` on every
 cell, and that the nodal discrepancies `d_i = |Û(t_i) - U_i|` are at most `d_max`. Then
 `‖Û - u‖_∞ ≤ C_T D_max` and `|U_i - u(t_i)| ≤ d_max + C_T D_max`. -/
@@ -171,7 +171,7 @@ theorem acceptance_terminates {δ : ℝ} (hδ : 0 < δ) {t h L : ℕ → ℝ} (h
 /-- Short trials pass both tests. There is `δ > 0` such that for every `h ∈ (0, δ]`,
 `2M h^α/Γ(2+α) < tol/(2(1 + C_T L_u))` and
 `C_T (2 L_u M K_{α+1}(h/2) + L_t h/2) < tol/2`. These are the bounds on `d_k` and
-`H_{k-1}` that (8.6) gives for a trial of length `h`. -/
+`H_{k-1}` that (7.6) gives for a trial of length `h`. -/
 theorem pc_trials_pass {M Lu Lt CT tol : ℝ} (hα : 0 < α) (htol : 0 < tol) (hCT : 0 ≤ CT)
     (hLu : 0 ≤ Lu) :
     ∃ δ > 0, ∀ h, 0 < h → h ≤ δ →
@@ -203,7 +203,7 @@ theorem pc_trials_pass {M Lu Lt CT tol : ℝ} (hα : 0 < α) (htol : 0 < tol) (h
 
 /-- **Theorem F.1**, finite acceptance. Suppose that every trial of length `h` at step `k`
 has test quantities `d_k(h) ≤ 2M h^α/Γ(2+α)` and
-`H_k(h) ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2`, as (8.6) gives with one `M` for all trials.
+`H_k(h) ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2`, as (7.6) gives with one `M` for all trials.
 Let the first trial length be `T`, let each rejected trial be halved, and let the next
 trial length after an acceptance be at least `min(T - t_{k+1}, h_k)`. Then the rule
 reaches `T` after finitely many accepted steps, each needing finitely many trials. -/

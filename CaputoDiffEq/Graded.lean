@@ -1,16 +1,16 @@
 import CaputoDiffEq.Consistency
 
 /-!
-# Graded meshes (Section 7)
+# Graded meshes (Section 6)
 
-* `graded_rates_ab1`, `graded_rates_am2` and `graded_rates_pc` prove Lemma 7.1 for the
+* `graded_rates_ab1`, `graded_rates_am2` and `graded_rates_pc` prove Lemma 6.1 for the
   AB1, AM2 and predictor–corrector schemes on `t_n = T (n/N)^r`. The bound on `g'` gives
   Hölder bounds for `g`, the cell estimate `i h_i ≤ r 2^{r-1} t_i` turns the interpolation
   errors into `C N^{-q} s^{σ-q/r}`, a Beta integral convolves them with the kernel, and
-  Lemma 5.2 with Theorem 5.3 gives the nodal errors. For PC, `f(·, t)` is first extended
+  Lemma 4.2 with Theorem 4.3 gives the nodal errors. For PC, `f(·, t)` is first extended
   from `D` to a Lipschitz function on `ℝ`, so the exact-data predictor needs no
   membership hypothesis.
-* For Corollary 7.2 we prove that `c_{α,σ} = ∫₀¹ K_α(1 - s)(s^σ - s) ds > 0`
+* For Corollary 6.2 we prove that `c_{α,σ} = ∫₀¹ K_α(1 - s)(s^σ - s) ds > 0`
   (`sharpnessConstant_pos`), that for `f(u, t) = t^σ` and `u₀ = 0` the first PC step
   misses the exact value by exactly `c_{α,σ} h₀^{α+σ}` (`pc_first_step_error`), and
   hence that a grading `r < (1 + α)/(α + σ)` loses the order `1 + α`
@@ -23,7 +23,7 @@ namespace CaputoDiffEq
 
 variable {T α : ℝ}
 
-/-- The constant `c_{α,σ} = ∫₀¹ K_α(1 - s)(s^σ - s) ds` of Corollary 7.2. -/
+/-- The constant `c_{α,σ} = ∫₀¹ K_α(1 - s)(s^σ - s) ds` of Corollary 6.2. -/
 noncomputable def sharpnessConstant (α σ : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..1, kernel α (1 - s) * (s ^ σ - s)
 
@@ -98,7 +98,7 @@ theorem pc_tpow_first_node_error (hα : 0 < α) {σ : ℝ} (hσ : 0 < σ) (m : M
     ring
   rw [hpc, pc_first_step_error hα hσ h1, Mesh.h, m.t_zero, sub_zero]
 
-/-- **Corollary 7.2**, necessity. Let `0 < σ < 1` and let `r ≥ 1` be below the threshold,
+/-- **Corollary 6.2**, necessity. Let `0 < σ < 1` and let `r ≥ 1` be below the threshold,
 `r (α + σ) < 1 + α`. For `f(u, t) = t^σ` and `u₀ = 0`, the first-node error
 `c_{α,σ} h₀^{α+σ}` of the predictor–corrector on the graded mesh with `N` intervals,
 `h₀ = T N^{-r}`, is not `O(N^{-(1+α)})`. -/
@@ -131,7 +131,7 @@ theorem pc_graded_not_full_order (hα : 0 < α) {σ r : ℝ} (hσ0 : 0 < σ) (h�
   have hNa : 0 < (N : ℝ) ^ (-(1 + α)) := rpow_pos_of_pos hNpos _
   nlinarith
 
-/-! ### Lemma 7.1 -/
+/-! ### Lemma 6.1 -/
 
 /-- Comparison form of the mean value inequality: if `|g'| ≤ B'` on `(a, b)` and `g`, `B`
 are continuous on `[a, b]`, then `|g(b) - g(a)| ≤ B(b) - B(a)`. -/
@@ -594,7 +594,7 @@ lemma gradedMesh.am2Residual_le {r σ C₁ C₂ : ℝ} (hα0 : 0 < α) (hα1 : �
     _ = (2 * (C₁ / σ / Gamma (α + 1) * T ^ (α + σ)) + 1 / 8 * (C₂ * Cc)) * (N : ℝ) ^ (-q) := by
         ring
 
-/-- **Lemma 7.1** for AB1: under the hypotheses of `graded_rates_pc` with `j = 1` only, so
+/-- **Lemma 6.1** for AB1: under the hypotheses of `graded_rates_pc` with `j = 1` only, so
 that `g` need only be continuously differentiable on `(0, T]`, the AB1 nodal error on the
 graded mesh is at most `C N^{-min(r(α + σ), 1)}`. -/
 theorem graded_rates_ab1 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ : ℝ} (hσ0 : 0 < σ)
@@ -649,7 +649,7 @@ theorem graded_rates_ab1 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ : ℝ} (h�
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **Lemma 7.1** for AM2: under the hypotheses of `graded_rates_pc`, every AM2 solution on
+/-- **Lemma 6.1** for AM2: under the hypotheses of `graded_rates_pc`, every AM2 solution on
 the graded mesh whose values lie in `D` has nodal error at most `C N^{-min(r(α + σ), 2)}`. -/
 theorem graded_rates_am2 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ ≤ 1) (hr : 1 ≤ r) (hT : 0 < T) :
@@ -722,7 +722,7 @@ theorem graded_rates_am2 (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **Lemma 7.1** for the predictor–corrector scheme. Let `f(·, t)` be `L`-Lipschitz on a
+/-- **Lemma 6.1** for the predictor–corrector scheme. Let `f(·, t)` be `L`-Lipschitz on a
 set `D` containing the computed values, their predictors and the exact values. Let the
 forcing `g(t) = f(u(t), t)` be twice continuously differentiable on `(0, T]` and satisfy
 `|g^{(j)}(t)| ≤ C_j t^{σ-j}` there for `j = 1, 2` and some `0 < σ ≤ 1`. On the graded mesh `t_n = T (n/N)^r`, `r ≥ 1`, for all

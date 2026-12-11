@@ -2,18 +2,18 @@ import CaputoDiffEq.Convergence
 import CaputoDiffEq.Defect
 
 /-!
-# Adaptive step-size rules (Section 8)
+# Adaptive step-size rules (Section 7)
 
 * `reaches_of_step_ge`: a sequence of times whose steps are bounded below, unless they
   end at `T`, reaches `T` after at most `⌈T / h_min⌉` steps.
 * `ab1Proposal` is the step of Algorithm 1, `min(T - t, Δt_max, (ε/q)^{1/α})`, with
   `(ε/0)^{1/α} = ∞`; `ab1_rule_terminates` shows that the rule reaches `T` whenever the
-  indicators stay bounded. This is the final step of the proof of Lemma 8.1.
-* `ab1_adaptive_terminates` proves Lemma 8.1 itself: the Lipschitz bound and the bound on
+  indicators stay bounded. This is the final step of the proof of Lemma 7.1.
+* `ab1_adaptive_terminates` proves Lemma 7.1 itself: the Lipschitz bound and the bound on
   `f` keep the indicators bounded.
-* `ab1_trajectory_error` proves Corollary 8.4 from `volterra_defect_error`, given a bound
+* `ab1_trajectory_error` proves Corollary 7.4 from `volterra_defect_error`, given a bound
   on the defect `|f(Û(s), s) - G_i|`.
-* `pc_adaptive_terminates` proves Lemma 8.5. If the run never reached `T`, its steps would
+* `pc_adaptive_terminates` proves Lemma 7.5. If the run never reached `T`, its steps would
   tend to zero, the divided differences would become small and the proposed steps would
   have a positive lower bound.
 -/
@@ -104,7 +104,7 @@ theorem ab1_rule_terminates {α ε dtmax T Q : ℝ} (hα : 0 < α) (hε : 0 < ε
       exact (min_le_right _ _).trans (by linarith))
   exact ⟨k, hk⟩
 
-/-- **Lemma 8.1** (finite termination of adaptive AB1). Let `f` satisfy the space–time
+/-- **Lemma 7.1** (finite termination of adaptive AB1). Let `f` satisfy the space–time
 Lipschitz bound `|f(x, t) - f(y, s)| ≤ L_u |x - y| + L_t |t - s|` and `|f| ≤ M` on a set `D`
 containing the generated states, and let `q₀ ≥ 0` be finite. Then Algorithm 1 reaches `T`
 in finitely many steps. A run is given by its times `t`, values `U` and indicators `q`:
@@ -473,7 +473,7 @@ lemma norm_am2_cell_sum_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       nlinarith [mul_le_mul_of_nonneg_right hKle hM]
 
 set_option linter.unusedVariables false in
-/-- **Lemma 8.5** (finite termination of the divided-difference PC rule). Let `f` satisfy
+/-- **Lemma 7.5** (finite termination of the divided-difference PC rule). Let `f` satisfy
 the space–time Lipschitz bound on the computed nodal states, and let a single `M` bound
 the forcing at every computed value and predictor. Then Algorithm 2 reaches `T` in
 finitely many steps. A run is given by its times `t`, corrected values `U` and
@@ -709,9 +709,9 @@ theorem pc_adaptive_terminates {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hge := (hind N).1
   linarith
 
-/-- **Corollary 8.4** (a computable error bound for an AB1 trajectory). Let `U` be the AB1
+/-- **Corollary 7.4** (a computable error bound for an AB1 trajectory). Let `U` be the AB1
 values on a mesh, `G_i = f(U_i, t_i)`, `Ḡ = G_i` on each cell `[t_i, t_{i+1})`, and
-`Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ḡ(s) ds` the continuous AB1 approximation (8.2). Suppose
+`Û(t) = u₀ + ∫₀ᵗ K_α(t - s) Ḡ(s) ds` the continuous AB1 approximation (7.2). Suppose
 `f(·, s)` is `L_u`-Lipschitz on a set containing the ranges of `u` and `Û`, and
 `|f(Û(s), s) - G_i| ≤ D_max` on each cell. Then `Û(t_i) = U_i` and
 `max_i |U_i - u(t_i)| ≤ ‖Û - u‖_∞ ≤ E_α(L_u T^α) K_{α+1}(T) D_max`.

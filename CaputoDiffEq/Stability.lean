@@ -1,12 +1,12 @@
 import CaputoDiffEq.Schemes
 
 /-!
-# Stability and convergence (Section 5)
+# Stability and convergence (Section 4)
 
-* `ZeroStable` is Definition 5.1: a perturbation `δ_n` added at every step changes
+* `ZeroStable` is Definition 4.1: a perturbation `δ_n` added at every step changes
   the nodal values by at most `C_s max |δ_n|`.
-* `convergence_of_consistency` is Lemma 5.2.
-* `ab1_zeroStable` is the AB1 part of Theorem 5.3: with a Lipschitz constant
+* `convergence_of_consistency` is Lemma 4.2.
+* `ab1_zeroStable` is the AB1 part of Theorem 4.3: with a Lipschitz constant
   `L > 0` and `ω = (4L)^{1/α}`, AB1 is 0-stable on arbitrary meshes with constant
   `C_s = 4 e^{ωT}`. `ab1_zeroStable_of_const` covers `L = 0` with `C_s = 1`.
 * `pc_zeroStable` and `am2_zeroStable` are the predictor–corrector and AM2 parts. Their
@@ -22,7 +22,7 @@ namespace CaputoDiffEq
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 
-/-- **Definition 5.1** (0-stability). The scheme `U_n = u₀ + Φ_n(U)` is 0-stable with
+/-- **Definition 4.1** (0-stability). The scheme `U_n = u₀ + Φ_n(U)` is 0-stable with
 constant `Cs` on the sequences satisfying `adm` (for instance, all nodal values in a
 set `D`) if, whenever `U` solves the scheme and `W` solves it up to residuals
 `‖δ_n‖ ≤ ε`, we have `‖U_n - W_n‖ ≤ Cs ε` for every `n ≤ N`. -/
@@ -35,7 +35,7 @@ def ZeroStable (N : ℕ) (u0 : E) (Φ : ℕ → (ℕ → E) → E) (adm : (ℕ �
     ∀ n ≤ N, ‖U n - W n‖ ≤ Cs * ε
 
 omit [NormedSpace ℝ E] in
-/-- **Lemma 5.2** (consistency and stability imply convergence). If the exact nodal
+/-- **Lemma 4.2** (consistency and stability imply convergence). If the exact nodal
 values `V_n = u(t_n)` satisfy the scheme up to residuals of size at most `ε`, the
 computed values are within `Cs ε` of them. -/
 theorem convergence_of_consistency {N : ℕ} {u0 : E} {Φ : ℕ → (ℕ → E) → E}
@@ -63,7 +63,7 @@ lemma norm_ab1Sum_sub_le (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) {D : 
         mul_le_mul_of_nonneg_left (hlip _ (hU i (by omega)) _ (hW i (by omega)) _) hA
     _ = L * (ab1Weight α m.t n i * ‖U i - W i‖) := by ring
 
-/-- **Theorem 5.3**, AB1 part. If `f(·, t)` is `L`-Lipschitz on `D` with `L > 0`, then AB1
+/-- **Theorem 4.3**, AB1 part. If `f(·, t)` is `L`-Lipschitz on `D` with `L > 0`, then AB1
 is 0-stable on every mesh with constant `4 e^{ωT}`, where `ω = (4L)^{1/α}`. The constant
 does not depend on the mesh. -/
 theorem ab1_zeroStable (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0 : E) {D : Set E}
@@ -149,7 +149,7 @@ theorem ab1_zeroStable (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) (u0 : E
           (mul_nonneg (exp_pos _).le (norm_nonneg _)) (exp_pos _).le
     _ ≤ 4 * exp (ω * T) * ε := by nlinarith [exp_pos (ω * T)]
 
-/-- **Theorem 5.3**, AB1 part with `L = 0`: if `f(·, t)` is constant on `D`, AB1 is
+/-- **Theorem 4.3**, AB1 part with `L = 0`: if `f(·, t)` is constant on `D`, AB1 is
 0-stable with constant `1`. -/
 theorem ab1_zeroStable_of_const (m : Mesh T) (f : E → ℝ → E) (u0 : E) {D : Set E}
     (hconst : ∀ x ∈ D, ∀ y ∈ D, ∀ s, f x s = f y s) :
@@ -245,7 +245,7 @@ strictly between `t_j` and `t_n` sum to at most `1/2` whenever `t_n - t_j < d`. 
 `e_n ≤ (4(1 + Q)²)^p η` for each `p` and each `n ≤ N` with `t_n < p d`.
 
 The proof is the induction over the intervals `[p d, (p + 1) d)` in the proof of
-Theorem 5.3: the first node `t_j` of an interval is bounded through the earlier errors,
+Theorem 4.3: the first node `t_j` of an interval is bounded through the earlier errors,
 and the later nodes see the earlier errors and the errors inside the interval. -/
 lemma discrete_gronwall_short_intervals {N : ℕ} {t : ℕ → ℝ}
     (ht : ∀ i k, i ≤ k → k ≤ N → t i ≤ t k) (ht0 : ∀ n ≤ N, 0 ≤ t n)
@@ -377,7 +377,7 @@ lemma norm_am2Sum_sub_le (hα : 0 < α) (m : Mesh T) (f : E → ℝ → E) {D : 
         mul_le_mul_of_nonneg_left (hlip _ (hU i (by omega)) _ (hW i (by omega)) _) hA
     _ = L * (am2Weight α m.t n i * ‖U i - W i‖) := by ring
 
-/-- **Theorem 5.3**, predictor–corrector part: if `f(·, t)` is `L`-Lipschitz on `D` and
+/-- **Theorem 4.3**, predictor–corrector part: if `f(·, t)` is `L`-Lipschitz on `D` and
 the computed predictors also lie in `D`, the predictor–corrector scheme is 0-stable on
 arbitrary meshes, with a constant that depends only on `L`, `α` and `T`. The proof gives
 `C_s = (4(1 + Q)²)^P` with `Λ = L + L² K_{α+1}(T)`, `Q = Λ K_{α+1}(T)` and
@@ -527,7 +527,7 @@ theorem pc_zeroStable (hα : 0 < α) {L : ℝ} (hL : 0 < L) :
     linarith [m.t_le_T hn]
   exact hmain n hn htn
 
-/-- **Theorem 5.3**, AM2 part: for each `0 < ρ < 1`, AM2 is 0-stable, with a constant
+/-- **Theorem 4.3**, AM2 part: for each `0 < ρ < 1`, AM2 is 0-stable, with a constant
 independent of the mesh, on meshes whose steps satisfy `L h^α / Γ(α + 2) ≤ ρ^α`, that is
 `h ≤ ρ h_*` with the critical step `h_* = (Γ(α + 2)/L)^{1/α}` of (3.8).
 

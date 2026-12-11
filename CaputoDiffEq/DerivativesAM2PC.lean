@@ -1,24 +1,24 @@
 import CaputoDiffEq.Derivatives
 
 /-!
-# Derivatives of AM2 and of the predictor–corrector (Theorems 6.9 and 6.10)
+# Derivatives of AM2 and of the predictor–corrector (Theorems 5.9 and 5.10)
 
-* `am2_derivatives` proves Theorem 6.9. The AM2 values are the quadrature values
+* `am2_derivatives` proves Theorem 5.9. The AM2 values are the quadrature values
   `u₀ + (K_α * I_h G)(t_i)` (`IsAM2Solution.eq_am2Quad`), whose slopes are averages of
   `K_α G₀ + K_α * H_h` (`Mesh.slope_am2Quad_eq_average`). This gives the weighted slope
   bound, equicontinuity of the slopes and, with `away_from_zero_of_equicontinuous`, their
   convergence; the second-difference bound splits the convolution at a node before
   `t_{k-1}`.
-* `pc_derivatives` proves Theorem 6.10 from the same estimates, with the predictor entering
+* `pc_derivatives` proves Theorem 5.10 from the same estimates, with the predictor entering
   through the endpoint weight. Its last part, the second-difference bound on smooth meshes,
   is `pc_secondDiffBound_smooth`: the quadrature part is bounded as for AM2, and the
   endpoint part `a_n e_n` with a discrete product rule in the mesh variable.
 
-Nodal convergence uses Theorem 5.3 applied to a Lipschitz extension of `f(·, s)`.
+Nodal convergence uses Theorem 4.3 applied to a Lipschitz extension of `f(·, s)`.
 
 The regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
 which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 of the manuscript provides it;
-Theorems 6.9 and 6.10 assume (Reg) and (Sol_1). The bounds on the second divided differences (`am2_secondDiffBound` and
+Theorems 5.9 and 5.10 assume (Reg) and (Sol_1). The bounds on the second divided differences (`am2_secondDiffBound` and
 `pc_secondDiffBound_smooth`) need only (Reg).
 -/
 
@@ -1366,7 +1366,7 @@ lemma Mesh.slope_eq_of_eq_add (m : Mesh T) {U M : ℕ → E} {u0 : E}
   rw [h (i + 1) hi, h i hi.le, add_sub_add_left_eq_sub]
 
 set_option maxHeartbeats 400000 in
-/-- **Theorem 6.9, slope bound.** AM2 slopes satisfy the weighted bound for all sufficiently
+/-- **Theorem 5.9, slope bound.** AM2 slopes satisfy the weighted bound for all sufficiently
 small steps. -/
 theorem am2_slopeBound_eventually [CompleteSpace E] (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {Q : Set E} (hQ : Convex ℝ Q) (hQb : Bornology.IsBounded Q)
@@ -1504,7 +1504,7 @@ lemma regularity_consequences {u : ℝ → E} (hsol : SolutionRegularity 1 α T 
     exact hd' x ⟨hx.1.le, hx.2.le⟩ y ⟨hy.1.le, hy.2.le⟩ hxy
 
 /-- **Nodal convergence of AM2** on a refining family, from consistency and the 0-stability
-of Theorem 5.3. -/
+of Theorem 4.3. -/
 theorem am2_nodal_convergence (hα0 : 0 < α) {f : E → ℝ → E} {u0 : E} {u : ℝ → E}
     {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
@@ -1689,7 +1689,7 @@ lemma Mesh.weighted_slope_am2Quad_sub_leading_le [CompleteSpace E] (m : Mesh T) 
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.9, convergence of derivatives** for AM2, under (Reg) and (Sol_1). -/
+/-- **Theorem 5.9, convergence of derivatives** for AM2, under (Reg) and (Sol_1). -/
 theorem am2_derivativeConvergence (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -1915,7 +1915,7 @@ theorem correctedConvergence_of_near {f : E → ℝ → E} {u0 : E} {u : ℝ →
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.9, corrected reconstruction** for AM2, under (Reg) and (Sol_1). -/
+/-- **Theorem 5.9, corrected reconstruction** for AM2, under (Reg) and (Sol_1). -/
 theorem am2_correctedConvergence (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -3334,7 +3334,7 @@ lemma SlopeBound.norm_le {m : Mesh T} {V : ℕ → E} {C : ℝ} (h : SlopeBound 
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.9, second divided differences** for AM2 under the two-sided step ratio
+/-- **Theorem 5.9, second divided differences** for AM2 under the two-sided step ratio
 condition. -/
 theorem am2_secondDiffBound (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
@@ -3417,7 +3417,7 @@ theorem am2_secondDiffBound (hα0 : 0 < α) (hα1 : α < 1)
   rw [m.secondDiff_eq_of_slope_eq hsl hk1 hk]
   exact key k hk1 hk
 
-/-- **Theorem 6.9** (derivatives of AM2), under (Reg) and (Sol_1). -/
+/-- **Theorem 5.9** (derivatives of AM2), under (Reg) and (Sol_1). -/
 theorem am2_derivatives_proof (hα0 : 0 < α) (hα1 : α < 1)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -3665,7 +3665,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 set_option linter.unusedSectionVars false
 
 /-- **Weighted slopes of the endpoint terms.** If `E_0 = 0` and
-`‖E_k‖ ≤ h_{k-1}^{1+α} (c₁ K_{α+1}(t_k) + c₂ e^{λ t_k} t_k^{2α-1})`, then under (6.8)
+`‖E_k‖ ≤ h_{k-1}^{1+α} (c₁ K_{α+1}(t_k) + c₂ e^{λ t_k} t_k^{2α-1})`, then under (5.8)
 `e^{-λ t_{i+1}} t_{i+1}^{1-α} ‖δ_i E‖ ≤ (1 + 2B) h^α (c₁ T/Γ(α+1) + c₂ T^α)`. -/
 lemma Mesh.weighted_slope_endpoint_le (m : Mesh T) (hα0 : 0 < α) (hα1 : α < 1)
     {B lam c₁ c₂ h : ℝ} (hB : 1 ≤ B) (hlam : 0 ≤ lam) (hc₁ : 0 ≤ c₁) (hc₂ : 0 ≤ c₂)
@@ -3917,7 +3917,7 @@ lemma Mesh.am2Weight_diag_mul_le (m : Mesh T) (hα : 0 < α) {L h : ℝ} (hL : 0
   nlinarith [mul_le_mul_of_nonneg_right h1 hL]
 
 set_option maxHeartbeats 400000 in
-/-- **Theorem 6.10, slope bound.** -/
+/-- **Theorem 5.10, slope bound.** -/
 theorem pc_slopeBound_eventually [CompleteSpace E] {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
     (hB : 1 ≤ B) {f : E → ℝ → E} {u0 : E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu0Q : u0 ∈ Q) {ms : ℕ → Mesh T}
@@ -4104,7 +4104,7 @@ set_option linter.unusedSectionVars false
 variable [FiniteDimensional ℝ E]
 
 /-- **Nodal convergence of the predictor–corrector** on a refining family, from the consistency
-inequality (3.11) and the 0-stability of Theorem 5.3. -/
+inequality (3.11) and the 0-stability of Theorem 4.3. -/
 theorem pc_nodal_convergence (hα0 : 0 < α) {f : E → ℝ → E} {u0 : E} {u : ℝ → E}
     {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
     (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} (hrefine : Refining ms)
@@ -4254,7 +4254,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T α : ℝ}
 
 set_option linter.unusedSectionVars false
 
-/-- **The endpoint terms are small.** Under (6.8), `a_k L ≤ 1/2` and a data slope bound
+/-- **The endpoint terms are small.** Under (5.8), `a_k L ≤ 1/2` and a data slope bound
 `‖H_j‖ ≤ C_H r^{α-1}`, the PC endpoint terms `E = U - u₀ - M` satisfy
 `t_{i+1}^{1-α} ‖δ_i E‖ ≤ K_E h^α`. -/
 lemma Mesh.pc_endpoint_slope_le [CompleteSpace E] (m : Mesh T) (hα0 : 0 < α) (hα1 : α < 1)
@@ -4301,8 +4301,8 @@ lemma Mesh.pc_endpoint_slope_le [CompleteSpace E] (m : Mesh T) (hα0 : 0 < α) (
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.10, convergence of derivatives** for the predictor–corrector, under (Reg),
-(Sol_1) and (6.8). -/
+/-- **Theorem 5.10, convergence of derivatives** for the predictor–corrector, under (Reg),
+(Sol_1) and (5.8). -/
 theorem pc_derivativeConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -4449,8 +4449,8 @@ set_option linter.unusedSectionVars false
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Theorem 6.10, corrected reconstruction** for the predictor–corrector, under (Reg),
-(Sol_1) and (6.8). -/
+/-- **Theorem 5.10, corrected reconstruction** for the predictor–corrector, under (Reg),
+(Sol_1) and (5.8). -/
 theorem pc_correctedConvergence {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
@@ -6153,8 +6153,8 @@ lemma Mesh.secondDiff_pc_eq (m : Mesh T) {f : E → ℝ → E} {u0 : E} {U : ℕ
 end PCSecondDifferences
 
 set_option maxHeartbeats 4000000 in
-/-- **Theorem 6.10, second divided differences on smoothly varying meshes.** On the meshes
-`t_j = φ(jT/N)` with `φ` satisfying (6.7), the weighted second divided differences of the
+/-- **Theorem 5.10, second divided differences on smoothly varying meshes.** On the meshes
+`t_j = φ(jT/N)` with `φ` satisfying (5.7), the weighted second divided differences of the
 predictor–corrector values are bounded independently of the mesh, for all sufficiently fine
 meshes of a refining family. Write `U = u₀ + M + E` with `M` the AM2 quadrature of the data
 `G_j = f(U_j, t_j)` and `E_j = a_j (f(V^P_j, t_j) - G_j)` the endpoint terms. The AM2 estimate
@@ -6162,7 +6162,7 @@ bounds the weighted second differences of `M` by `C_θ + C θ^α X`, where `X` b
 `U`; the endpoint estimate in the mesh variable bounds those of `E` by `C h^α (1 + X)`.
 The predictor needs only the linear bound `Y(V^P) ≤ C (1 + Y(U))` on the weighted second
 differences `Y`, because it enters through `a_n = O(h^α)`; the manuscript's proof of
-Theorem 6.10 now states this bound as (B.9). Absorbing with `θ` and then `h` small gives the
+Theorem 5.10 now states this bound as (B.9). Absorbing with `θ` and then `h` small gives the
 bound. -/
 theorem pc_secondDiffBound_smooth_proof {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
@@ -6402,8 +6402,8 @@ theorem pc_secondDiffBound_smooth_proof {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1
   rw [hvk] at h
   exact h
 
-/-- **Theorem 6.10, second divided differences on smoothly varying meshes.** On meshes
-`t_j = φ(jT/N)` with `φ` satisfying (6.7), the weighted second divided differences of the
+/-- **Theorem 5.10, second divided differences on smoothly varying meshes.** On meshes
+`t_j = φ(jT/N)` with `φ` satisfying (5.7), the weighted second divided differences of the
 predictor–corrector values are bounded for sufficiently fine meshes. The proof writes
 `U_n = M_n + a_n e_n`, bounds the quadrature part as for AM2, and treats `a_n` as samples of
 `[φ(z) - φ(z - τ)]^α/Γ(α+2)` with a discrete product rule (`pc_secondDiffBound_smooth_proof`). -/
@@ -6419,7 +6419,7 @@ theorem pc_secondDiffBound_smooth {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB 
       ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (pcSeq α (ms ℓ).t f u0) C :=
   pc_secondDiffBound_smooth_proof hα0 hα1 hB hQ hQb hreg hu huQ hpast hrefine hUQ
 
-/-- **Theorem 6.9** (derivatives of AM2). Assume (Reg) and (Sol_1). On any refining family,
+/-- **Theorem 5.9** (derivatives of AM2). Assume (Reg) and (Sol_1). On any refining family,
 AM2 solutions satisfy the weighted slope bound for sufficiently small steps, and the
 derivatives of `u_h` and of `u_h + S - I_h S` converge. If the ratios of adjacent steps
 lie in `[R⁻¹, R]`, the weighted second divided differences are bounded. -/
@@ -6436,10 +6436,10 @@ theorem am2_derivatives (hα0 : 0 < α) (hα1 : α < 1)
       ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (U ℓ) C :=
   am2_derivatives_proof hα0 hα1 hQ hQb hreg hu hsol huQ hrefine hU hUQ
 
-/-- **Theorem 6.10** (derivatives of the predictor–corrector). Assume (Reg), (Sol_1) and
-condition (6.8), `max_{j ≤ i} h_j ≤ B h_i` for a fixed `B ≥ 1`. On a refining family the
-corrected PC values satisfy the conclusions of Theorem 6.9. If the meshes come from a mesh map
-satisfying (6.7), the weighted second divided differences are bounded. -/
+/-- **Theorem 5.10** (derivatives of the predictor–corrector). Assume (Reg), (Sol_1) and
+condition (5.8), `max_{j ≤ i} h_j ≤ B h_i` for a fixed `B ≥ 1`. On a refining family the
+corrected PC values satisfy the conclusions of Theorem 5.9. If the meshes come from a mesh map
+satisfying (5.7), the weighted second divided differences are bounded. -/
 theorem pc_derivatives {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
     {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
     (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)

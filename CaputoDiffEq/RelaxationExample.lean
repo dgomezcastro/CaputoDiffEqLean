@@ -4,13 +4,13 @@ import CaputoDiffEq.Defect
 set_option autoImplicit false
 
 /-!
-# The relaxation example of Corollary 7.2
+# The relaxation example of Corollary 6.2
 
-Corollary 7.2 of the manuscript states that, in the class of Lemma 7.1, the least grading
+Corollary 6.2 of the manuscript states that, in the class of Lemma 6.1, the least grading
 that guarantees the maximum nodal order `1 + α` for the predictor–corrector (PC) scheme (3.10)
 is `r_* = (1 + α)/(α + σ)`, and that for `σ = α` the relaxation equation `ᶜDᵅu = 1 - u`,
 `u(0) = 0`, already requires `r_* = (1 + α)/(2α)`. The last paragraph of its proof expands
-the first PC error in equation (7.3). `Graded.lean` proves the corollary for `f(u, t) = t^σ`;
+the first PC error in equation (6.3). `Graded.lean` proves the corollary for `f(u, t) = t^σ`;
 this file proves the claims about relaxation. The states are real, `rhs` is
 `f(u, t) = 1 - u`, and `solution α t = 1 - E_α(-t^α)`, where `E_α` is the Mittag-Leffler
 function `mittagLeffler` of `Gronwall.lean`.
@@ -22,21 +22,21 @@ function `mittagLeffler` of `Gronwall.lean`.
   solution.
 * `pcPredictor_one` and `pcSeq_one`: on any mesh with first step `h₀`, the first predictor is
   `h₀^α/Γ(1+α)` and the first PC value is `U₁ = h₀^α/Γ(1+α) - h₀^{2α}/(Γ(1+α)Γ(2+α))`.
-* Equation (7.3). `first_pc_error_eq` proves the identity
+* Equation (6.3). `first_pc_error_eq` proves the identity
   `U₁ - u(h₀) = c_{α,α}/Γ(1+α) h₀^{2α} - h₀^{3α}/Γ(1+3α) + R(h₀)` on any mesh, where
   `R(h) = ∑_{k ≥ 4} (-h^α)^k/Γ(1+kα)` is `remainder α h`, and `abs_remainder_le` proves
   `|R(h)| ≤ E_α(1) h^{4α}` for `0 ≤ h ≤ 1`. `first_pc_error` combines the two.
   `sharpnessConstant_self_div` proves `c_{α,α}/Γ(1+α) = 1/Γ(1+2α) - 1/(Γ(1+α)Γ(2+α))`.
-* The leading coefficient of (7.3) is positive for every `0 < α < 1` (`leading_coeff_pos`);
+* The leading coefficient of (6.3) is positive for every `0 < α < 1` (`leading_coeff_pos`);
   equivalently, `Γ(1+2α) < Γ(1+α)Γ(2+α)` (`Gamma_one_add_two_mul_lt`).
-* Relaxation is in the class of Lemma 7.1 with `σ = α`. `rhs_lipschitz` gives (Lip) with
+* Relaxation is in the class of Lemma 6.1 with `σ = α`. `rhs_lipschitz` gives (Lip) with
   `L = 1` on all of `ℝ`, and `forcing_regularity` proves that the forcing (1.3),
-  `g(t) = E_α(-t^α)`, is `C²` on `(0, T]` and satisfies (7.2) with `σ = α`. The proof uses
+  `g(t) = E_α(-t^α)`, is `C²` on `(0, T]` and satisfies (6.2) with `σ = α`. The proof uses
   that `E_α` is analytic on `ℝ` (`analyticOnNhd_mittagLeffler`).
-* The conclusion of the corollary for relaxation, on the graded mesh (7.1). For
+* The conclusion of the corollary for relaxation, on the graded mesh (6.1). For
   `0 < r < (1 + α)/(2α)` and every `C`, `first_node_error_eventually` proves
   `U₁ - u(t₁) > C N^{-(1+α)}` for all sufficiently large `N`, and `graded_not_full_order`
-  states this in the form of `pc_graded_not_full_order`. `graded_rates` applies Lemma 7.1
+  states this in the form of `pc_graded_not_full_order`. `graded_rates` applies Lemma 6.1
   (`graded_rates_pc`) to relaxation. `graded_full_order_iff` combines the two directions: for
   `r ≥ 1`, the maximum PC nodal error is at most `C N^{-(1+α)}` for all sufficiently large `N`
   if and only if `r ≥ (1 + α)/(2α)`.
@@ -45,13 +45,13 @@ function `mittagLeffler` of `Gronwall.lean`.
 
 * As everywhere in the library, the equation is used in its Volterra form (1.2). The Caputo
   derivative of `1 - E_α(-t^α)` is not computed.
-* The `O(h₀^{4α})` term of (7.3) is given the explicit bound `E_α(1) h₀^{4α}` for `h₀ ≤ 1`.
-* The results on the solution, the first PC step, (7.3) and (7.2) are proved for every
-  `α > 0`. The results that use the sign of the leading coefficient, Lemma 7.1 or the
+* The `O(h₀^{4α})` term of (6.3) is given the explicit bound `E_α(1) h₀^{4α}` for `h₀ ≤ 1`.
+* The results on the solution, the first PC step, (6.3) and (6.2) are proved for every
+  `α > 0`. The results that use the sign of the leading coefficient, Lemma 6.1 or the
   uniqueness of the solution assume `0 < α < 1`, as the manuscript does. The necessity
   results hold for every grading exponent `r > 0`, not only for `r ≥ 1`.
-* The manuscript does not check that relaxation satisfies (7.2) with `σ = α`, which
-  "in the class of Lemma 7.1" requires; `forcing_regularity` proves it.
+* The manuscript does not check that relaxation satisfies (6.2) with `σ = α`, which
+  "in the class of Lemma 6.1" requires; `forcing_regularity` proves it.
 -/
 
 open Real MeasureTheory intervalIntegral Set Finset Filter
@@ -252,7 +252,7 @@ theorem pcSeq_one (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) :
   field_simp
   ring
 
-/-! ### The expansion (7.3) -/
+/-! ### The expansion (6.3) -/
 
 /-- The tail `R(h) = ∑_{k ≥ 4} (-h^α)^k/Γ(1 + kα)` of the series of `E_α(-h^α)`. -/
 noncomputable def remainder (α h : ℝ) : ℝ :=
@@ -304,7 +304,7 @@ lemma sharpnessConstant_eq (hα : 0 < α) {σ : ℝ} (hσ : 0 ≤ σ) :
     show (1 : ℝ) + 1 = 2 by norm_num, Gamma_two, add_comm σ 1, show α + σ + 1 = 1 + α + σ by ring,
     show α + 1 + 1 = 2 + α by ring]
 
-/-- The leading coefficient of (7.3): `c_{α,α}/Γ(1+α) = 1/Γ(1+2α) - 1/(Γ(1+α)Γ(2+α))`. -/
+/-- The leading coefficient of (6.3): `c_{α,α}/Γ(1+α) = 1/Γ(1+2α) - 1/(Γ(1+α)Γ(2+α))`. -/
 theorem sharpnessConstant_self_div (hα : 0 < α) :
     sharpnessConstant α α / Gamma (1 + α) =
       1 / Gamma (1 + 2 * α) - 1 / (Gamma (1 + α) * Gamma (2 + α)) := by
@@ -312,7 +312,7 @@ theorem sharpnessConstant_self_div (hα : 0 < α) :
   rw [sharpnessConstant_eq hα hα.le, show 1 + α + α = 1 + 2 * α by ring]
   field_simp
 
-/-- **Equation (7.3)**, exact form. On any mesh, the first PC value for relaxation satisfies
+/-- **Equation (6.3)**, exact form. On any mesh, the first PC value for relaxation satisfies
 `U₁ - u(t₁) = c_{α,α}/Γ(1+α) h₀^{2α} - h₀^{3α}/Γ(1+3α) + R(h₀)`, with
 `R(h) = ∑_{k ≥ 4} (-h^α)^k/Γ(1 + kα)` and `t₁ = h₀`. -/
 theorem first_pc_error_eq (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) :
@@ -325,7 +325,7 @@ theorem first_pc_error_eq (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) :
     sharpnessConstant_self_div hα]
   ring
 
-/-- The remainder in (7.3) is `O(h^{4α})`: `|R(h)| ≤ E_α(1) h^{4α}` for `0 ≤ h ≤ 1`. -/
+/-- The remainder in (6.3) is `O(h^{4α})`: `|R(h)| ≤ E_α(1) h^{4α}` for `0 ≤ h ≤ 1`. -/
 theorem abs_remainder_le (hα : 0 < α) {h : ℝ} (h0 : 0 ≤ h) (h1 : h ≤ 1) :
     |remainder α h| ≤ mittagLeffler α 1 * h ^ (4 * α) := by
   have hΓ : ∀ j : ℕ, 0 < Gamma (1 + j * α) := fun j =>
@@ -351,7 +351,7 @@ theorem abs_remainder_le (hα : 0 < α) {h : ℝ} (h0 : 0 ≤ h) (h1 : h ≤ 1) 
     Finset.sum_nonneg fun i _ => div_nonneg (by simp) (hΓ i).le
   linarith
 
-/-- **Equation (7.3)** with an explicit bound on the remainder: on any mesh with `h₀ ≤ 1`,
+/-- **Equation (6.3)** with an explicit bound on the remainder: on any mesh with `h₀ ≤ 1`,
 `|U₁ - u(t₁) - (c_{α,α}/Γ(1+α) h₀^{2α} - h₀^{3α}/Γ(1+3α))| ≤ E_α(1) h₀^{4α}`. -/
 theorem first_pc_error (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) (hh : m.h 0 ≤ 1) :
     |pcSeq α m.t rhs 0 1 - solution α (m.t 1) -
@@ -360,12 +360,12 @@ theorem first_pc_error (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) (hh : m.h 0 
   rw [first_pc_error_eq hα m hN, add_sub_cancel_left]
   exact abs_remainder_le hα (m.h_pos (by omega)).le hh
 
-/-- The leading coefficient of (7.3) is positive for every `0 < α < 1`. -/
+/-- The leading coefficient of (6.3) is positive for every `0 < α < 1`. -/
 theorem leading_coeff_pos (hα0 : 0 < α) (hα1 : α < 1) :
     0 < sharpnessConstant α α / Gamma (1 + α) :=
   div_pos (sharpnessConstant_pos hα0 hα0 hα1) (Gamma_pos_of_pos (by linarith))
 
-/-- The positivity of the leading coefficient of (7.3), written as `Γ(1+2α) < Γ(1+α)Γ(2+α)`
+/-- The positivity of the leading coefficient of (6.3), written as `Γ(1+2α) < Γ(1+α)Γ(2+α)`
 for `0 < α < 1`. -/
 theorem Gamma_one_add_two_mul_lt (hα0 : 0 < α) (hα1 : α < 1) :
     Gamma (1 + 2 * α) < Gamma (1 + α) * Gamma (2 + α) := by
@@ -376,9 +376,9 @@ theorem Gamma_one_add_two_mul_lt (hα0 : 0 < α) (hα1 : α < 1) :
     mul_pos (Gamma_pos_of_pos (by linarith)) (Gamma_pos_of_pos (by linarith))
   rwa [one_div_lt_one_div hΓ2 hΓ1] at h
 
-/-! ### The forcing satisfies (7.2) with `σ = α` -/
+/-! ### The forcing satisfies (6.2) with `σ = α` -/
 
-/-- **The relaxation forcing satisfies (7.2) with `σ = α`.** The forcing
+/-- **The relaxation forcing satisfies (6.2) with `σ = α`.** The forcing
 `g(t) = f(u(t), t) = E_α(-t^α)` is `C²` on `(0, T]`, and there are constants `C₁, C₂` with
 `|g'(t)| ≤ C₁ t^{α-1}` and `|g''(t)| ≤ C₂ t^{α-2}` for each `0 < t ≤ T`. The proof writes
 `g = E_α ∘ (t ↦ -t^α)` with `E_α` analytic, and bounds `E_α'` and `E_α''` on `[-T^α, 0]`. -/
@@ -504,7 +504,7 @@ lemma first_pc_error_ge (hα : 0 < α) (m : Mesh T) (hN : 1 ≤ m.N) (hh : m.h 0
   rw [hexp]
   linarith
 
-/-- **Corollary 7.2** for relaxation, necessity, in a strong form. Let `0 < α < 1` and
+/-- **Corollary 6.2** for relaxation, necessity, in a strong form. Let `0 < α < 1` and
 `0 < r < (1 + α)/(2α)`. For each `C`, for all sufficiently large `N`, the first PC value on
 the graded mesh `t_n = T (n/N)^r` exceeds the exact value by more than `C N^{-(1+α)}`. -/
 theorem first_node_error_eventually (hα0 : 0 < α) (hα1 : α < 1) {r : ℝ} (hT : 0 < T)
@@ -564,7 +564,7 @@ theorem first_node_error_eventually (hα0 : 0 < α) (hα1 : α < 1) {r : ℝ} (h
     _ ≤ (T * (N : ℝ) ^ (-r)) ^ (2 * α) * (c - K * (T * (N : ℝ) ^ (-r)) ^ α) := by nlinarith
     _ ≤ _ := hlow
 
-/-- **Corollary 7.2** for relaxation, necessity, in the form of `pc_graded_not_full_order`.
+/-- **Corollary 6.2** for relaxation, necessity, in the form of `pc_graded_not_full_order`.
 Let `0 < α < 1` and `0 < r < (1 + α)/(2α)`. For each `C` there is `N ≥ 1` such that the
 first-node PC error on the graded mesh `t_n = T (n/N)^r` exceeds `C N^{-(1+α)}`. -/
 theorem graded_not_full_order (hα0 : 0 < α) (hα1 : α < 1) {r : ℝ} (hT : 0 < T) (hr0 : 0 < r)
@@ -576,7 +576,7 @@ theorem graded_not_full_order (hα0 : 0 < α) (hα1 : α < 1) {r : ℝ} (hT : 0 
     ((first_node_error_eventually hα0 hα1 hT hr0 hr C).and (eventually_gt_atTop 0)).exists
   exact ⟨N, hN.2, (hN.1 hN.2).trans_le (le_abs_self _)⟩
 
-/-- **Lemma 7.1** for relaxation, the sufficiency part of Corollary 7.2. By
+/-- **Lemma 6.1** for relaxation, the sufficiency part of Corollary 6.2. By
 `forcing_regularity` and `rhs_lipschitz`, relaxation satisfies the hypotheses of
 `graded_rates_pc` with `σ = α`, `L = 1` and `D = ℝ`. Hence, for each `r ≥ 1`, the maximum PC
 nodal error on the graded mesh is at most `C N^{-min(2rα, 1+α)}` for all sufficiently large
@@ -595,7 +595,7 @@ theorem graded_rates (hα0 : 0 < α) (hα1 : α < 1) {r : ℝ} (hr : 1 ≤ r) (h
     (fun _ _ => ⟨mem_univ _, mem_univ _, mem_univ _⟩) n hn
   rwa [← two_mul] at key
 
-/-- **Corollary 7.2** for relaxation: `ᶜDᵅu = 1 - u`, `u(0) = 0`, requires the grading
+/-- **Corollary 6.2** for relaxation: `ᶜDᵅu = 1 - u`, `u(0) = 0`, requires the grading
 `r_* = (1 + α)/(2α)`. For `0 < α < 1` and `r ≥ 1`, the maximum PC nodal error on the graded
 mesh `t_n = T (n/N)^r` is at most `C N^{-(1+α)}` for all sufficiently large `N`, for some
 constant `C`, if and only if `r ≥ (1 + α)/(2α)`. -/

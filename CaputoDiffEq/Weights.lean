@@ -14,7 +14,7 @@ We prove that the weights are nonnegative, that `B_{k,i} + C_{k,i+1} = A_{k,i}`,
 that each row sums to `K_{α+1}(t_k)` (the weights integrate constants exactly),
 that the new-node weight is `C_{k,k} = h_{k-1}^α / Γ(α+2)`, and the exponentially
 weighted row-sum bound `∑ A_{n,i} e^{-ω(t_n - t_i)} ≤ ω^{-α}` used in the proof of
-Theorem 5.3.
+Theorem 4.3.
 -/
 
 open Real MeasureTheory intervalIntegral Set Finset
@@ -239,7 +239,7 @@ lemma integral_kernel_exp_le (hα : 0 < α) {ω : ℝ} (hω : 0 < ω) {t : ℝ} 
     _ = ω ^ (-α) * Gamma α := by rw [one_div, inv_rpow hω.le, rpow_neg hω.le]
 
 /-- The exponentially weighted AB1 row sum: `∑_{i<n} A_{n,i} e^{-ω(t_n - t_i)} ≤ ω^{-α}`
-(inequality (5.3) of the manuscript). -/
+(inequality (4.3) of the manuscript). -/
 theorem sum_ab1Weight_exp_le (hα : 0 < α) {ω : ℝ} (hω : 0 < ω) {n : ℕ} (hn : n ≤ m.N) :
     ∑ i ∈ range n, ab1Weight α m.t n i * exp (-(ω * (m.t n - m.t i))) ≤ ω ^ (-α) := by
   -- Each term is bounded by the integral of `K_α(t_n - s) e^{-ω(t_n - s)}` over cell `i`.

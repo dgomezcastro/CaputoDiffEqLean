@@ -4,16 +4,16 @@ import CaputoDiffEq.StabilityConstants
 set_option autoImplicit false
 
 /-!
-# Lemma 7.1 for systems
+# Lemma 6.1 for systems
 
-The manuscript states Lemma 7.1 (maximum nodal error on the graded mesh `t_n = T (n/N)^r`)
+The manuscript states Lemma 6.1 (maximum nodal error on the graded mesh `t_n = T (n/N)^r`)
 for states in `ℝ^d`. `CaputoDiffEq/Graded.lean` proves it for scalar equations
 (`graded_rates_ab1`, `graded_rates_am2`, `graded_rates_pc`). This file proves it for states
 in a complete real normed space `E`, which covers `ℝ^d` with any norm, under the hypotheses
 of the scalar theorems with `‖·‖` in place of `|·|`.
 
 * `graded_rates_ab1_system`, `graded_rates_am2_system` and `graded_rates_pc_system` are
-  **Lemma 7.1** for AB1, AM2 and the AB1–AM2 predictor–corrector: for all sufficiently large
+  **Lemma 6.1** for AB1, AM2 and the AB1–AM2 predictor–corrector: for all sufficiently large
   `N`, the maximum nodal error is at most `C N^{-min(r(α + σ), p)}` with `p = 1, 2, 1 + α`.
   The constants `C` and `N₀` are chosen before the space `E`, so they depend only on
   `T, r, α, σ, L` and the `C_j`, as the lemma states, and not on the dimension.
@@ -36,16 +36,16 @@ The proof follows the scalar one. The following parts change.
   `pc_error_le_of_defects` compares the computed values with `W_n = u(t_n)` directly: the
   corrector compares `f(V^P_n[U], t_n)` with `f(u(t_n), t_n)`, and `‖V^P_n[U] - u(t_n)‖` is at
   most the difference of the AB1 histories plus `‖R^{AB1}_n‖`. This gives the error
-  recursion of the proof of Theorem 5.3 with the right-hand side of (3.11),
+  recursion of the proof of Theorem 4.3 with the right-hand side of (3.11),
   `‖R^{AM2}_n‖ + L h_{n-1}^α ‖R^{AB1}_n‖ / Γ(α + 2)`, in place of the residual. The
   exact-data predictor is never evaluated. `le_pcStabilityConstant_mul` solves the
   recursion with the mesh-independent constant of `pc_zeroStable`.
 * The AM2 stability constant. The scalar proof uses `am2_zeroStable`, whose constant is
   only asserted to exist once `E` is fixed. Here the constant is the explicit `4 e^{ωT}`,
-  `ω = (4L)^{1/α}`, of Theorem 5.3 (`StabilityConstants.am2_zeroStable_exp`), which applies
+  `ω = (4L)^{1/α}`, of Theorem 4.3 (`StabilityConstants.am2_zeroStable_exp`), which applies
   once `ω T r / N ≤ log 2`.
 
-Nothing of Lemma 7.1 is left out. As in the library, (Lip) is assumed for every time `s`,
+Nothing of Lemma 6.1 is left out. As in the library, (Lip) is assumed for every time `s`,
 although only the nodes `t_n ∈ [0, T]` are used.
 -/
 
@@ -432,9 +432,9 @@ theorem pc_error_le_of_defects (hα : 0 < α) {L : ℝ} (hL : 0 < L) (m : Mesh T
     _ ≤ ε + (L * ∑ i ∈ range n, am2Weight α m.t n i * ‖U i - W i‖ +
           L ^ 2 * a * ∑ i ∈ range n, ab1Weight α m.t n i * ‖U i - W i‖) := by linarith
 
-/-! ### Lemma 7.1 -/
+/-! ### Lemma 6.1 -/
 
-/-- **Lemma 7.1** for AB1, for systems. Let the states lie in a complete real normed space
+/-- **Lemma 6.1** for AB1, for systems. Let the states lie in a complete real normed space
 `E`, let `f(·, t)` be `L`-Lipschitz on a set `D` containing the computed values and the
 exact nodal values, and let the forcing `g(t) = f(u(t), t)` be `C¹` on `(0, T]` with
 `‖g'(t)‖ ≤ C₁ t^{σ-1}` there, for some `0 < σ ≤ 1`. On the graded mesh `t_n = T (n/N)^r`,
@@ -490,7 +490,7 @@ theorem graded_rates_ab1_system (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ : �
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **Lemma 7.1** for AM2, for systems. Let the states lie in a complete real normed space
+/-- **Lemma 6.1** for AM2, for systems. Let the states lie in a complete real normed space
 `E`, let `U` solve AM2 on the graded mesh `t_n = T (n/N)^r`, `r ≥ 1`, and let `f(·, t)` be
 `L`-Lipschitz on a set `D` containing the values `U_n` and the exact nodal values `u(t_n)`.
 Let the forcing `g(t) = f(u(t), t)` be `C²` on `(0, T]` with `‖g^{(j)}(t)‖ ≤ C_j t^{σ-j}`
@@ -498,7 +498,7 @@ there for `j = 1, 2` and some `0 < σ ≤ 1`. For all sufficiently large `N`, th
 error is at most `C N^{-min(r(α + σ), 2)}`. The constant `C` and the threshold `N₀` depend
 only on `T, r, α, σ, L, C₁, C₂`; in particular they do not depend on `E`. Beyond the
 threshold, `ω T r / N ≤ log 2` with `ω = (4 max(L, 1))^{1/α}`, so the explicit AM2 constant
-`4 e^{ωT}` of Theorem 5.3 applies. -/
+`4 e^{ωT}` of Theorem 4.3 applies. -/
 theorem graded_rates_am2_system (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C₂ : ℝ} (hσ0 : 0 < σ)
     (hσ1 : σ ≤ 1) (hr : 1 ≤ r) (hT : 0 < T) :
     ∃ C : ℝ, ∃ N₀ : ℕ, ∀ N : ℕ, ∀ hN : N₀ ≤ N, ∀ hN0 : 0 < N,
@@ -569,7 +569,7 @@ theorem graded_rates_am2_system (hα0 : 0 < α) (hα1 : α < 1) {σ r L C₁ C�
   calc _ ≤ _ := key
     _ = _ := by ring
 
-/-- **Lemma 7.1** for the predictor–corrector, for systems. Let the states lie in a
+/-- **Lemma 6.1** for the predictor–corrector, for systems. Let the states lie in a
 complete real normed space `E`, and let `f(·, t)` be `L`-Lipschitz on a set `D` containing
 the computed values, their predictors and the exact nodal values. Let the forcing
 `g(t) = f(u(t), t)` be `C²` on `(0, T]` and satisfy `‖g^{(j)}(t)‖ ≤ C_j t^{σ-j}` there for

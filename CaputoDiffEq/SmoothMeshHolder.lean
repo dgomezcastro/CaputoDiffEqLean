@@ -3,23 +3,23 @@ import CaputoDiffEq.Derivatives
 set_option autoImplicit false
 
 /-!
-# Hölder estimate on the preceding cell (Theorem 6.7, second part)
+# Hölder estimate on the preceding cell (Theorem 5.7, second part)
 
-The second part of Theorem 6.7 of the manuscript bounds the Hölder seminorm of the forcing
+The second part of Theorem 5.7 of the manuscript bounds the Hölder seminorm of the forcing
 `g(t) = f(u(t), t)` of (1.3) on the cell `I_i = [t_i, t_{i+1}]` through the preceding cell.
 Assume (Reg) and (Sol_1), and let the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying
-(6.7). Let `U_i` be the AB1 values, `V_i = (U_{i+1} - U_i)/h_i`, `G_i = f(U_i, t_i)`
+(5.7). Let `U_i` be the AB1 values, `V_i = (U_{i+1} - U_i)/h_i`, `G_i = f(U_i, t_i)`
 (`nodalForcing`) and `H_i = (G_{i+1} - G_i)/h_i`, and let `E_h` bound `t^{1-α} |g' - (I_h G)'|`
 on the cells (`ForcingDerivativeBound`). Then for each `1 ≤ i < N`,
 `[g]_{C^α(I_i)} ≤ (h_i/h_{i-1})^{1-α} |G_i - G_{i-1}|/h_{i-1}^α + h_i^{1-α} |H_i - H_{i-1}|
 + E_h/α`, where `h_i^{1-α} |H_i - H_{i-1}| ≤ C (h_i/t_i)^{2-α}`, and both remainder terms are
 bounded independently of the mesh. The proof is the last paragraph of the proof of
-Theorem 6.7 in Appendix B.3.
+Theorem 5.7 in Appendix B.3.
 
 ## Main results
 
-* `ab1_smooth_mesh_holder`: the second part of Theorem 6.7, as stated above.
-* `ab1_smooth_mesh_slope_jump`: under the hypotheses of Theorem 6.7, without (Sol_1),
+* `ab1_smooth_mesh_holder`: the second part of Theorem 5.7, as stated above.
+* `ab1_smooth_mesh_slope_jump`: under the hypotheses of Theorem 5.7, without (Sol_1),
   `|H_i - H_{i-1}| ≤ C (h_{i-1} + h_i) t_i^{α-2}`,
   `h_i^{1-α} |H_i - H_{i-1}| ≤ C (h_i/t_i)^{2-α}` and `h_i^{1-α} |H_i - H_{i-1}| ≤ C` for
   `1 ≤ i < N`, with constants independent of the mesh.
@@ -27,21 +27,21 @@ Theorem 6.7 in Appendix B.3.
 ## Steps of the proof
 
 * `holder_previous_cell`: on any mesh, writing `H_i = H_{i-1} + (H_i - H_{i-1})` in the
-  same-cell estimate (6.4) of Corollary 6.4 and Theorem 6.5 (`holder_of_weighted_derivative`)
+  same-cell estimate (5.4) of Corollary 5.4 and Theorem 5.5 (`holder_of_weighted_derivative`)
   gives the estimate, since `h_i^{1-α} |H_{i-1}| = (h_i/h_{i-1})^{1-α} |G_i - G_{i-1}|/h_{i-1}^α`
   (`rpow_one_sub_mul_norm_inv_smul`).
 * `exists_norm_slope_forcing_sub_le`: Taylor expansion of `f` about `(U_i, t_i)`
   (`norm_divided_diff_sub_le`) gives
   `|H_i - H_{i-1}| ≤ L |V_i - V_{i-1}| + L ∑_{j=i-1}^{i} h_j (1 + |V_j|)²` on any mesh whose
   nodal values lie in `Q`.
-* `norm_slope_sub_le_of_taylor`: the weighted slope bound of Theorem 6.5 and the weighted
-  second-difference bound of Theorem 6.7 turn this into
+* `norm_slope_sub_le_of_taylor`: the weighted slope bound of Theorem 5.5 and the weighted
+  second-difference bound of Theorem 5.7 turn this into
   `|H_i - H_{i-1}| ≤ K (h_{i-1} + h_i) t_i^{α-2}`. With the step ratio `h_{i-1} ≤ R h_i`,
   `step_rpow_mul_le_of_le` gives `h_i^{1-α} |H_i - H_{i-1}| ≤ K (R + 1) (h_i/t_i)^{2-α}`.
 * `step_le_mul_node_of_phiData`: `h_i ≤ K t_i` for `i ≥ 1` on the meshes `t_j = φ(jT/N)`, so
   `(h_i/t_i)^{2-α}` is bounded.
-* The bound on `E_h` is that of Theorem 6.5 (`ab1_nonuniform_derivatives`), whose step
-  condition (6.6) holds on these meshes (`PhiData.mesh_step_ratio`).
+* The bound on `E_h` is that of Theorem 5.5 (`ab1_nonuniform_derivatives`), whose step
+  condition (5.6) holds on these meshes (`PhiData.mesh_step_ratio`).
 
 ## Formulation and what is not formalized
 
@@ -49,7 +49,7 @@ Theorem 6.7 in Appendix B.3.
   `|g(s) - g(r)| ≤ K (s - r)^α` for `t_i ≤ r ≤ s ≤ t_{i+1}`; the seminorm is not defined.
 * The quantity `E_h`, a supremum in the manuscript, is any bound as in
   `ForcingDerivativeBound`; the supremum is one of them.
-* As in the library statement of Theorem 6.7, the states lie in a finite-dimensional space.
+* As in the library statement of Theorem 5.7, the states lie in a finite-dimensional space.
 * The estimate on the preceding cell itself (`holder_previous_cell`) holds on every mesh; only
   the bounds on the remainder terms use the meshes `t_j = φ(jT/N)`.
 
@@ -102,7 +102,7 @@ lemma rpow_one_sub_mul_norm_inv_smul (h b : ℝ) (hh : 0 < h) (hb : 0 < b) (D : 
 /-- **Hölder estimate on the preceding cell.** On any mesh, let `g(t) = f(u(t), t)` be
 continuous on the cell `I_i = [t_i, t_{i+1}]` and differentiable inside it, and let `E_h` be a
 bound as in `ForcingDerivativeBound`. For `1 ≤ i < N`, writing `H_i = H_{i-1} + (H_i - H_{i-1})`
-in the same-cell estimate (6.4) gives, for `t_i ≤ r ≤ s ≤ t_{i+1}`,
+in the same-cell estimate (5.4) gives, for `t_i ≤ r ≤ s ≤ t_{i+1}`,
 `|g(s) - g(r)| ≤ ((h_i/h_{i-1})^{1-α} |G_i - G_{i-1}|/h_{i-1}^α + h_i^{1-α} |H_i - H_{i-1}|
 + E_h/α) (s - r)^α`. -/
 theorem holder_previous_cell (hα0 : 0 < α) (hα1 : α ≤ 1) (m : Mesh T) {f : E → ℝ → E}
@@ -119,7 +119,7 @@ theorem holder_previous_cell (hα0 : 0 < α) (hα1 : α ≤ 1) (m : Mesh T) {f :
           Eh / α) * (s - r) ^ α := by
   intro r hr s hs hrs
   have hE0 : 0 ≤ Eh := forcingDerivativeBound_nonneg hE (by omega)
-  -- the same-cell estimate (6.4) with `H = H_i`
+  -- the same-cell estimate (5.4) with `H = H_i`
   have hsame := holder_of_weighted_derivative (g := fun r => f (u r) r)
     (g' := deriv (fun r => f (u r) r)) (H := m.slope (nodalForcing m f U) i)
     (a := m.t i) (b := m.t (i + 1)) (Eh := Eh) hα0 hα1 (m.t_nonneg hiN.le) hE0 hg
@@ -186,7 +186,7 @@ lemma norm_divided_diff_sub_le {X : Type*} [NormedAddCommGroup X] [NormedSpace �
         (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     _ ≤ _ := by linarith
 
-/-- **Taylor estimate for the slopes of the forcing** (proof of Theorem 6.7). There is
+/-- **Taylor estimate for the slopes of the forcing** (proof of Theorem 5.7). There is
 `L ≥ 0`, which bounds the first and second derivatives of `f` on `Q × [0, T]` by (Reg), such
 that on every mesh whose nodal values lie in `Q`, for `1 ≤ i < N`,
 `|H_i - H_{i-1}| ≤ L |V_i - V_{i-1}| + L ∑_{j=i-1}^{i} h_j (1 + |V_j|)²`. Here
@@ -376,7 +376,7 @@ lemma step_rpow_mul_le_of_le {m : Mesh T} {J K R : ℝ} (hK : 0 ≤ K) {i : ℕ}
 
 /-! ### The meshes `t_j = φ(jT/N)` -/
 
-/-- On the meshes `t_j = φ(jT/N)` of Theorem 6.7, `h_i ≤ K t_i` for `1 ≤ i < N`, with
+/-- On the meshes `t_j = φ(jT/N)` of Theorem 5.7, `h_i ≤ K t_i` for `1 ≤ i < N`, with
 `K = C 2^{r-1}/(c/2^r)` independent of `N` and `i`. -/
 lemma step_le_mul_node_of_phiData {φ φ₁ φ₂ φ₃ : ℝ → ℝ} {r c C : ℝ}
     (hP : PhiData T φ φ₁ φ₂ φ₃ r c C) (m : Mesh T)
@@ -421,12 +421,12 @@ lemma step_le_mul_node_of_phiData {φ φ₁ φ₂ φ₃ : ℝ → ℝ} {r c C : 
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hxr hcr.le) hK
     _ ≤ _ := mul_le_mul_of_nonneg_left hti hK
 
-/-! ### Theorem 6.7: the jump of the forcing slopes -/
+/-! ### Theorem 5.7: the jump of the forcing slopes -/
 
 -- The proof does not use `hu` and `huQ` except to call `ab1_smooth_mesh_second_differences`,
 -- whose hypotheses are copied here.
-/-- **Theorem 6.7**, bound on the jump of the forcing slopes. Under the hypotheses of
-Theorem 6.7, (Reg) and the meshes `t_j = φ(jT/N)` of (6.7), let `U_i` be the AB1 values,
+/-- **Theorem 5.7**, bound on the jump of the forcing slopes. Under the hypotheses of
+Theorem 5.7, (Reg) and the meshes `t_j = φ(jT/N)` of (5.7), let `U_i` be the AB1 values,
 `G_i = f(U_i, t_i)` and `H_i = (G_{i+1} - G_i)/h_i`. With constants independent of the mesh,
 for each `1 ≤ i < N`:
 
@@ -465,17 +465,17 @@ theorem ab1_smooth_mesh_slope_jump [FiniteDimensional ℝ E] {φ : ℝ → ℝ} 
       ⟨0, fun ℓ i _ hiN => absurd hiN (by rw [hN ℓ]; omega)⟩,
       ⟨0, fun ℓ i _ hiN => absurd hiN (by rw [hN ℓ]; omega)⟩⟩
   obtain ⟨r, c, Cφ, hP⟩ := hφ.exists_phiData hT
-  -- the step condition (6.6) of Theorem 6.5 holds on these meshes
+  -- the step condition (5.6) of Theorem 5.5 holds on these meshes
   set R : ℝ := max 1 (Cφ / c) with hRdef
   have hR0 : 0 ≤ R := zero_le_one.trans (le_max_left _ _)
   have hstep : ∀ ℓ, ∀ i, i + 1 < (ms ℓ).N → (ms ℓ).h i ≤ R * (ms ℓ).h (i + 1) :=
     fun ℓ i hi => hP.mesh_step_ratio (ms ℓ) (hms ℓ) hi
-  -- the weighted slope bound of Theorem 6.5, which needs only the Lipschitz bound from (Reg)
+  -- the weighted slope bound of Theorem 5.5, which needs only the Lipschitz bound from (Reg)
   obtain ⟨L₁, hL₁, hlip₁⟩ := hreg.exists_lipschitz hQ
   obtain ⟨CV, hCV'⟩ := ab1_slope_bound_uniform (f := f) (u0 := u0) hα0 hα1 hR0 hL₁ hlip₁
   have hCV : ∀ ℓ, SlopeBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) CV :=
     fun ℓ => hCV' (ms ℓ) (hstep ℓ) (hUQ ℓ)
-  -- the weighted second-difference bound of Theorem 6.7
+  -- the weighted second-difference bound of Theorem 5.7
   obtain ⟨C₂, hC₂⟩ := ab1_smooth_mesh_second_differences hα0 hα1 hφ hQ hQb hreg hu huQ hms hUQ
   -- the Taylor estimate
   obtain ⟨L, hL, hTay⟩ := exists_norm_slope_forcing_sub_le hQ hreg
@@ -515,10 +515,10 @@ theorem ab1_smooth_mesh_slope_jump [FiniteDimensional ℝ E] {φ : ℝ → ℝ} 
   apply mul_le_mul_of_nonneg_left _ (mul_nonneg hK (by linarith))
   exact rpow_le_rpow (div_nonneg hhi.le hti.le) hratio (by linarith)
 
-/-! ### Theorem 6.7: the Hölder estimate -/
+/-! ### Theorem 5.7: the Hölder estimate -/
 
-/-- **Theorem 6.7**, Hölder estimate on the preceding cell. Assume (Reg) and (Sol_1), and let
-the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying (6.7). Let `g(t) = f(u(t), t)`,
+/-- **Theorem 5.7**, Hölder estimate on the preceding cell. Assume (Reg) and (Sol_1), and let
+the meshes be `t_j = φ(jT/N)` for a mesh map `φ` satisfying (5.7). Let `g(t) = f(u(t), t)`,
 let `U_i` be the AB1 values, `G_i = f(U_i, t_i)`, `H_i = (G_{i+1} - G_i)/h_i`, and let `E_h`
 be a bound as in `ForcingDerivativeBound`. Then:
 
@@ -566,7 +566,7 @@ theorem ab1_smooth_mesh_holder [FiniteDimensional ℝ E] {φ : ℝ → ℝ} (hα
   obtain ⟨-, hjump, hjump'⟩ :=
     ab1_smooth_mesh_slope_jump hα0 hα1 hφ hQ hQb hreg hu huQ hms hUQ
   refine ⟨?_, hjump, hjump', ?_⟩
-  · -- Part 1: the same-cell estimate (6.4) with `H_i = H_{i-1} + (H_i - H_{i-1})`
+  · -- Part 1: the same-cell estimate (5.4) with `H_i = H_{i-1} + (H_i - H_{i-1})`
     intro ℓ Eh hE i hi1 hiN
     have hT := hTpos ℓ (by omega)
     -- (Sol_1) and the chain rule make `g` differentiable on `(0, T)`
@@ -577,7 +577,7 @@ theorem ab1_smooth_mesh_holder [FiniteDimensional ℝ E] {φ : ℝ → ℝ} (hα
     have hs0 : 0 < s := ((ms ℓ).t_nonneg (by omega)).trans_lt hs.1
     have hsT : s < T := hs.2.trans_le ((ms ℓ).t_le_T hiN)
     exact (hg s ⟨hs0, hsT⟩).1.differentiableAt
-  · -- Part 3 for `E_h`: Theorem 6.5, since the step condition (6.6) holds on these meshes
+  · -- Part 3 for `E_h`: Theorem 5.5, since the step condition (5.6) holds on these meshes
     rcases le_or_gt T 0 with hT | hT
     · exact ⟨0, fun ℓ i hi => absurd (hTpos ℓ (by omega)) (not_lt.mpr hT)⟩
     obtain ⟨r, c, Cφ, hP⟩ := hφ.exists_phiData hT

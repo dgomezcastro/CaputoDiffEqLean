@@ -54,7 +54,7 @@ rest of the library satisfies the Caputo equation at every time:
   `|w| < 0.783`, `|ᶜDᵅ w - f(w)| < 4.46 × 10⁻¹⁸` and `|w(t) - R(t^{3/4})| < 1.1 × 10⁻³⁴` as
   hypotheses, `|u(t) - R(t^{3/4})| < 4.5 × 10⁻¹⁸` on `[0, 20]`.
 * `roughHeston_reference_error` states the same bound for (1.4) with `ξ = 1` and the parameters
-  `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 11, for which `|a| + Re b + c < 0` and
+  `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 10, for which `|a| + Re b + c < 0` and
   `μ = 0.9979` are proved. `roughHeston_reference_error_of_comparisonPoly` takes for `w` a
   polynomial in `x = t^{3/4}/10` without constant term, as in Appendix C. Its hypotheses then
   concern explicit polynomials in `x`: the class of `w`, `w(0) = 0` and the formula for `ᶜDᵅ w`
@@ -1225,7 +1225,7 @@ theorem roughHestonRiccati_eq_riccati (ξ κ ν ρ : ℝ) :
   ring
 
 /-- **The error bound of Appendix C for the benchmark equation.** For (1.4) with `ξ = 1` and the
-rough Heston parameters `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 11, `α = 3/4` and
+rough Heston parameters `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 10, `α = 3/4` and
 `T = 20`, the coefficients satisfy `|a| + Re b + c < 0` and `μ = -Re b - 2c = 0.9979`, so
 `riccati_reference_error` applies: under the interval-arithmetic bounds on the comparison
 function `w`, `|u(t) - R(t^{3/4})| < 4.5 × 10⁻¹⁸` on `[0, 20]`. -/
@@ -1276,7 +1276,7 @@ be a polynomial in `x = t^{3/4}/10` without constant term, as in Appendix C. The
 `CaputoRegular 20`, `w(0) = 0` and `ᶜDᵅ w = comparisonPolyCaputo n c`, so the three hypotheses
 below, which the paper obtains by interval arithmetic, concern explicit polynomials in `x`.
 Under them, `|u(t) - R(t^{3/4})| < 4.5 × 10⁻¹⁸` on `[0, 20]` for the solution `u` of (1.4) with
-`ξ = 1` and the parameters of Section 11. -/
+`ξ = 1` and the parameters of Section 10. -/
 theorem roughHeston_reference_error_of_comparisonPoly {u R : ℝ → ℂ} {n : ℕ} {c : ℕ → ℂ}
     (hu : IsVolterraSolution (3 / 4) 20 (fun x _ => roughHestonRiccati 1 1.15 0.39 (-0.64) x) 0 u)
     (hsol : SolutionRegularity 1 (3 / 4) 20 u)

@@ -55,7 +55,7 @@ assumes a solution on `[0, 20]`.
   satisfies (Sol_1), stays in the open unit disk, and every continuous solution on `[0, T']` with
   `T' ≤ T` coincides with it there.
 * `roughHeston_reference_error_of_diskCutoff` is the error bound of Appendix C with existence
-  proved. For (1.4) with `ξ = 1` and the parameters of Section 11, under the interval-arithmetic
+  proved. For (1.4) with `ξ = 1` and the parameters of Section 10, under the interval-arithmetic
   hypotheses of `RiccatiReference.roughHeston_reference_error_of_comparisonPoly`, the Riccati
   equation has a unique continuous solution `u` on `[0, 20]`, and
   `|u(t) - R(t^{3/4})| < 4.5 × 10⁻¹⁸` there.
@@ -402,7 +402,7 @@ end Riccati
 section Benchmark
 
 /-- For (1.4) with `ξ = 1` and the parameters `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of
-Section 11, the coefficients `a = -½(ξ² + iξ)`, `b = iρνξ - κ` and `c = ν²/2` of
+Section 10, the coefficients `a = -½(ξ² + iξ)`, `b = iρνξ - κ` and `c = ν²/2` of
 `RiccatiReference.roughHestonRiccati_eq_riccati` satisfy `c ≥ 0` and `|a| + Re b + c < 0`. -/
 theorem roughHeston_coeff_bounds :
     (0 : ℝ) ≤ 0.39 ^ 2 / 2 ∧
@@ -426,7 +426,7 @@ theorem roughHeston_coeff_bounds :
   linarith
 
 /-- **The error bound of Appendix C, with existence on `[0, 20]` proved.** Consider (1.4) with
-`ξ = 1` and the parameters `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 11, `α = 3/4` and
+`ξ = 1` and the parameters `κ = 1.15`, `ν = 0.39`, `ρ = -0.64` of Section 10, `α = 3/4` and
 `T = 20`. Let `R` be any function and let `w = comparisonPoly n c` be the comparison polynomial
 in `x = t^{3/4}/10`. The hypotheses `hw_norm`, `hw_res` and `hwR` are the interval-arithmetic
 bounds of `RiccatiReference.roughHeston_reference_error_of_comparisonPoly`. The hypothesis `hsol`

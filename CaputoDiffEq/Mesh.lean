@@ -4,9 +4,9 @@ import CaputoDiffEq.Kernel
 # Meshes
 
 A mesh `0 = t₀ < t₁ < ⋯ < t_N = T` (Section 3 of the manuscript), its steps
-`hᵢ = tᵢ₊₁ - tᵢ`, and the power-graded mesh `tₙ = T (n/N)^r` of Section 7.
+`hᵢ = tᵢ₊₁ - tᵢ`, and the power-graded mesh `tₙ = T (n/N)^r` of Section 6.
 For the graded mesh we prove the elementary facts used in the proof of
-Lemma 7.1: `h₀ = T N^(-r)`, `hᵢ ≤ T r / N` for `r ≥ 1`, and `tᵢ₊₁ ≤ 2^r tᵢ` for
+Lemma 6.1: `h₀ = T N^(-r)`, `hᵢ ≤ T r / N` for `r ≥ 1`, and `tᵢ₊₁ ≤ 2^r tᵢ` for
 `i ≥ 1`.
 -/
 

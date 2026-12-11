@@ -3,9 +3,9 @@ import CaputoDiffEq.Derivatives
 set_option autoImplicit false
 
 /-!
-# Examples for AB1 derivative reconstruction (Remarks 6.6 and 6.8, Corollary 6.4)
+# Examples for AB1 derivative reconstruction (Remarks 5.6 and 5.8, Corollary 5.4)
 
-This file formalizes the three AB1 examples of Section 6 of the manuscript whose proofs are
+This file formalizes the three AB1 examples of Section 5 of the manuscript whose proofs are
 in Appendix B. In all of them the states are real numbers. Write `F(t) = t^α/Γ(1+α)`,
 which is `K_{α+1}(t)` (`kernelInt α t`), `V_i = (U_{i+1} - U_i)/h_i` for the slope of the
 interpolant `u_h` on cell `I_i = [t_i, t_{i+1}]`, and `G_i = f(U_i, t_i)`.
@@ -25,7 +25,7 @@ interpolant `u_h` on cell `I_i = [t_i, t_{i+1}]`, and `G_i = f(U_i, t_i)`.
 * `leadingTerm_timeForcing`, `corrected_slope_timeForcing`: since `G_0 = 0`, the leading term
   `S` vanishes and the corrected reconstruction `u_h + S - I_h S` has the slopes of `u_h`.
 
-## Remark 6.6 (an abrupt decrease in the step length)
+## Remark 5.6 (an abrupt decrease in the step length)
 
 * `abrupt_decrease_slope_ge`: on every mesh of `[0, 1]` whose first nodes are `t_i = iτ` for
   `i ≤ m`, with `τ = 1/(2m)`, and `t_{m+1} = 1/2 + ℓ`, the slope on cell `m` satisfies
@@ -38,12 +38,12 @@ interpolant `u_h` on cell `I_i = [t_i, t_{i+1}]`, and `G_i = f(U_i, t_i)`.
 * `abruptDecreaseMesh`, `abruptDecreaseMesh_spec`, `abruptDecreaseMesh_h_le`: a completion
   of these nodes to a mesh of `[0, 1]` whose later steps are at most `τ`, as in the remark.
 * `abrupt_decrease_no_convergence`, `step_condition_needed`: these meshes refine and violate
-  the step condition (6.6) for every `R`. All other hypotheses of Theorem 6.5
-  (`ab1_nonuniform_derivatives`) hold, but neither derivative conclusion of Theorem 6.5
-  (`DerivativeConvergence`, `CorrectedConvergence`) holds. Hence (6.6) cannot be dropped
-  from Theorem 6.5.
+  the step condition (5.6) for every `R`. All other hypotheses of Theorem 5.5
+  (`ab1_nonuniform_derivatives`) hold, but neither derivative conclusion of Theorem 5.5
+  (`DerivativeConvergence`, `CorrectedConvergence`) holds. Hence (5.6) cannot be dropped
+  from Theorem 5.5.
 
-## Remark 6.8 (a single step increase)
+## Remark 5.8 (a single step increase)
 
 * `single_increase_slopes`: if the first nodes of a mesh are `t_i = iτ` for `i ≤ k` and
   `t_{k+1} = t_k + 2τ`, then `V_{k-1} = F(t_k - τ)` and
@@ -52,15 +52,15 @@ interpolant `u_h` on cell `I_i = [t_i, t_{i+1}]`, and `G_i = f(U_i, t_i)`.
   `|2(V_k - V_{k-1})/(h_{k-1} + h_k)| ≥ τ^{α-1}/(3Γ(1+α)) - K_α(t_k - τ)`.
 * `singleIncreaseMesh`: the mesh of the remark, with steps `τ = 1/(4m)` up to
   `t_{2m} = 1/2` and steps `2τ` thereafter. Its steps never decrease
-  (`singleIncreaseMesh_h_le`), so it satisfies (6.6) with `R = 1`.
+  (`singleIncreaseMesh_h_le`), so it satisfies (5.6) with `R = 1`.
 * `single_increase_weighted_ge`, `single_increase_tendsto`, `single_increase_unbounded`: at
   `k = 2m` the weighted second divided difference
   `t_{k+1}^{2-α} |2(V_k - V_{k-1})/(h_{k-1} + h_k)|` is at least
   `2^{α-2}((4m)^{1-α}/(3Γ(1+α)) - K_α(1/4))`. It therefore tends to infinity as `m → ∞`,
-  and no bound of the form `SecondDiffBound`, which Theorem 6.7 gives on smoothly graded
+  and no bound of the form `SecondDiffBound`, which Theorem 5.7 gives on smoothly graded
   meshes, holds uniformly in `m`.
 
-## Corollary 6.4: the example `f(u, t) = u`, `u₀ = 1`
+## Corollary 5.4: the example `f(u, t) = u`, `u₀ = 1`
 
 * `stateForcing_weighted_deriv_tendsto`: by Lemma 2.6 (`initial_asymptotics`),
   `t^{1-α} g'(t) → 1/Γ(α)` as `t → 0⁺`, where `g(t) = f(u(t), t) = u(t)`.
@@ -77,7 +77,7 @@ interpolant `u_h` on cell `I_i = [t_i, t_{i+1}]`, and `G_i = f(U_i, t_i)`.
   function `E_α`, is not constructed. As elsewhere in the library, the results on this
   example assume that `u` solves the Volterra equation and satisfies (Sol_1)
   (`SolutionRegularity 1`), the hypothesis of Lemma 2.6 that Theorem 2.2 provides.
-* The proof of Remark 6.8 states `V_k - V_{k-1} = -F(τ)/2 + O(τ)`. Here this expansion is
+* The proof of Remark 5.8 states `V_k - V_{k-1} = -F(τ)/2 + O(τ)`. Here this expansion is
   replaced by the explicit lower bound of `single_increase_secondDiff_ge`, which is the part
   that the conclusion uses.
 -/
@@ -90,10 +90,10 @@ variable {α : ℝ}
 
 /-! ## The problem `ᶜDᵅ u = t`, `u(0) = 0` -/
 
-/-- The forcing `f(u, t) = t` of Remarks 6.6 and 6.8. -/
+/-- The forcing `f(u, t) = t` of Remarks 5.6 and 5.8. -/
 def timeForcing : ℝ → ℝ → ℝ := fun _ t => t
 
-/-- The forcing `f(u, t) = u` of the example in Corollary 6.4. -/
+/-- The forcing `f(u, t) = u` of the example in Corollary 5.4. -/
 def stateForcing : ℝ → ℝ → ℝ := fun u _ => u
 
 /-- The exact solution of `ᶜDᵅ u = t`, `u(0) = 0`: `u(t) = K_{α+2}(t) = t^{α+1}/Γ(α+2)` solves
@@ -255,7 +255,7 @@ lemma corrected_slope_timeForcing {T : ℝ} (msh : Mesh T) (U : ℕ → ℝ) (i 
   rw [leadingTerm_timeForcing]
   simp [Mesh.slope]
 
-/-! ## Remark 6.6: an abrupt decrease in the step length -/
+/-! ## Remark 5.6: an abrupt decrease in the step length -/
 
 /-- A mesh of `[0, 1]` whose nodes up to index `m ≥ 1` are `t_i = i/(2m)` has more than `m`
 cells, because `t_m = 1/2 < 1`. -/
@@ -272,7 +272,7 @@ lemma abrupt_decrease_lt_N {m : ℕ} (hm : 1 ≤ m) {τ : ℝ} (hτ : τ = 1 / (
   have h3 : msh.N = 2 * m := by exact_mod_cast h2
   omega
 
-/-- **Remark 6.6**, lower bound. Let `m ≥ 1` and `τ = 1/(2m)`, and take any mesh of
+/-- **Remark 5.6**, lower bound. Let `m ≥ 1` and `τ = 1/(2m)`, and take any mesh of
 `[0, 1]` whose first nodes are `t_i = iτ` for `i ≤ m` and `t_{m+1} = 1/2 + ℓ`. The later
 nodes are arbitrary, since the AB1 values up to `U_{m+1}` depend only on `t_0, …, t_{m+1}`.
 For `f(u, t) = t` and `u₀ = 0`, the AB1 slope on cell `m` satisfies
@@ -298,7 +298,7 @@ theorem abrupt_decrease_slope_ge (hα : 0 < α) {m : ℕ} (hm : 1 ≤ m) {τ ℓ
     ring
   rwa [hprev, hcur] at h
 
-/-- **Remark 6.6**, divergence of the slopes. Let `p > 1/(1-α)`. For each `C` and all
+/-- **Remark 5.6**, divergence of the slopes. Let `p > 1/(1-α)`. For each `C` and all
 sufficiently large `m`, every mesh of `[0, 1]` whose first nodes are `t_i = i/(2m)` for
 `i ≤ m` and `t_{m+1} = 1/2 + (1/(2m))^p` has AB1 slope `V_m ≥ C` on cell `m`, for
 `f(u, t) = t` and `u₀ = 0`. The lower bound `τ ℓ^{α-1}/Γ(1+α)` of
@@ -332,7 +332,7 @@ theorem abrupt_decrease_slope_tendsto (hα0 : 0 < α) (hα1 : α < 1) {p : ℝ}
   rw [hid] at hlow
   exact hmC.trans hlow
 
-/-- **Remark 6.6.** Let `f(u, t) = t`, `u₀ = 0`, `T = 1` and `p > 1/(1-α)`. For each `C` and
+/-- **Remark 5.6.** Let `f(u, t) = t`, `u₀ = 0`, `T = 1` and `p > 1/(1-α)`. For each `C` and
 all sufficiently large `m`, take any mesh of `[0, 1]` that starts with steps `τ = 1/(2m)` up
 to `t_m = 1/2` followed by one step `ℓ = τ^p`. At every point `s` of cell `m`, the
 derivatives of the AB1 interpolant `u_h` and of the corrected reconstruction
@@ -359,7 +359,7 @@ theorem abrupt_decrease (hα0 : 0 < α) (hα1 : α < 1) {p : ℝ} (hp : 1 / (1 -
   rw [corrected_slope_timeForcing]
   constructor <;> linarith
 
-/-- The nodes of a mesh of Remark 6.6, for `m ≥ 1` and `p > 1`. With `τ = 1/(2m)` and
+/-- The nodes of a mesh of Remark 5.6, for `m ≥ 1` and `p > 1`. With `τ = 1/(2m)` and
 `ℓ = τ^p`: `t_i = iτ` for `i ≤ m`, then `t_{m+1} = 1/2 + ℓ`, followed by `m` equal steps
 `(1/2 - ℓ)/m` that end at `t_{2m+1} = 1`. -/
 noncomputable def abruptDecreaseNode (m : ℕ) (p : ℝ) (i : ℕ) : ℝ :=
@@ -418,7 +418,7 @@ noncomputable def abruptDecreaseMesh (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : 1 
           linarith
         nlinarith
 
-/-- The mesh `abruptDecreaseMesh m p` is a mesh of Remark 6.6: it has steps `τ = 1/(2m)` up
+/-- The mesh `abruptDecreaseMesh m p` is a mesh of Remark 5.6: it has steps `τ = 1/(2m)` up
 to `t_m = 1/2`, then one step `ℓ = τ^p`, and all later steps are at most `τ`. -/
 theorem abruptDecreaseMesh_spec (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : 1 < p) :
     (∀ i ≤ m, (abruptDecreaseMesh m hm p hp).t i = i * (1 / (2 * m))) ∧
@@ -460,15 +460,15 @@ lemma abruptDecreaseMesh_h_le (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : 1 < p) {i
     linarith
   · exact hlate i h hi
 
-/-- The meshes of Remark 6.6 as a sequence: `abruptDecreaseMesh (ℓ + 1) p` for
+/-- The meshes of Remark 5.6 as a sequence: `abruptDecreaseMesh (ℓ + 1) p` for
 `ℓ = 0, 1, …`, so that `m = ℓ + 1`. -/
 noncomputable def abruptDecreaseSeq (p : ℝ) (hp : 1 < p) (ℓ : ℕ) : Mesh 1 :=
   abruptDecreaseMesh (ℓ + 1) (by omega) p hp
 
-/-- **Remark 6.6** and Theorem 6.5. Let `0 < α < 1` and `p > 1/(1-α)`; the hypothesis
-`1 < p` follows from these and is needed to define the meshes. The meshes of Remark 6.6
-refine, but they violate the step condition (6.6) for every `R`. For `f(u, t) = t` and
-`u₀ = 0` both derivative conclusions of Theorem 6.5 fail: neither the derivatives of the
+/-- **Remark 5.6** and Theorem 5.5. Let `0 < α < 1` and `p > 1/(1-α)`; the hypothesis
+`1 < p` follows from these and is needed to define the meshes. The meshes of Remark 5.6
+refine, but they violate the step condition (5.6) for every `R`. For `f(u, t) = t` and
+`u₀ = 0` both derivative conclusions of Theorem 5.5 fail: neither the derivatives of the
 AB1 interpolants (`DerivativeConvergence`) nor those of the corrected reconstructions
 (`CorrectedConvergence`) converge to `u'`, where `u(t) = t^{1+α}/Γ(2+α)` is the exact
 solution. -/
@@ -516,7 +516,7 @@ theorem abrupt_decrease_no_convergence (hα0 : 0 < α) (hα1 : α < 1) {p : ℝ}
     intro η hη
     filter_upwards [hτ0.eventually (ge_mem_nhds hη)] with ℓ hℓ i hi
     exact (abruptDecreaseMesh_h_le (ℓ + 1) (by omega) p hp1 hi).trans hℓ
-  · -- (6.6) fails at `i = m - 1`: `h_{m-1}/h_m = τ^{1-p} → ∞`
+  · -- (5.6) fails at `i = m - 1`: `h_{m-1}/h_m = τ^{1-p} → ∞`
     rintro ⟨R, hR⟩
     have hlim : Tendsto (fun ℓ : ℕ => (1 / (2 * ((ℓ + 1 : ℕ) : ℝ))) ^ (p - 1)) atTop (𝓝 0) := by
       have := (continuousAt_rpow_const 0 (p - 1) (Or.inr (by linarith))).tendsto.comp hτ0
@@ -589,13 +589,13 @@ theorem abrupt_decrease_no_convergence (hα0 : 0 < α) (hα1 : α < 1) {p : ℝ}
     have hE : 4 ≤ |E| := hd.trans (le_abs_self _)
     nlinarith
 
-/-- **The step condition (6.6) cannot be dropped from Theorem 6.5.** For `0 < α < 1`, the
-problem of Remark 6.6 (`f(u, t) = t`, `u₀ = 0`, `T = 1`, exact solution
-`u(t) = t^{1+α}/Γ(2+α)`), the set `Q = [0, 1/Γ(1+α)]` and the meshes of Remark 6.6 with
-`p = 1/(1-α) + 1` satisfy every hypothesis of Theorem 6.5 (`ab1_nonuniform_derivatives`)
-except (6.6): `Q` is convex and bounded, (Reg) and (Sol_1) hold, `Q` contains `u([0, 1])` and
-all AB1 values, and the meshes refine. Nevertheless (6.6) fails for every `R`, and neither
-derivative conclusion of Theorem 6.5 holds. -/
+/-- **The step condition (5.6) cannot be dropped from Theorem 5.5.** For `0 < α < 1`, the
+problem of Remark 5.6 (`f(u, t) = t`, `u₀ = 0`, `T = 1`, exact solution
+`u(t) = t^{1+α}/Γ(2+α)`), the set `Q = [0, 1/Γ(1+α)]` and the meshes of Remark 5.6 with
+`p = 1/(1-α) + 1` satisfy every hypothesis of Theorem 5.5 (`ab1_nonuniform_derivatives`)
+except (5.6): `Q` is convex and bounded, (Reg) and (Sol_1) hold, `Q` contains `u([0, 1])` and
+all AB1 values, and the meshes refine. Nevertheless (5.6) fails for every `R`, and neither
+derivative conclusion of Theorem 5.5 holds. -/
 theorem step_condition_needed (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ (f : ℝ → ℝ → ℝ) (u0 : ℝ) (u : ℝ → ℝ) (Q : Set ℝ) (ms : ℕ → Mesh 1),
       Convex ℝ Q ∧ Bornology.IsBounded Q ∧ RegHyp f Q 1 ∧ IsVolterraSolution α 1 f u0 u ∧
@@ -616,7 +616,7 @@ theorem step_condition_needed (hα0 : 0 < α) (hα1 : α < 1) :
     fun t ht => timeSolution_mem hα0 ht, fun ℓ n hn => ab1Seq_timeForcing_mem hα0 _ hn,
     hR, h64, hD, hC⟩
 
-/-! ## Remark 6.8: a single step increase -/
+/-! ## Remark 5.8: a single step increase -/
 
 /-- Reversed telescoping sum: `∑_{i<n} (φ(n - i) - φ(n - i - 1)) = φ(n) - φ(0)`. -/
 lemma sum_range_sub_rev (φ : ℝ → ℝ) (n : ℕ) :
@@ -697,7 +697,7 @@ lemma ab1Seq_timeForcing_succ_sub_of_increase (hα : 0 < α) {t : ℕ → ℝ} {
     sum_range_sub_rev_two (fun x => kernelInt α (x * τ)) k]
   simp [kernelInt_zero hα]
 
-/-- **Remark 6.8**, the slopes next to `t_k`. Let `k ≥ 1` and `τ > 0`, and let the first
+/-- **Remark 5.8**, the slopes next to `t_k`. Let `k ≥ 1` and `τ > 0`, and let the first
 nodes of a mesh be `t_i = iτ` for `i ≤ k` and `t_{k+1} = t_k + 2τ`. For `f(u, t) = t` and
 `u₀ = 0`, with `F = K_{α+1}`, `F(t) = t^α/Γ(1+α)`, the AB1 slopes on the two cells
 adjoining `t_k` are `V_{k-1} = F(t_k - τ)` and `V_k = (F(t_k + τ) + F(t_k) - F(τ))/2`. -/
@@ -728,7 +728,7 @@ theorem single_increase_slopes (hα : 0 < α) {T : ℝ} (msh : Mesh T) {k : ℕ}
     push_cast
     field_simp
 
-/-- **Remark 6.8**, the second divided difference at `t_k`. Under the hypotheses of
+/-- **Remark 5.8**, the second divided difference at `t_k`. Under the hypotheses of
 `single_increase_slopes` with `k ≥ 2`, `V_k - V_{k-1} = -F(τ)/2 + O(τ)`; precisely,
 `|2(V_k - V_{k-1})/(h_{k-1} + h_k)| ≥ τ^{α-1}/(3Γ(1+α)) - K_α(t_k - τ)`. -/
 theorem single_increase_secondDiff_ge (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (msh : Mesh T)
@@ -785,12 +785,12 @@ theorem single_increase_secondDiff_ge (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} 
     linarith
   exact hlow.trans (neg_le_abs _)
 
-/-- The nodes of Remark 6.8: with `τ = 1/(4m)`, `t_i = iτ` for `i ≤ 2m`, so that
+/-- The nodes of Remark 5.8: with `τ = 1/(4m)`, `t_i = iτ` for `i ≤ 2m`, so that
 `t_{2m} = 1/2`, and steps `2τ` after `t_{2m}`, so that `t_i = (2i - 2m)τ` for `i ≥ 2m`. -/
 noncomputable def singleIncreaseNode (m i : ℕ) : ℝ :=
   if i ≤ 2 * m then i * (1 / (4 * m)) else (2 * i - 2 * m) * (1 / (4 * m))
 
-/-- The mesh of Remark 6.8 on `[0, 1]`, for `m ≥ 1`: `3m` cells, with steps `τ = 1/(4m)` up
+/-- The mesh of Remark 5.8 on `[0, 1]`, for `m ≥ 1`: `3m` cells, with steps `τ = 1/(4m)` up
 to `t_{2m} = 1/2` and steps `2τ` thereafter. -/
 noncomputable def singleIncreaseMesh (m : ℕ) (hm : 0 < m) : Mesh 1 where
   N := 3 * m
@@ -822,8 +822,8 @@ noncomputable def singleIncreaseMesh (m : ℕ) (hm : 0 < m) : Mesh 1 where
         push_cast
         nlinarith
 
-/-- The steps of the mesh of Remark 6.8 never decrease, so it satisfies (6.6) with `R = 1`
-and Theorem 6.5 bounds its weighted slopes. -/
+/-- The steps of the mesh of Remark 5.8 never decrease, so it satisfies (5.6) with `R = 1`
+and Theorem 5.5 bounds its weighted slopes. -/
 theorem singleIncreaseMesh_h_le (m : ℕ) (hm : 0 < m) (i : ℕ) :
     (singleIncreaseMesh m hm).h i ≤ (singleIncreaseMesh m hm).h (i + 1) := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
@@ -853,7 +853,7 @@ theorem singleIncreaseMesh_h_le (m : ℕ) (hm : 0 < m) (i : ℕ) :
         push_cast
         nlinarith
 
-/-- **Remark 6.8**, quantitative form. On the mesh of Remark 6.8 with `m ≥ 1`, `k = 2m` and
+/-- **Remark 5.8**, quantitative form. On the mesh of Remark 5.8 with `m ≥ 1`, `k = 2m` and
 `τ = 1/(4m)`, the AB1 values for `f(u, t) = t` and `u₀ = 0` satisfy
 `t_{k+1}^{2-α} |2(V_k - V_{k-1})/(h_{k-1} + h_k)| ≥ 2^{α-2}((4m)^{1-α}/(3Γ(1+α)) - K_α(1/4))`. -/
 theorem single_increase_weighted_ge (hα0 : 0 < α) (hα1 : α < 1) (m : ℕ) (hm : 0 < m) :
@@ -902,9 +902,9 @@ theorem single_increase_weighted_ge (hα0 : 0 < α) (hα1 : α < 1) (m : ℕ) (h
           mul_le_mul_of_nonneg_right hpow hB0.le
       _ ≤ _ := mul_le_mul_of_nonneg_left hBle (rpow_nonneg (by linarith) _)
 
-/-- **Remark 6.8**, divergence. For each `C` and all sufficiently large `m`, the weighted
+/-- **Remark 5.8**, divergence. For each `C` and all sufficiently large `m`, the weighted
 second divided difference `t_{k+1}^{2-α} |2(V_k - V_{k-1})/(h_{k-1} + h_k)|` at `k = 2m` on
-the mesh of Remark 6.8 is at least `C`, for `f(u, t) = t` and `u₀ = 0`. -/
+the mesh of Remark 5.8 is at least `C`, for `f(u, t) = t` and `u₀ = 0`. -/
 theorem single_increase_tendsto (hα0 : 0 < α) (hα1 : α < 1) (C : ℝ) :
     ∀ᶠ m : ℕ in atTop, ∀ hm : 0 < m, C ≤ (singleIncreaseMesh m hm).t (2 * m + 1) ^ (2 - α) *
       ‖(singleIncreaseMesh m hm).secondDiff
@@ -919,10 +919,10 @@ theorem single_increase_tendsto (hα0 : 0 < α) (hα1 : α < 1) (C : ℝ) :
   filter_upwards [hlim.eventually_ge_atTop C] with m hmC hm
   exact hmC.trans (single_increase_weighted_ge hα0 hα1 m hm)
 
-/-- **Remark 6.8.** For `f(u, t) = t`, `u₀ = 0` and `T = 1`, the weighted second divided
-differences of the AB1 values on the meshes of Remark 6.8 (steps `τ = 1/(4m)` up to
+/-- **Remark 5.8.** For `f(u, t) = t`, `u₀ = 0` and `T = 1`, the weighted second divided
+differences of the AB1 values on the meshes of Remark 5.8 (steps `τ = 1/(4m)` up to
 `t_{2m} = 1/2` and `2τ` thereafter) are not bounded independently of `m`: no bound
-`SecondDiffBound`, which Theorem 6.7 gives on smoothly graded meshes, holds for all `m`. -/
+`SecondDiffBound`, which Theorem 5.7 gives on smoothly graded meshes, holds for all `m`. -/
 theorem single_increase_unbounded (hα0 : 0 < α) (hα1 : α < 1) :
     ¬ ∃ C, ∀ m (hm : 0 < m), SecondDiffBound α (singleIncreaseMesh m hm)
       (ab1Seq α (singleIncreaseMesh m hm).t timeForcing 0) C := by
@@ -933,7 +933,7 @@ theorem single_increase_unbounded (hα0 : 0 < α) (hα1 : α < 1) :
   have h2 := hC m (by omega) (2 * m) (by omega) (show 2 * m < 3 * m by omega)
   linarith
 
-/-! ## Corollary 6.4: the example `f(u, t) = u`, `u₀ = 1` -/
+/-! ## Corollary 5.4: the example `f(u, t) = u`, `u₀ = 1` -/
 
 /-- `f(u, t) = u` is `C¹` near the graph of every function. -/
 theorem stateForcing_c1NearGraph (T : ℝ) (u : ℝ → ℝ) : C1NearGraph T stateForcing u := by
@@ -970,7 +970,7 @@ lemma mesh_N_pos {T : ℝ} (hT : 0 < T) (msh : Mesh T) : 0 < msh.N := by
     linarith
   · exact h0
 
-/-- **Corollary 6.4**, the example. Let `u` solve `ᶜDᵅ u = u`, `u(0) = 1` (so `f(u, t) = u`
+/-- **Corollary 5.4**, the example. Let `u` solve `ᶜDᵅ u = u`, `u(0) = 1` (so `f(u, t) = u`
 and `u₀ = 1`), and assume (Sol_1) for `u`. On every mesh and for all nodal values `U`, the
 slope `H_0 = (G_1 - G_0)/h_0` of `I_h G` on the first cell is a constant, while
 `t^{1-α} g'(t) → 1/Γ(α)`. Hence for each `ε > 0` there is `s` in the first cell with
@@ -1000,7 +1000,7 @@ theorem forcing_derivative_first_cell (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} 
   rw [← mul_sub, abs_mul, abs_of_pos (rpow_pos_of_pos hs2.1 _), ← Real.norm_eq_abs] at hs1
   exact hs1.le
 
-/-- **Corollary 6.4**, the example: `E_h ≥ 1/Γ(α)`. For `f(u, t) = u` and `u₀ = 1`, if the
+/-- **Corollary 5.4**, the example: `E_h ≥ 1/Γ(α)`. For `f(u, t) = u` and `u₀ = 1`, if the
 weighted error of the forcing derivative is at most `C` on some mesh
 (`ForcingDerivativeBound`), then `C ≥ 1/Γ(α)`, whatever the nodal values `U`. -/
 theorem forcing_derivative_bound_ge (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (hT : 0 < T)
@@ -1014,7 +1014,7 @@ theorem forcing_derivative_bound_ge (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (h
   have := hC 0 (mesh_N_pos hT msh) s hs
   linarith
 
-/-- **Corollary 6.4**, the example on uniform meshes: for `f(u, t) = u` and `u₀ = 1`, the AB1
+/-- **Corollary 5.4**, the example on uniform meshes: for `f(u, t) = u` and `u₀ = 1`, the AB1
 values on the uniform mesh with `N` cells have `E_τ ≥ 1/Γ(α)`, for every `N`. -/
 theorem uniform_forcing_derivative_bound_ge (hα0 : 0 < α) (hα1 : α < 1) {T : ℝ} (hT : 0 < T)
     {u : ℝ → ℝ} (hu : IsVolterraSolution α T stateForcing 1 u)
