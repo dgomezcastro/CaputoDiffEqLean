@@ -77,6 +77,7 @@ axioms of its own.
 | --- | --- | --- |
 | Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | — | Cited, not formalized; results assume its conclusion, `SolutionRegularity` |
 | Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved |
+| Bound (2.6) on the second derivative, and the bound on `M₂` it gives | `SecondDerivativeBound.second_derivative_estimate`, `SecondDerivativeBound.second_derivative_bound` | Proved |
 | Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved |
 
 ### Section 3: weights and consistency
@@ -266,6 +267,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 6.7: the Hölder estimate |
 | `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 8.2: the bounds for the interpolant |
 | `CaputoDiffEq/RelaxationExample.lean` | Corollary 7.2: the relaxation example |
+| `CaputoDiffEq/SecondDerivativeBound.lean` | Bound (2.6) on the second derivative |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
