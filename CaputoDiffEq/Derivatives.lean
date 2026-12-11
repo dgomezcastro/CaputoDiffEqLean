@@ -2927,10 +2927,1795 @@ theorem ab1_corrected_convergence_of [FiniteDimensional ℝ E] [CompleteSpace E]
           gcongr
       _ ≤ ε := by linarith
 
+/-! ## Theorem 6.1: AB1 on uniform meshes -/
+
+/-! ### Elementary inequalities for powers -/
+
+/-- Bernoulli's inequality gives `x^α - (x - 1)^α ≤ α (x - 1)^(α-1)` for `x > 1`. -/
+lemma rpow_sub_rpow_pred_le (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {x : ℝ} (hx : 1 < x) :
+    x ^ α - (x - 1) ^ α ≤ α * (x - 1) ^ (α - 1) := by
+  have hy : 0 < x - 1 := by linarith
+  have hs : -1 ≤ 1 / (x - 1) := by
+    have : 0 < 1 / (x - 1) := by positivity
+    linarith
+  have hb := rpow_one_add_le_one_add_mul_self hs hα0 hα1
+  have hx' : (x - 1) * (1 + 1 / (x - 1)) = x := by field_simp; ring
+  have hpow : x ^ α = (x - 1) ^ α * (1 + 1 / (x - 1)) ^ α := by
+    rw [← mul_rpow hy.le (by positivity), hx']
+  have hsub : (x - 1) ^ (α - 1) = (x - 1) ^ α / (x - 1) := rpow_sub_one hy.ne' α
+  rw [hpow, hsub]
+  have h0 : 0 ≤ (x - 1) ^ α := rpow_nonneg hy.le α
+  have h1 : (x - 1) ^ α * (1 + 1 / (x - 1)) ^ α ≤ (x - 1) ^ α * (1 + α * (1 / (x - 1))) :=
+    mul_le_mul_of_nonneg_left hb h0
+  have h2 : (x - 1) ^ α * (1 + α * (1 / (x - 1))) - (x - 1) ^ α = α * ((x - 1) ^ α / (x - 1)) := by
+    field_simp; ring
+  linarith
+
+/-- Bernoulli's inequality gives `α x^(α-1) ≤ x^α - (x - 1)^α` for `x ≥ 1`. -/
+lemma mul_rpow_pred_le_rpow_sub (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {x : ℝ} (hx : 1 ≤ x) :
+    α * x ^ (α - 1) ≤ x ^ α - (x - 1) ^ α := by
+  have hx0 : 0 < x := by linarith
+  have hle : 1 / x ≤ 1 := by rw [div_le_one hx0]; exact hx
+  have hs : -1 ≤ -(1 / x) := by linarith
+  have hb := rpow_one_add_le_one_add_mul_self hs hα0 hα1
+  have hx' : x * (1 + -(1 / x)) = x - 1 := by field_simp; ring
+  have hpow : (x - 1) ^ α = x ^ α * (1 + -(1 / x)) ^ α := by
+    rw [← mul_rpow hx0.le (by linarith), hx']
+  have hsub : x ^ (α - 1) = x ^ α / x := rpow_sub_one hx0.ne' α
+  rw [hpow, hsub]
+  have h0 : 0 ≤ x ^ α := rpow_nonneg hx0.le α
+  have h1 : x ^ α * (1 + -(1 / x)) ^ α ≤ x ^ α * (1 + α * -(1 / x)) :=
+    mul_le_mul_of_nonneg_left hb h0
+  have h2 : x ^ α - x ^ α * (1 + α * -(1 / x)) = α * (x ^ α / x) := by
+    field_simp; ring
+  linarith
+
+/-- For `x ≥ 1` and `α ≤ 1`, `x^α - (x - 1)^α ≤ x^(α-1)`. -/
+lemma rpow_sub_rpow_pred_le_rpow (hα1 : α ≤ 1) {x : ℝ} (hx : 1 ≤ x) :
+    x ^ α - (x - 1) ^ α ≤ x ^ (α - 1) := by
+  have hx0 : 0 < x := by linarith
+  have hy0 : 0 ≤ 1 - 1 / x := by
+    have : 1 / x ≤ 1 := by rw [div_le_one hx0]; exact hx
+    linarith
+  have hy1 : 1 - 1 / x ≤ 1 := by
+    have : 0 < 1 / x := by positivity
+    linarith
+  have hx' : x * (1 - 1 / x) = x - 1 := by field_simp
+  have hpow : (x - 1) ^ α = x ^ α * (1 - 1 / x) ^ α := by
+    rw [← mul_rpow hx0.le hy0, hx']
+  have hge : 1 - 1 / x ≤ (1 - 1 / x) ^ α := by
+    rcases eq_or_lt_of_le hy0 with h | h
+    · rw [← h]; exact rpow_nonneg le_rfl α
+    · calc 1 - 1 / x = (1 - 1 / x) ^ (1 : ℝ) := (rpow_one _).symm
+        _ ≤ (1 - 1 / x) ^ α := rpow_le_rpow_of_exponent_ge h hy1 hα1
+  have hsub : x ^ (α - 1) = x ^ α / x := rpow_sub_one hx0.ne' α
+  rw [hpow, hsub]
+  have h0 : 0 ≤ x ^ α := rpow_nonneg hx0.le α
+  have h1 : x ^ α * (1 - 1 / x) ≤ x ^ α * (1 - 1 / x) ^ α := mul_le_mul_of_nonneg_left hge h0
+  have h2 : x ^ α - x ^ α * (1 - 1 / x) = x ^ α / x := by field_simp; ring
+  linarith
+
+/-- For `y > 0`, `h ≥ 0` and `0 ≤ α ≤ 1`, `y^(α-1) - (y + h)^(α-1) ≤ (1 - α) h y^(α-2)`. -/
+lemma rpow_pred_sub_rpow_pred_le (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {y h : ℝ} (hy : 0 < y)
+    (hh : 0 ≤ h) : y ^ (α - 1) - (y + h) ^ (α - 1) ≤ (1 - α) * h * y ^ (α - 2) := by
+  have hyh : 0 < y + h := by linarith
+  have hs : -1 ≤ h / y := by
+    have : 0 ≤ h / y := div_nonneg hh hy.le
+    linarith
+  have hb := rpow_one_add_le_one_add_mul_self hs (by linarith : (0 : ℝ) ≤ 1 - α) (by linarith)
+  set a := y ^ (1 - α) with ha
+  have ha0 : 0 < a := rpow_pos_of_pos hy _
+  set c := a * ((1 - α) * (h / y)) with hc
+  have hc0 : 0 ≤ c := mul_nonneg ha0.le (mul_nonneg (by linarith) (div_nonneg hh hy.le))
+  have hyh' : y * (1 + h / y) = y + h := by field_simp
+  have hup : (y + h) ^ (1 - α) ≤ a + c := by
+    rw [← hyh', mul_rpow hy.le (by linarith)]
+    calc y ^ (1 - α) * (1 + h / y) ^ (1 - α) ≤ a * (1 + (1 - α) * (h / y)) :=
+          mul_le_mul_of_nonneg_left hb ha0.le
+      _ = a + c := by rw [hc]; ring
+  have hinv1 : (y + h) ^ (α - 1) = ((y + h) ^ (1 - α))⁻¹ := by
+    rw [← rpow_neg hyh.le]; ring_nf
+  have hinv2 : y ^ (α - 1) = a⁻¹ := by
+    rw [ha, ← rpow_neg hy.le]; ring_nf
+  have hpos : 0 < (y + h) ^ (1 - α) := rpow_pos_of_pos hyh _
+  have hlow : (a + c)⁻¹ ≤ (y + h) ^ (α - 1) := by
+    rw [hinv1]
+    exact inv_anti₀ hpos hup
+  have hy2 : y ^ (α - 2) = a⁻¹ / y := by
+    rw [show α - 2 = (α - 1) - 1 by ring, rpow_sub_one hy.ne', hinv2]
+  rw [hinv2, hy2]
+  have key : a⁻¹ - (a + c)⁻¹ ≤ (1 - α) * h * (a⁻¹ / y) := by
+    have e1 : a⁻¹ - (a + c)⁻¹ = c / (a * (a + c)) := by
+      field_simp; ring
+    have e2 : (1 - α) * h * (a⁻¹ / y) = c / (a * a) := by
+      rw [hc]; field_simp
+    rw [e1, e2]
+    apply div_le_div_of_nonneg_left hc0 (by positivity)
+    nlinarith
+  linarith
+
+/-- For `s ≥ 0`, `ω > 0` and `0 ≤ α ≤ 1`, `s^α e^{-ωs} ≤ ω^{-α}`. -/
+lemma rpow_mul_exp_neg_le (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {s ω : ℝ} (hs : 0 ≤ s)
+    (hω : 0 < ω) : s ^ α * exp (-(ω * s)) ≤ ω ^ (-α) := by
+  have h1 : ω ^ α * s ^ α ≤ exp (ω * s) := by
+    rw [← mul_rpow hω.le hs]
+    exact rpow_le_exp_self hα0 hα1 (mul_nonneg hω.le hs)
+  have hωα : 0 < ω ^ α := rpow_pos_of_pos hω α
+  rw [rpow_neg hω.le, exp_neg]
+  rw [← div_eq_mul_inv, div_le_iff₀ (exp_pos _), inv_mul_eq_div, le_div_iff₀ hωα]
+  linarith
+
+/-- The two-sided second-difference bound
+`0 ≤ 2x^α - (x-1)^α - (x+1)^α ≤ 2 α (1 - α) (x - 1)^(α-2)` for `x > 1`. -/
+lemma second_diff_rpow_le (hα0 : 0 ≤ α) (hα1 : α ≤ 1) {x : ℝ} (hx : 1 < x) :
+    0 ≤ (x ^ α - (x - 1) ^ α) - ((x + 1) ^ α - x ^ α) ∧
+      (x ^ α - (x - 1) ^ α) - ((x + 1) ^ α - x ^ α) ≤ 2 * α * (1 - α) * (x - 1) ^ (α - 2) := by
+  constructor
+  · have h1 := mul_rpow_pred_le_rpow_sub hα0 hα1 hx.le
+    have h2 := rpow_sub_rpow_pred_le hα0 hα1 (show 1 < x + 1 by linarith)
+    rw [add_sub_cancel_right] at h2
+    linarith
+  · have h1 := rpow_sub_rpow_pred_le hα0 hα1 hx
+    have h2 := mul_rpow_pred_le_rpow_sub hα0 hα1 (show 1 ≤ x + 1 by linarith)
+    rw [add_sub_cancel_right] at h2
+    have h3 := rpow_pred_sub_rpow_pred_le hα0 hα1 (show 0 < x - 1 by linarith)
+      (show (0 : ℝ) ≤ 2 by norm_num)
+    rw [show x - 1 + 2 = x + 1 by ring] at h3
+    nlinarith
+
+/-! ### AB1 weights on a uniform mesh -/
+
+/-- On a uniform mesh `t_n = n τ`, the AB1 weight is `τ^α (x^α - (x - 1)^α)/Γ(α + 1)` with
+`x = k - i`. -/
+lemma ab1Weight_uniform {t : ℕ → ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (ht : ∀ n, t n = n * τ) {k i : ℕ}
+    (hik : i < k) :
+    ab1Weight α t k i = τ ^ α / Gamma (α + 1) * (((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α) := by
+  have hx : (1 : ℝ) ≤ (k : ℝ) - i := by
+    have : (i : ℝ) + 1 ≤ k := by exact_mod_cast hik
+    linarith
+  simp only [ab1Weight, kernelInt, ht]
+  push_cast
+  rw [show (k : ℝ) * τ - i * τ = ((k : ℝ) - i) * τ by ring,
+    show (k : ℝ) * τ - (i + 1) * τ = ((k : ℝ) - i - 1) * τ by ring,
+    mul_rpow (by linarith) hτ, mul_rpow (by linarith) hτ]
+  ring
+
+/-- On a uniform mesh the AB1 weights depend only on `k - i`. -/
+lemma ab1Weight_uniform_shift {t : ℕ → ℝ} {τ : ℝ} (ht : ∀ n, t n = n * τ) (k i : ℕ) :
+    ab1Weight α t (k + 1) (i + 1) = ab1Weight α t k i := by
+  simp only [ab1Weight, ht]
+  push_cast
+  ring_nf
+
+/-- On a uniform mesh the AB1 weights `A_{k,i}`, `i < k`, are nonnegative, for every `k`. -/
+lemma ab1Weight_uniform_nonneg (hα : 0 < α) {t : ℕ → ℝ} {τ : ℝ} (hτ : 0 ≤ τ)
+    (ht : ∀ n, t n = n * τ) {k i : ℕ} (hik : i < k) : 0 ≤ ab1Weight α t k i := by
+  rw [ab1Weight_uniform hτ ht hik]
+  have hx : (1 : ℝ) ≤ (k : ℝ) - i := by
+    have : (i : ℝ) + 1 ≤ k := by exact_mod_cast hik
+    linarith
+  apply mul_nonneg (div_nonneg (rpow_nonneg hτ _) (Gamma_add_one_pos hα).le)
+  rw [sub_nonneg]
+  exact rpow_le_rpow (by linarith) (by linarith) hα.le
+
+/-- On a uniform mesh, `A_{k,i} ≤ τ K_α(t_k - t_{i+1})` for `i + 2 ≤ k`. -/
+lemma ab1Weight_uniform_le_kernel (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ}
+    (hτ : 0 < τ) (ht : ∀ n, t n = n * τ) {k i : ℕ} (hik : i + 2 ≤ k) :
+    ab1Weight α t k i ≤ τ * kernel α (t k - t (i + 1)) := by
+  have hx : (1 : ℝ) < (k : ℝ) - i := by
+    have : (i : ℝ) + 2 ≤ k := by exact_mod_cast hik
+    linarith
+  rw [ab1Weight_uniform hτ.le ht (by omega)]
+  have hb := rpow_sub_rpow_pred_le hα0.le hα1.le hx
+  have hΓ : Gamma (α + 1) = α * Gamma α := Gamma_add_one hα0.ne'
+  have hΓpos : 0 < Gamma α := Gamma_pos_of_pos hα0
+  have harg : t k - t (i + 1) = ((k : ℝ) - i - 1) * τ := by rw [ht, ht]; push_cast; ring
+  rw [harg, kernel, mul_rpow (by linarith) hτ.le, rpow_sub_one hτ.ne' α]
+  have hτα : 0 ≤ τ ^ α := rpow_nonneg hτ.le α
+  calc τ ^ α / Gamma (α + 1) * (((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α)
+      ≤ τ ^ α / Gamma (α + 1) * (α * ((k : ℝ) - i - 1) ^ (α - 1)) :=
+        mul_le_mul_of_nonneg_left hb (div_nonneg hτα (Gamma_add_one_pos hα0).le)
+    _ = τ * (((k : ℝ) - i - 1) ^ (α - 1) * (τ ^ α / τ) / Gamma α) := by
+        rw [hΓ]; field_simp
+
+/-- On a uniform mesh, `0 ≤ A_{k,i} - A_{k+1,i} ≤ 2(1 - α)/Γ(α) τ² (t_k - t_{i+1})^(α-2)` for
+`i + 2 ≤ k`. -/
+lemma ab1Weight_uniform_sub_le (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ}
+    (hτ : 0 < τ) (ht : ∀ n, t n = n * τ) {k i : ℕ} (hik : i + 2 ≤ k) :
+    0 ≤ ab1Weight α t k i - ab1Weight α t (k + 1) i ∧
+      ab1Weight α t k i - ab1Weight α t (k + 1) i ≤
+        2 * (1 - α) / Gamma α * τ ^ 2 * (t k - t (i + 1)) ^ (α - 2) := by
+  have hx : (1 : ℝ) < (k : ℝ) - i := by
+    have : (i : ℝ) + 2 ≤ k := by exact_mod_cast hik
+    linarith
+  rw [ab1Weight_uniform hτ.le ht (by omega), ab1Weight_uniform hτ.le ht (by omega)]
+  push_cast
+  rw [show (k : ℝ) + 1 - i = ((k : ℝ) - i) + 1 by ring,
+    show (k : ℝ) - i + 1 - 1 = (k : ℝ) - i by ring]
+  obtain ⟨hlo, hhi⟩ := second_diff_rpow_le hα0.le hα1.le hx
+  have hΓ : Gamma (α + 1) = α * Gamma α := Gamma_add_one hα0.ne'
+  have hΓpos : 0 < Gamma α := Gamma_pos_of_pos hα0
+  have hc : 0 ≤ τ ^ α / Gamma (α + 1) := div_nonneg (rpow_nonneg hτ.le α) (Gamma_add_one_pos hα0).le
+  have hfac : τ ^ α / Gamma (α + 1) * (((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α) -
+      τ ^ α / Gamma (α + 1) * (((k : ℝ) - i + 1) ^ α - ((k : ℝ) - i) ^ α) =
+      τ ^ α / Gamma (α + 1) * ((((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α) -
+        (((k : ℝ) - i + 1) ^ α - ((k : ℝ) - i) ^ α)) := by ring
+  rw [hfac]
+  refine ⟨mul_nonneg hc hlo, ?_⟩
+  have harg : t k - t (i + 1) = ((k : ℝ) - i - 1) * τ := by rw [ht, ht]; push_cast; ring
+  rw [harg, mul_rpow (by linarith) hτ.le]
+  have hτ2 : τ ^ 2 * τ ^ (α - 2) = τ ^ α := by
+    rw [← rpow_natCast, ← rpow_add hτ]; norm_num
+  calc τ ^ α / Gamma (α + 1) * ((((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α) -
+        (((k : ℝ) - i + 1) ^ α - ((k : ℝ) - i) ^ α))
+      ≤ τ ^ α / Gamma (α + 1) * (2 * α * (1 - α) * ((k : ℝ) - i - 1) ^ (α - 2)) :=
+        mul_le_mul_of_nonneg_left hhi hc
+    _ = 2 * (1 - α) / Gamma α * (τ ^ 2 * τ ^ (α - 2)) * ((k : ℝ) - i - 1) ^ (α - 2) := by
+        rw [hτ2, hΓ]; field_simp
+    _ = 2 * (1 - α) / Gamma α * τ ^ 2 * (((k : ℝ) - i - 1) ^ (α - 2) * τ ^ (α - 2)) := by ring
+
+/-- On a uniform mesh, `A_{k+1,0} ≤ τ t_{k+1}^{α-1}/Γ(α + 1)`. -/
+lemma ab1Weight_uniform_zero_le (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ}
+    (hτ : 0 < τ) (ht : ∀ n, t n = n * τ) (k : ℕ) :
+    ab1Weight α t (k + 1) 0 ≤ τ * t (k + 1) ^ (α - 1) / Gamma (α + 1) := by
+  rw [ab1Weight_uniform hτ.le ht (Nat.succ_pos k)]
+  push_cast
+  rw [sub_zero, add_sub_cancel_right]
+  have hb := rpow_sub_rpow_pred_le_rpow hα1.le (show (1 : ℝ) ≤ (k : ℝ) + 1 by
+    have : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+    linarith)
+  rw [add_sub_cancel_right] at hb
+  rw [ht, mul_rpow (by positivity) hτ.le, rpow_sub_one hτ.ne' α]
+  push_cast
+  have hc : 0 ≤ τ ^ α / Gamma (α + 1) :=
+    div_nonneg (rpow_nonneg hτ.le α) (Gamma_add_one_pos hα0).le
+  calc τ ^ α / Gamma (α + 1) * (((k : ℝ) + 1) ^ α - (k : ℝ) ^ α)
+      ≤ τ ^ α / Gamma (α + 1) * (((k : ℝ) + 1) ^ (α - 1)) := mul_le_mul_of_nonneg_left hb hc
+    _ = τ * (((k : ℝ) + 1) ^ (α - 1) * (τ ^ α / τ)) / Gamma (α + 1) := by
+        field_simp
+
+/-- On a uniform mesh, `∑_{i<p} τ t_{i+1}^{α-1} ≤ t_p^α/α`. -/
+lemma sum_uniform_rpow_le (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ} (hτ : 0 < τ)
+    (ht : ∀ n, t n = n * τ) (p : ℕ) :
+    ∑ i ∈ Finset.range p, τ * t (i + 1) ^ (α - 1) ≤ t p ^ α / α := by
+  have hterm : ∀ i ∈ Finset.range p, τ * t (i + 1) ^ (α - 1) ≤
+      τ ^ α / α * (((i : ℝ) + 1) ^ α - (i : ℝ) ^ α) := by
+    intro i _
+    have hb := mul_rpow_pred_le_rpow_sub hα0.le hα1.le (show (1 : ℝ) ≤ (i : ℝ) + 1 by
+      have : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+      linarith)
+    rw [add_sub_cancel_right] at hb
+    rw [ht, mul_rpow (by positivity) hτ.le, rpow_sub_one hτ.ne' α]
+    push_cast
+    have hτα : 0 < τ ^ α := rpow_pos_of_pos hτ α
+    calc τ * (((i : ℝ) + 1) ^ (α - 1) * (τ ^ α / τ))
+        = τ ^ α / α * (α * ((i : ℝ) + 1) ^ (α - 1)) := by
+          field_simp
+      _ ≤ τ ^ α / α * (((i : ℝ) + 1) ^ α - (i : ℝ) ^ α) :=
+          mul_le_mul_of_nonneg_left hb (div_nonneg hτα.le hα0.le)
+  refine (Finset.sum_le_sum hterm).trans_eq ?_
+  rw [← Finset.mul_sum]
+  have htel := Finset.sum_range_sub (fun i : ℕ => ((i : ℝ)) ^ α) p
+  simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_rpow hα0.ne', sub_zero] at htel
+  rw [htel, ht, mul_rpow (Nat.cast_nonneg p) hτ.le]
+  ring
+
+
+/-! ### Discrete estimates on a uniform mesh -/
+
+/-- `K_α` is nonincreasing on `(0, ∞)` for `α ≤ 1`. -/
+lemma kernel_le_kernel_of_le (hα0 : 0 < α) (hα1 : α ≤ 1) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    kernel α b ≤ kernel α a :=
+  div_le_div_of_nonneg_right (rpow_le_rpow_of_nonpos ha hab (by linarith))
+    (Gamma_pos_of_pos hα0).le
+
+/-- If `0 ≤ b ≤ c a` with `a > 0` and `e ≥ 0`, then `b^e a^{-e} ≤ c^e`. -/
+lemma rpow_mul_rpow_neg_le {a b c e : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hbc : b ≤ c * a)
+    (he : 0 ≤ e) : b ^ e * a ^ (-e) ≤ c ^ e := by
+  have hc : 0 ≤ c := by
+    by_contra h
+    have : c * a < 0 := mul_neg_of_neg_of_pos (not_le.mp h) ha
+    linarith
+  calc b ^ e * a ^ (-e) ≤ (c * a) ^ e * a ^ (-e) :=
+        mul_le_mul_of_nonneg_right (rpow_le_rpow hb hbc he) (rpow_nonneg ha.le _)
+    _ = c ^ e := by
+        rw [mul_rpow hc ha.le, mul_assoc, ← rpow_add ha, add_neg_cancel, rpow_zero, mul_one]
+
+/-- On a mesh with nodes `t_n = n τ`, every step is `τ`. -/
+lemma Mesh.h_of_uniform (m : Mesh T) {τ : ℝ} (hm : ∀ n, m.t n = n * τ) (i : ℕ) : m.h i = τ := by
+  simp only [Mesh.h, hm]; push_cast; ring
+
+/-- The exponentially weighted AB1 row sum with the singular weight `t_{i+1}^{α-1}` on a
+uniform mesh: `t_{k+1}^{1-α} ∑_{i<k} A_{k,i} t_{i+1}^{α-1} e^{-ω(t_k - t_i)} ≤ C ω^{-α}`. -/
+lemma uniform_exp_row_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {k : ℕ} (hk : k ≤ m.N) {ω : ℝ} (hω : 0 < ω) :
+    m.t (k + 1) ^ (1 - α) * ∑ i ∈ Finset.range k,
+      ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+      4 * (1 + 1 / Gamma (α + 1)) * ω ^ (-α) := by
+  have hΓ1 : 0 < Gamma (α + 1) := Gamma_add_one_pos hα0
+  have hωα : 0 < ω ^ (-α) := rpow_pos_of_pos hω _
+  rcases Nat.eq_zero_or_pos k with rfl | hk1
+  · simp only [Finset.range_zero, Finset.sum_empty, mul_zero]
+    positivity
+  set s := m.t k with hsdef
+  have hk1' : (1 : ℝ) ≤ k := by exact_mod_cast hk1
+  have hs : 0 < s := by rw [hsdef, hm]; positivity
+  have hsk1 : m.t (k + 1) ≤ 4 * (s / 2) := by
+    rw [hsdef, hm, hm]; push_cast; nlinarith
+  have hsk1' : 0 ≤ m.t (k + 1) := by rw [hm]; positivity
+  -- Each term is nonnegative.
+  have hterm0 : ∀ i ∈ Finset.range k,
+      0 ≤ ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) := by
+    intro i hi
+    have hi' := Finset.mem_range.mp hi
+    exact mul_nonneg (mul_nonneg (ab1Weight_uniform_nonneg hα0 hτ.le hm hi')
+      (rpow_nonneg (by rw [hm]; positivity) _)) (exp_pos _).le
+  rw [← Finset.sum_range_add_sum_Ico _ (Nat.div_le_self k 2)]
+  -- Far part: `i < k/2`, where `t_k - t_{i+1} ≥ s/2`.
+  have hfar : ∑ i ∈ Finset.range (k / 2),
+      ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+      (s / 2) ^ (α - 1) * ω ^ (-α) / Gamma (α + 1) := by
+    have hstep : ∀ i ∈ Finset.range (k / 2),
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+          kernel α (s / 2) * exp (-(ω * (s / 2))) * (τ * m.t (i + 1) ^ (α - 1)) := by
+      intro i hi
+      have hi' := Finset.mem_range.mp hi
+      have hik : i + 2 ≤ k := by omega
+      have h2i : 2 * (i + 1) ≤ k := by omega
+      have h2i' : (2 : ℝ) * ((i : ℝ) + 1) ≤ k := by exact_mod_cast h2i
+      have hgap : s / 2 ≤ m.t k - m.t (i + 1) := by
+        rw [hsdef, hm, hm]; push_cast; nlinarith
+      have hgap' : s / 2 ≤ m.t k - m.t i := by
+        rw [hsdef, hm, hm]; nlinarith
+      have hw := ab1Weight_uniform_le_kernel hα0 hα1 hτ hm hik
+      have hK := kernel_le_kernel_of_le hα0 hα1.le (by positivity : 0 < s / 2) hgap
+      have hw' : ab1Weight α m.t k i ≤ τ * kernel α (s / 2) :=
+        hw.trans (mul_le_mul_of_nonneg_left hK hτ.le)
+      have he : exp (-(ω * (m.t k - m.t i))) ≤ exp (-(ω * (s / 2))) := by
+        apply exp_le_exp.mpr
+        have := mul_le_mul_of_nonneg_left hgap' hω.le
+        linarith
+      have hp : 0 ≤ m.t (i + 1) ^ (α - 1) := rpow_nonneg (by rw [hm]; positivity) _
+      have hw0 := ab1Weight_uniform_nonneg hα0 hτ.le hm (show i < k by omega)
+      calc ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i)))
+          ≤ (τ * kernel α (s / 2)) * m.t (i + 1) ^ (α - 1) * exp (-(ω * (s / 2))) := by
+            have hK0 : 0 ≤ τ * kernel α (s / 2) :=
+              mul_nonneg hτ.le (kernel_nonneg hα0 (by positivity))
+            exact mul_le_mul (mul_le_mul_of_nonneg_right hw' hp) he (exp_pos _).le
+              (mul_nonneg hK0 hp)
+        _ = kernel α (s / 2) * exp (-(ω * (s / 2))) * (τ * m.t (i + 1) ^ (α - 1)) := by ring
+    refine (Finset.sum_le_sum hstep).trans ?_
+    rw [← Finset.mul_sum]
+    have hsum := sum_uniform_rpow_le hα0 hα1 hτ hm (k / 2)
+    have hkhalf : m.t (k / 2) ≤ s / 2 := by
+      rw [hsdef, hm, hm]
+      have : ((k / 2 : ℕ) : ℝ) * 2 ≤ k := by exact_mod_cast Nat.div_mul_le_self k 2
+      nlinarith
+    have hpow : m.t (k / 2) ^ α ≤ (s / 2) ^ α :=
+      rpow_le_rpow (by rw [hm]; positivity) hkhalf hα0.le
+    have hKe : 0 ≤ kernel α (s / 2) * exp (-(ω * (s / 2))) :=
+      mul_nonneg (kernel_nonneg hα0 (by positivity)) (exp_pos _).le
+    calc kernel α (s / 2) * exp (-(ω * (s / 2))) *
+          ∑ i ∈ Finset.range (k / 2), τ * m.t (i + 1) ^ (α - 1)
+        ≤ kernel α (s / 2) * exp (-(ω * (s / 2))) * ((s / 2) ^ α / α) :=
+          mul_le_mul_of_nonneg_left (hsum.trans (div_le_div_of_nonneg_right hpow hα0.le)) hKe
+      _ = (s / 2) ^ (α - 1) * ((s / 2) ^ α * exp (-(ω * (s / 2)))) / Gamma (α + 1) := by
+          rw [kernel, Gamma_add_one hα0.ne']
+          field_simp
+      _ ≤ (s / 2) ^ (α - 1) * ω ^ (-α) / Gamma (α + 1) := by
+          apply div_le_div_of_nonneg_right _ hΓ1.le
+          exact mul_le_mul_of_nonneg_left (rpow_mul_exp_neg_le hα0.le hα1.le (by positivity) hω)
+            (rpow_nonneg (by positivity) _)
+  -- Near part: `k/2 ≤ i < k`, where `t_{i+1} ≥ s/2`.
+  have hnear : ∑ i ∈ Finset.Ico (k / 2) k,
+      ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+      (s / 2) ^ (α - 1) * ω ^ (-α) := by
+    have hstep : ∀ i ∈ Finset.Ico (k / 2) k,
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+          (s / 2) ^ (α - 1) * (ab1Weight α m.t k i * exp (-(ω * (m.t k - m.t i)))) := by
+      intro i hi
+      have hi' := Finset.mem_Ico.mp hi
+      have h2i : k ≤ 2 * (i + 1) := by omega
+      have h2i' : (k : ℝ) ≤ 2 * ((i : ℝ) + 1) := by exact_mod_cast h2i
+      have hlow : s / 2 ≤ m.t (i + 1) := by
+        rw [hsdef, hm, hm]; push_cast; nlinarith
+      have hp := rpow_le_rpow_of_nonpos (by positivity : 0 < s / 2) hlow (by linarith : α - 1 ≤ 0)
+      have hw0 := ab1Weight_uniform_nonneg hα0 hτ.le hm hi'.2
+      calc ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i)))
+          ≤ ab1Weight α m.t k i * (s / 2) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) := by
+            gcongr
+        _ = (s / 2) ^ (α - 1) * (ab1Weight α m.t k i * exp (-(ω * (m.t k - m.t i)))) := by ring
+    refine (Finset.sum_le_sum hstep).trans ?_
+    rw [← Finset.mul_sum]
+    apply mul_le_mul_of_nonneg_left _ (rpow_nonneg (by positivity) _)
+    refine le_trans ?_ (m.sum_ab1Weight_exp_le hα0 hω hk)
+    apply Finset.sum_le_sum_of_subset_of_nonneg
+    · intro i hi
+      exact Finset.mem_range.mpr (Finset.mem_Ico.mp hi).2
+    · intro i hi _
+      exact mul_nonneg (ab1Weight_uniform_nonneg hα0 hτ.le hm (Finset.mem_range.mp hi))
+        (exp_pos _).le
+  -- Combine, using `t_{k+1}^{1-α} (s/2)^{α-1} ≤ 4^{1-α} ≤ 4`.
+  have hratio : m.t (k + 1) ^ (1 - α) * (s / 2) ^ (α - 1) ≤ 4 := by
+    have h1 := rpow_mul_rpow_neg_le (by positivity : 0 < s / 2) hsk1' hsk1
+      (by linarith : (0 : ℝ) ≤ 1 - α)
+    rw [show -(1 - α) = α - 1 by ring] at h1
+    refine h1.trans ?_
+    calc (4 : ℝ) ^ (1 - α) ≤ 4 ^ (1 : ℝ) :=
+          rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+      _ = 4 := rpow_one 4
+  have hsum : ∑ i ∈ Finset.range (k / 2),
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) +
+      ∑ i ∈ Finset.Ico (k / 2) k,
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) ≤
+      (s / 2) ^ (α - 1) * ((1 + 1 / Gamma (α + 1)) * ω ^ (-α)) := by
+    have := add_le_add hfar hnear
+    refine this.trans_eq ?_
+    field_simp
+    ring
+  have hp1 : 0 ≤ m.t (k + 1) ^ (1 - α) := rpow_nonneg hsk1' _
+  calc m.t (k + 1) ^ (1 - α) * (∑ i ∈ Finset.range (k / 2),
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))) +
+      ∑ i ∈ Finset.Ico (k / 2) k,
+        ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) * exp (-(ω * (m.t k - m.t i))))
+      ≤ m.t (k + 1) ^ (1 - α) * ((s / 2) ^ (α - 1) * ((1 + 1 / Gamma (α + 1)) * ω ^ (-α))) :=
+        mul_le_mul_of_nonneg_left hsum hp1
+    _ = (m.t (k + 1) ^ (1 - α) * (s / 2) ^ (α - 1)) * ((1 + 1 / Gamma (α + 1)) * ω ^ (-α)) := by
+        ring
+    _ ≤ 4 * ((1 + 1 / Gamma (α + 1)) * ω ^ (-α)) :=
+        mul_le_mul_of_nonneg_right hratio (by positivity)
+    _ = 4 * (1 + 1 / Gamma (α + 1)) * ω ^ (-α) := by ring
+
+/-- The AB1 values satisfy `U_k = u₀ + ∑_{i<k} A_{k,i} f(U_i, t_i)` for every `k`. -/
+lemma ab1Seq_eq_sum (α : ℝ) (t : ℕ → ℝ) (f : E → ℝ → E) (u0 : E) (k : ℕ) :
+    ab1Seq α t f u0 k =
+      u0 + ∑ i ∈ Finset.range k, ab1Weight α t k i • f (ab1Seq α t f u0 i) (t i) := by
+  cases k with
+  | zero => simp [ab1Seq]
+  | succ k => exact ab1Seq_succ α t f u0 k
+
+/-- Summation by parts for AB1 on a uniform mesh:
+`V_k = (A_{k+1,0}/τ) G_0 + ∑_{i<k} A_{k,i} H_i`, with `G_i = f(U_i, t_i)` and `H_i` the slopes
+of `G`. -/
+lemma uniform_ab1_slope_eq (m : Mesh T) {τ : ℝ} (hm : ∀ n, m.t n = n * τ) (f : E → ℝ → E)
+    (u0 : E) (k : ℕ) :
+    m.slope (ab1Seq α m.t f u0) k =
+      (τ⁻¹ * ab1Weight α m.t (k + 1) 0) • f (ab1Seq α m.t f u0 0) (m.t 0) +
+      ∑ i ∈ Finset.range k, ab1Weight α m.t k i •
+        m.slope (fun j => f (ab1Seq α m.t f u0 j) (m.t j)) i := by
+  have hU := ab1Seq_eq_sum α m.t f u0
+  simp only [Mesh.slope, Mesh.h_of_uniform m hm]
+  rw [hU (k + 1), hU k, Finset.sum_range_succ']
+  simp only [ab1Weight_uniform_shift hm]
+  have h1 : ∑ i ∈ Finset.range k, ab1Weight α m.t k i •
+      (τ⁻¹ • (f (ab1Seq α m.t f u0 (i + 1)) (m.t (i + 1)) - f (ab1Seq α m.t f u0 i) (m.t i))) =
+      τ⁻¹ • (∑ i ∈ Finset.range k, ab1Weight α m.t k i •
+        f (ab1Seq α m.t f u0 (i + 1)) (m.t (i + 1)) -
+        ∑ i ∈ Finset.range k, ab1Weight α m.t k i • f (ab1Seq α m.t f u0 i) (m.t i)) := by
+    rw [← Finset.sum_sub_distrib, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [smul_comm, smul_sub]
+  rw [h1]
+  module
+
+/-- Summation by parts with the history split at `p ≤ k`: if
+`V_k = c_{k+1} G_0 + ∑_{i<k} w_{k,i} H_i` with shift-invariant weights, then `V_{k+1} - V_k`
+is the sum of the `G_0` term, the far history `∑_{i<p} (w_{k+1,i} - w_{k,i}) H_i`, the
+boundary term `w_{k+1,p} H_p` and the near history `∑_{p≤i<k} w_{k,i} (H_{i+1} - H_i)`. -/
+lemma slope_succ_sub_of_eq {V H : ℕ → E} {G0 : E} {w : ℕ → ℕ → ℝ} {c : ℕ → ℝ}
+    (hshift : ∀ k i, w (k + 1) (i + 1) = w k i)
+    (hV : ∀ k, V k = c (k + 1) • G0 + ∑ i ∈ Finset.range k, w k i • H i) {p k : ℕ}
+    (hpk : p ≤ k) :
+    V (k + 1) - V k = (c (k + 2) - c (k + 1)) • G0 +
+      ∑ i ∈ Finset.range p, (w (k + 1) i - w k i) • H i + w (k + 1) p • H p +
+      ∑ i ∈ Finset.Ico p k, w k i • (H (i + 1) - H i) := by
+  rw [hV (k + 1), hV k]
+  have h1 : ∑ i ∈ Finset.range (k + 1), w (k + 1) i • H i =
+      ∑ i ∈ Finset.range p, w (k + 1) i • H i +
+        (w (k + 1) p • H p + ∑ i ∈ Finset.Ico p k, w k i • H (i + 1)) := by
+    rw [← Finset.sum_range_add_sum_Ico _ (show p ≤ k + 1 by omega),
+      Finset.sum_eq_sum_Ico_succ_bot (show p < k + 1 by omega)]
+    congr 2
+    rw [← Finset.sum_Ico_add' (fun i => w (k + 1) i • H i) p k 1]
+    exact Finset.sum_congr rfl fun i _ => by rw [hshift]
+  have h2 : ∑ i ∈ Finset.range k, w k i • H i = ∑ i ∈ Finset.range p, w k i • H i +
+      ∑ i ∈ Finset.Ico p k, w k i • H i := (Finset.sum_range_add_sum_Ico _ hpk).symm
+  rw [h1, h2]
+  simp only [sub_smul, smul_sub, Finset.sum_sub_distrib]
+  abel
+
+/-- **Step 1 of Theorem 6.1** (first differences), abstract form. On a uniform mesh, let
+`V_k = (A_{k+1,0}/τ) G_0 + ∑_{i<k} A_{k,i} H_i` with `‖H_i‖ ≤ L (‖V_i‖ + 1)`. Then
+`t_{k+1}^{1-α} ‖V_k‖ ≤ 2 e^{ωT} (‖G_0‖/Γ(α+1) + L T^{1-α} K_{α+1}(T))`, with
+`ω = (8 L (1 + 1/Γ(α+1)) + 1)^{1/α}` independent of the mesh. The proof bounds the
+exponentially weighted maximum `max_k e^{-ω t_{k+1}} t_{k+1}^{1-α} ‖V_k‖`. -/
+lemma uniform_first_diff_bound (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {V H : ℕ → E} {G0 : E} {L : ℝ} (hL : 0 ≤ L)
+    (hV : ∀ k, V k = (τ⁻¹ * ab1Weight α m.t (k + 1) 0) • G0 +
+      ∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i)
+    (hH : ∀ i < m.N, ‖H i‖ ≤ L * (‖V i‖ + 1)) :
+    ∀ k < m.N, m.t (k + 1) ^ (1 - α) * ‖V k‖ ≤
+      2 * exp ((2 * L * (4 * (1 + 1 / Gamma (α + 1))) + 1) ^ (1 / α) * T) *
+        (‖G0‖ / Gamma (α + 1) + L * T ^ (1 - α) * kernelInt α T) := by
+  set Cs := 4 * (1 + 1 / Gamma (α + 1)) with hCs
+  set ω := (2 * L * Cs + 1) ^ (1 / α) with hωdef
+  set A := ‖G0‖ / Gamma (α + 1) + L * T ^ (1 - α) * kernelInt α T with hA
+  have hΓ1 : 0 < Gamma (α + 1) := Gamma_add_one_pos hα0
+  have hCs0 : 0 ≤ Cs := by positivity
+  have hD : 0 < 2 * L * Cs + 1 := by positivity
+  have hω : 0 < ω := rpow_pos_of_pos hD _
+  have hωα : ω ^ (-α) = (2 * L * Cs + 1)⁻¹ := by
+    rw [hωdef, ← rpow_mul hD.le, show 1 / α * -α = -1 by field_simp, rpow_neg_one]
+  have hT0 : 0 ≤ T := m.T_nonneg
+  have hA0 : 0 ≤ A := by
+    have := kernelInt_nonneg hα0 hT0
+    positivity
+  have htpos : ∀ j, 0 < m.t (j + 1) := fun j => by rw [hm]; positivity
+  -- The recursion `‖V_k‖ ≤ (A_{k+1,0}/τ) ‖G_0‖ + L ∑ A_{k,i} ‖V_i‖ + L K_{α+1}(t_k)`.
+  have hrec : ∀ k < m.N, ‖V k‖ ≤ τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖ +
+      L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖ + L * kernelInt α (m.t k) := by
+    intro k hk
+    rw [hV k]
+    have hw0 : 0 ≤ τ⁻¹ * ab1Weight α m.t (k + 1) 0 :=
+      mul_nonneg (inv_nonneg.mpr hτ.le) (ab1Weight_uniform_nonneg hα0 hτ.le hm (Nat.succ_pos k))
+    have hsum : ‖∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i‖ ≤
+        ∑ i ∈ Finset.range k, ab1Weight α m.t k i * (L * (‖V i‖ + 1)) := by
+      refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+      have hi' := Finset.mem_range.mp hi
+      have hwi := ab1Weight_uniform_nonneg hα0 hτ.le hm hi'
+      rw [norm_smul, Real.norm_of_nonneg hwi]
+      exact mul_le_mul_of_nonneg_left (hH i (by omega)) hwi
+    have hsplit : ∑ i ∈ Finset.range k, ab1Weight α m.t k i * (L * (‖V i‖ + 1)) =
+        L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖ + L * kernelInt α (m.t k) := by
+      rw [← m.sum_ab1Weight hα0 k, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    calc ‖(τ⁻¹ * ab1Weight α m.t (k + 1) 0) • G0 +
+          ∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i‖
+        ≤ ‖(τ⁻¹ * ab1Weight α m.t (k + 1) 0) • G0‖ +
+          ‖∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i‖ := norm_add_le _ _
+      _ ≤ τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖ +
+          ∑ i ∈ Finset.range k, ab1Weight α m.t k i * (L * (‖V i‖ + 1)) := by
+          rw [norm_smul, Real.norm_of_nonneg hw0]
+          exact add_le_add le_rfl hsum
+      _ = _ := by rw [hsplit]; ring
+  -- The exponentially weighted bound, by strong induction.
+  have hmain : ∀ k < m.N, exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) * ‖V k‖) ≤ 2 * A := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro hk
+      have hr := hrec k hk
+      have htk1 := htpos k
+      have htk1T : m.t (k + 1) ≤ T := m.t_le_T (by omega)
+      have hp1 : 0 ≤ m.t (k + 1) ^ (1 - α) := rpow_nonneg htk1.le _
+      have hexp1 : exp (-(ω * m.t (k + 1))) ≤ 1 := by
+        rw [exp_le_one_iff]; nlinarith
+      have hexp0 : 0 ≤ exp (-(ω * m.t (k + 1))) := (exp_pos _).le
+      -- The `G_0` term.
+      have hterm1 : m.t (k + 1) ^ (1 - α) * (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖) ≤
+          ‖G0‖ / Gamma (α + 1) := by
+        have hw := ab1Weight_uniform_zero_le hα0 hα1 hτ hm k
+        have hone : m.t (k + 1) ^ (1 - α) * m.t (k + 1) ^ (α - 1) = 1 := by
+          rw [← rpow_add htk1, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero]
+        calc m.t (k + 1) ^ (1 - α) * (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖)
+            ≤ m.t (k + 1) ^ (1 - α) *
+                (τ⁻¹ * (τ * m.t (k + 1) ^ (α - 1) / Gamma (α + 1)) * ‖G0‖) := by
+              gcongr
+          _ = (m.t (k + 1) ^ (1 - α) * m.t (k + 1) ^ (α - 1)) * ‖G0‖ / Gamma (α + 1) := by
+              field_simp
+          _ = ‖G0‖ / Gamma (α + 1) := by rw [hone, one_mul]
+      -- The constant part of `H`.
+      have hterm3 : m.t (k + 1) ^ (1 - α) * (L * kernelInt α (m.t k)) ≤
+          L * T ^ (1 - α) * kernelInt α T := by
+        have h1 : m.t (k + 1) ^ (1 - α) ≤ T ^ (1 - α) :=
+          rpow_le_rpow htk1.le htk1T (by linarith)
+        have h2 : kernelInt α (m.t k) ≤ kernelInt α T :=
+          kernelInt_le_kernelInt hα0 (m.t_nonneg (by omega)) (m.t_le_T (by omega))
+        have h3 : 0 ≤ kernelInt α (m.t k) := kernelInt_nonneg hα0 (m.t_nonneg (by omega))
+        calc m.t (k + 1) ^ (1 - α) * (L * kernelInt α (m.t k))
+            = L * (m.t (k + 1) ^ (1 - α) * kernelInt α (m.t k)) := by ring
+          _ ≤ L * (T ^ (1 - α) * kernelInt α T) := by
+              apply mul_le_mul_of_nonneg_left _ hL
+              exact mul_le_mul h1 h2 h3 (rpow_nonneg hT0 _)
+          _ = L * T ^ (1 - α) * kernelInt α T := by ring
+      -- The history, through the induction hypothesis and the row-sum estimate.
+      have hterm2 : exp (-(ω * m.t (k + 1))) *
+          (m.t (k + 1) ^ (1 - α) * (L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖)) ≤
+            A := by
+        have hVi : ∀ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖ ≤
+            2 * A * (ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) *
+              exp (-(ω * (m.t k - m.t i)))) * exp (ω * m.t (k + 1)) := by
+          intro i hi
+          have hi' := Finset.mem_range.mp hi
+          have hih := ih i hi' (by omega)
+          have hti := htpos i
+          have hwi := ab1Weight_uniform_nonneg hα0 hτ.le hm hi'
+          have hone : m.t (i + 1) ^ (α - 1) * m.t (i + 1) ^ (1 - α) = 1 := by
+            rw [← rpow_add hti, show α - 1 + (1 - α) = (0 : ℝ) by ring, rpow_zero]
+          have hVi' : ‖V i‖ ≤ m.t (i + 1) ^ (α - 1) * (2 * A * exp (ω * m.t (i + 1))) := by
+            have h1 : m.t (i + 1) ^ (1 - α) * ‖V i‖ ≤ 2 * A * exp (ω * m.t (i + 1)) := by
+              have := mul_le_mul_of_nonneg_left hih (exp_pos (ω * m.t (i + 1))).le
+              rwa [← mul_assoc, ← exp_add, show ω * m.t (i + 1) + -(ω * m.t (i + 1)) = 0 by ring,
+                exp_zero, one_mul, mul_comm (exp _)] at this
+            calc ‖V i‖ = m.t (i + 1) ^ (α - 1) * (m.t (i + 1) ^ (1 - α) * ‖V i‖) := by
+                  rw [← mul_assoc, hone, one_mul]
+              _ ≤ m.t (i + 1) ^ (α - 1) * (2 * A * exp (ω * m.t (i + 1))) :=
+                  mul_le_mul_of_nonneg_left h1 (rpow_nonneg hti.le _)
+          have hexpeq : exp (ω * m.t (i + 1)) =
+              exp (-(ω * (m.t k - m.t i))) * exp (ω * m.t (k + 1)) := by
+            rw [← exp_add]; congr 1; rw [hm, hm, hm, hm]; push_cast; ring
+          calc ab1Weight α m.t k i * ‖V i‖
+              ≤ ab1Weight α m.t k i * (m.t (i + 1) ^ (α - 1) * (2 * A * exp (ω * m.t (i + 1)))) :=
+                mul_le_mul_of_nonneg_left hVi' hwi
+            _ = 2 * A * (ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) *
+                exp (-(ω * (m.t k - m.t i)))) * exp (ω * m.t (k + 1)) := by
+                rw [hexpeq]; ring
+        have hsum := Finset.sum_le_sum hVi
+        rw [← Finset.sum_mul, ← Finset.mul_sum] at hsum
+        have hrow := uniform_exp_row_le hα0 hα1 m hτ hm (show k ≤ m.N by omega) hω
+        rw [← hCs, hωα] at hrow
+        have hexpk : exp (-(ω * m.t (k + 1))) * exp (ω * m.t (k + 1)) = 1 := by
+          rw [← exp_add]; simp
+        calc exp (-(ω * m.t (k + 1))) *
+              (m.t (k + 1) ^ (1 - α) * (L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖))
+            ≤ exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) * (L * (2 * A *
+                (∑ i ∈ Finset.range k, ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) *
+                  exp (-(ω * (m.t k - m.t i)))) * exp (ω * m.t (k + 1))))) := by
+              gcongr
+          _ = 2 * A * L * (m.t (k + 1) ^ (1 - α) *
+                ∑ i ∈ Finset.range k, ab1Weight α m.t k i * m.t (i + 1) ^ (α - 1) *
+                  exp (-(ω * (m.t k - m.t i)))) *
+                (exp (-(ω * m.t (k + 1))) * exp (ω * m.t (k + 1))) := by ring
+          _ ≤ 2 * A * L * (Cs * (2 * L * Cs + 1)⁻¹) * 1 := by
+              rw [hexpk]
+              gcongr
+          _ ≤ A := by
+              have hfrac : 2 * L * (Cs * (2 * L * Cs + 1)⁻¹) ≤ 1 := by
+                rw [← div_eq_mul_inv, ← mul_div_assoc, div_le_one hD]
+                linarith
+              nlinarith
+      -- Combine the three terms.
+      calc exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) * ‖V k‖)
+          ≤ exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) *
+              (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖ +
+                L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖ +
+                L * kernelInt α (m.t k))) := by gcongr
+        _ = exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) *
+              (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖) +
+              m.t (k + 1) ^ (1 - α) * (L * kernelInt α (m.t k))) +
+            exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) *
+              (L * ∑ i ∈ Finset.range k, ab1Weight α m.t k i * ‖V i‖)) := by ring
+        _ ≤ 1 * A + A := by
+            have h13 : m.t (k + 1) ^ (1 - α) * (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖) +
+                m.t (k + 1) ^ (1 - α) * (L * kernelInt α (m.t k)) ≤ A := by
+              rw [hA]; exact add_le_add hterm1 hterm3
+            have h13' : 0 ≤ m.t (k + 1) ^ (1 - α) * (τ⁻¹ * ab1Weight α m.t (k + 1) 0 * ‖G0‖) +
+                m.t (k + 1) ^ (1 - α) * (L * kernelInt α (m.t k)) := by
+              have hw := ab1Weight_uniform_nonneg hα0 hτ.le hm (Nat.succ_pos k)
+              have hK := kernelInt_nonneg hα0 (m.t_nonneg (show k ≤ m.N by omega))
+              have hτi : 0 ≤ τ⁻¹ := inv_nonneg.mpr hτ.le
+              positivity
+            exact add_le_add (mul_le_mul hexp1 h13 h13' zero_le_one) hterm2
+        _ = 2 * A := by ring
+  intro k hk
+  have h := hmain k hk
+  have htk1T : m.t (k + 1) ≤ T := m.t_le_T (by omega)
+  have hexpk : exp (ω * m.t (k + 1)) * exp (-(ω * m.t (k + 1))) = 1 := by
+    rw [← exp_add]; simp
+  calc m.t (k + 1) ^ (1 - α) * ‖V k‖
+      = exp (ω * m.t (k + 1)) * (exp (-(ω * m.t (k + 1))) * (m.t (k + 1) ^ (1 - α) * ‖V k‖)) := by
+        rw [← mul_assoc, hexpk, one_mul]
+    _ ≤ exp (ω * T) * (2 * A) := by
+        apply mul_le_mul (exp_le_exp.mpr (by nlinarith)) h
+          (mul_nonneg (exp_pos _).le (mul_nonneg (rpow_nonneg (htpos k).le _) (norm_nonneg _)))
+          (exp_pos _).le
+    _ = 2 * exp (ω * T) * A := by ring
+
+/-- The `G_0` term of the split identity on a uniform mesh, for `n ≥ 1`:
+`‖((A_{n+2,0} - A_{n+1,0})/τ²) G_0‖ ≤ 2(1 - α)/Γ(α) t_n^{α-2} ‖G_0‖`. -/
+lemma uniform_first_term_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) (G0 : E) {n : ℕ} (hn : 1 ≤ n) :
+    ‖τ⁻¹ • ((τ⁻¹ * ab1Weight α m.t (n + 2) 0 - τ⁻¹ * ab1Weight α m.t (n + 1) 0) • G0)‖ ≤
+      2 * (1 - α) / Gamma α * m.t n ^ (α - 2) * ‖G0‖ := by
+  obtain ⟨hlo, hhi⟩ := ab1Weight_uniform_sub_le hα0 hα1 hτ hm (show 0 + 2 ≤ n + 1 by omega)
+  have hgap1 : m.t (n + 1) - m.t (0 + 1) = m.t n := by rw [hm, hm, hm]; push_cast; ring
+  rw [hgap1] at hhi
+  have hτi : 0 ≤ τ⁻¹ := inv_nonneg.mpr hτ.le
+  have hcoef : |τ⁻¹ * ab1Weight α m.t (n + 2) 0 - τ⁻¹ * ab1Weight α m.t (n + 1) 0| ≤
+      τ * (2 * (1 - α) / Gamma α * m.t n ^ (α - 2)) := by
+    rw [← mul_sub, abs_mul, abs_of_nonneg hτi, abs_sub_comm, abs_of_nonneg hlo]
+    calc τ⁻¹ * (ab1Weight α m.t (n + 1) 0 - ab1Weight α m.t (n + 1 + 1) 0)
+        ≤ τ⁻¹ * (2 * (1 - α) / Gamma α * τ ^ 2 * m.t n ^ (α - 2)) :=
+          mul_le_mul_of_nonneg_left hhi hτi
+      _ = τ * (2 * (1 - α) / Gamma α * m.t n ^ (α - 2)) := by field_simp
+  rw [smul_smul, norm_smul, Real.norm_eq_abs, abs_mul, abs_of_nonneg hτi]
+  have hC0 : 0 ≤ 2 * (1 - α) / Gamma α * m.t n ^ (α - 2) :=
+    mul_nonneg (div_nonneg (by linarith) (Gamma_pos_of_pos hα0).le)
+      (rpow_nonneg (by rw [hm]; positivity) _)
+  calc τ⁻¹ * |τ⁻¹ * ab1Weight α m.t (n + 2) 0 - τ⁻¹ * ab1Weight α m.t (n + 1) 0| * ‖G0‖
+      ≤ τ⁻¹ * (τ * (2 * (1 - α) / Gamma α * m.t n ^ (α - 2))) * ‖G0‖ := by
+        gcongr
+    _ = 2 * (1 - α) / Gamma α * m.t n ^ (α - 2) * ‖G0‖ := by field_simp
+
+/-- The far history of the split identity on a uniform mesh: if `p + 1 ≤ n`,
+`‖H_i‖ ≤ C_H t_{i+1}^{α-1}` and `0 < a ≤ t_n - t_p`, then
+`‖τ⁻¹ ∑_{i<p} (A_{n+1,i} - A_{n,i}) H_i‖ ≤ 2(1 - α)/Γ(α) C_H a^{α-2} t_p^α/α`. -/
+lemma uniform_far_history_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {H : ℕ → E} {CH : ℝ} (hCH : 0 ≤ CH)
+    (hHb : ∀ i < m.N, ‖H i‖ ≤ CH * m.t (i + 1) ^ (α - 1)) {n p : ℕ} (hpn : p + 1 ≤ n)
+    (hnN : n < m.N) {a : ℝ} (ha : 0 < a) (hgap : a ≤ m.t n - m.t p) :
+    ‖τ⁻¹ • ∑ i ∈ Finset.range p, (ab1Weight α m.t (n + 1) i - ab1Weight α m.t n i) • H i‖ ≤
+      2 * (1 - α) / Gamma α * CH * a ^ (α - 2) * (m.t p ^ α / α) := by
+  set Cα := 2 * (1 - α) / Gamma α with hCα
+  have hCα0 : 0 ≤ Cα := div_nonneg (by linarith) (Gamma_pos_of_pos hα0).le
+  have hτi : 0 ≤ τ⁻¹ := inv_nonneg.mpr hτ.le
+  have hterm : ∀ i ∈ Finset.range p,
+      ‖(ab1Weight α m.t (n + 1) i - ab1Weight α m.t n i) • H i‖ ≤
+        Cα * CH * a ^ (α - 2) * τ * (τ * m.t (i + 1) ^ (α - 1)) := by
+    intro i hi
+    have hi' := Finset.mem_range.mp hi
+    obtain ⟨hlo, hhi⟩ := ab1Weight_uniform_sub_le hα0 hα1 hτ hm (show i + 2 ≤ n by omega)
+    have hgapi : a ≤ m.t n - m.t (i + 1) := by
+      have : m.t (i + 1) ≤ m.t p := by rw [hm, hm]; gcongr; exact_mod_cast hi'
+      linarith
+    have hpow := rpow_le_rpow_of_nonpos ha hgapi (show α - 2 ≤ 0 by linarith)
+    rw [norm_smul, Real.norm_eq_abs, abs_sub_comm, abs_of_nonneg hlo]
+    calc (ab1Weight α m.t n i - ab1Weight α m.t (n + 1) i) * ‖H i‖
+        ≤ (Cα * τ ^ 2 * a ^ (α - 2)) * (CH * m.t (i + 1) ^ (α - 1)) := by
+          apply mul_le_mul _ (hHb i (by omega)) (norm_nonneg _)
+            (mul_nonneg (mul_nonneg hCα0 (sq_nonneg _)) (rpow_nonneg ha.le _))
+          exact hhi.trans (mul_le_mul_of_nonneg_left hpow (mul_nonneg hCα0 (sq_nonneg _)))
+      _ = Cα * CH * a ^ (α - 2) * τ * (τ * m.t (i + 1) ^ (α - 1)) := by ring
+  have hsum := sum_uniform_rpow_le hα0 hα1 hτ hm p
+  have hK0 : 0 ≤ Cα * CH * a ^ (α - 2) := mul_nonneg (mul_nonneg hCα0 hCH) (rpow_nonneg ha.le _)
+  rw [norm_smul, Real.norm_of_nonneg hτi]
+  calc τ⁻¹ * ‖∑ i ∈ Finset.range p, (ab1Weight α m.t (n + 1) i - ab1Weight α m.t n i) • H i‖
+      ≤ τ⁻¹ * ∑ i ∈ Finset.range p, Cα * CH * a ^ (α - 2) * τ * (τ * m.t (i + 1) ^ (α - 1)) :=
+        mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (Finset.sum_le_sum hterm)) hτi
+    _ = Cα * CH * a ^ (α - 2) * ∑ i ∈ Finset.range p, τ * m.t (i + 1) ^ (α - 1) := by
+        rw [← Finset.mul_sum]; field_simp
+    _ ≤ Cα * CH * a ^ (α - 2) * (m.t p ^ α / α) := mul_le_mul_of_nonneg_left hsum hK0
+
+/-- The boundary term of the split identity on a uniform mesh: for `p + 2 ≤ n + 1`,
+`‖τ⁻¹ A_{n+1,p} H_p‖ ≤ K_α(t_{n+1} - t_{p+1}) ‖H_p‖`. -/
+lemma uniform_boundary_term_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) (H : ℕ → E) {n p : ℕ} (hpn : p + 2 ≤ n + 1) :
+    ‖τ⁻¹ • (ab1Weight α m.t (n + 1) p • H p)‖ ≤
+      kernel α (m.t (n + 1) - m.t (p + 1)) * ‖H p‖ := by
+  have hw := ab1Weight_uniform_le_kernel hα0 hα1 hτ hm hpn
+  have hw0 := ab1Weight_uniform_nonneg hα0 hτ.le hm (show p < n + 1 by omega)
+  have hτi : 0 ≤ τ⁻¹ := inv_nonneg.mpr hτ.le
+  rw [smul_smul, norm_smul, Real.norm_of_nonneg (mul_nonneg hτi hw0)]
+  apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+  calc τ⁻¹ * ab1Weight α m.t (n + 1) p ≤ τ⁻¹ * (τ * kernel α (m.t (n + 1) - m.t (p + 1))) :=
+        mul_le_mul_of_nonneg_left hw hτi
+    _ = kernel α (m.t (n + 1) - m.t (p + 1)) := by field_simp
+
+/-- The near history of the split identity: if `‖(H_{i+1} - H_i)/τ‖ ≤ B` for `p ≤ i < n`,
+then `‖τ⁻¹ ∑_{p≤i<n} A_{n,i} (H_{i+1} - H_i)‖ ≤ B K_{α+1}(t_n - t_p)`. -/
+lemma uniform_near_history_le (hα0 : 0 < α) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {H : ℕ → E} {B : ℝ} {n p : ℕ} (hpn : p ≤ n)
+    (hB : ∀ i ∈ Finset.Ico p n, ‖τ⁻¹ • (H (i + 1) - H i)‖ ≤ B) :
+    ‖τ⁻¹ • ∑ i ∈ Finset.Ico p n, ab1Weight α m.t n i • (H (i + 1) - H i)‖ ≤
+      B * kernelInt α (m.t n - m.t p) := by
+  have hdτ : τ⁻¹ • ∑ i ∈ Finset.Ico p n, ab1Weight α m.t n i • (H (i + 1) - H i) =
+      ∑ i ∈ Finset.Ico p n, ab1Weight α m.t n i • (τ⁻¹ • (H (i + 1) - H i)) := by
+    rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ => smul_comm _ _ _
+  have hterm : ∀ i ∈ Finset.Ico p n,
+      ‖ab1Weight α m.t n i • (τ⁻¹ • (H (i + 1) - H i))‖ ≤ ab1Weight α m.t n i * B := by
+    intro i hi
+    have hw0 := ab1Weight_uniform_nonneg hα0 hτ.le hm (Finset.mem_Ico.mp hi).2
+    rw [norm_smul, Real.norm_of_nonneg hw0]
+    exact mul_le_mul_of_nonneg_left (hB i hi) hw0
+  rw [hdτ]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans_eq ?_)
+  rw [← Finset.sum_mul, m.sum_ab1Weight_Ico hα0 hpn]
+  ring
+
+/-- One step of the induction in Step 2 of Theorem 6.1, for `n + 1 ≥ 2M` with `M ≥ 4`: the
+history is split at `p = n + 1 - q`, `q = ⌊(n + 1)/M⌋`. If the weighted second differences
+before `n` are at most `X`, then the one at `n` is at most an explicit constant plus
+`16 L K_{α+1}(T/M) X`. -/
+lemma uniform_second_diff_step (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {V H : ℕ → E} {G0 : E} {L CH CJ B0 X : ℝ} (hL : 0 ≤ L)
+    (hCH : 0 ≤ CH) (hCJ : 0 ≤ CJ) (hX0 : 0 ≤ X) (hG0 : ‖G0‖ ≤ B0)
+    (hV : ∀ k, V k = (τ⁻¹ * ab1Weight α m.t (k + 1) 0) • G0 +
+      ∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i)
+    (hHb : ∀ i < m.N, ‖H i‖ ≤ CH * m.t (i + 1) ^ (α - 1))
+    (hJ : ∀ i, i + 1 < m.N → ‖τ⁻¹ • (H (i + 1) - H i)‖ ≤
+      L * ‖τ⁻¹ • (V (i + 1) - V i)‖ + CJ * m.t (i + 1) ^ (2 * α - 2))
+    {M n : ℕ} (hM : 4 ≤ M) (hbig : 2 * M ≤ n + 1) (hn : n + 1 < m.N)
+    (ih : ∀ i < n, i + 1 < m.N → m.t (i + 2) ^ (2 - α) * ‖τ⁻¹ • (V (i + 1) - V i)‖ ≤ X) :
+    m.t (n + 2) ^ (2 - α) * ‖τ⁻¹ • (V (n + 1) - V n)‖ ≤
+      2 * (1 - α) / Gamma α * 4 ^ (2 - α) * B0 +
+      2 * (1 - α) / Gamma α * CH * (8 * (M : ℝ)) ^ (2 - α) * (T ^ α / α) +
+      (8 * (M : ℝ)) ^ (1 - α) * 4 ^ (1 - α) * T ^ α * CH / Gamma α +
+      CJ * 4 ^ (2 - 2 * α) * T ^ α * (T ^ α / Gamma (α + 1)) +
+      16 * L * kernelInt α (T / M) * X := by
+  set Cα := 2 * (1 - α) / Gamma α with hCα
+  have hCα0 : 0 ≤ Cα := div_nonneg (by linarith) (Gamma_pos_of_pos hα0).le
+  have hT : 0 ≤ T := m.T_nonneg
+  have htpos : ∀ j, 0 < m.t (j + 1) := fun j => by rw [hm]; positivity
+  have ht0 : ∀ j, 0 ≤ m.t j := fun j => by rw [hm]; positivity
+  set s := m.t (n + 1) with hsdef
+  have hs : 0 < s := htpos n
+  have hsT : s ≤ T := m.t_le_T (by omega)
+  have ht2 : 0 < m.t (n + 2) := htpos (n + 1)
+  have ht2T : m.t (n + 2) ≤ T := m.t_le_T (by omega)
+  have hsτ : s = ((n : ℝ) + 1) * τ := by rw [hsdef, hm]; push_cast; ring
+  have ht2s : m.t (n + 2) ≤ 2 * s := by
+    rw [hsτ, hm]; push_cast
+    have : (n : ℝ) + 2 ≤ 2 * ((n : ℝ) + 1) := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    nlinarith
+  have hWt0 : 0 ≤ m.t (n + 2) ^ (2 - α) := rpow_nonneg ht2.le _
+  have hMpos : (0 : ℝ) < M := by exact_mod_cast (show 0 < M by omega)
+  have hM4R : (4 : ℝ) ≤ M := by exact_mod_cast hM
+  -- Index facts.
+  obtain ⟨q, hqdef⟩ : ∃ q, q = (n + 1) / M := ⟨_, rfl⟩
+  have hq2 : 2 ≤ q := by
+    rw [hqdef, Nat.le_div_iff_mul_le (by omega)]
+    linarith
+  have hqM : q * M ≤ n + 1 := hqdef ▸ Nat.div_mul_le_self (n + 1) M
+  have hqM' : n + 1 < q * M + M := hqdef ▸ Nat.lt_div_mul_add (by omega)
+  have h2q : 2 * q ≤ n + 1 := le_trans (Nat.mul_le_mul_left q (by omega : 2 ≤ M) |>.trans_eq'
+    (by ring)) hqM
+  obtain ⟨p, hpdef⟩ : ∃ p, p = n + 1 - q := ⟨_, rfl⟩
+  have hpn : p + 1 ≤ n := by omega
+  have h2p : n + 1 ≤ 2 * p := by omega
+  have hn1 : 1 ≤ n := by omega
+  have hqR : (2 : ℝ) ≤ q := by exact_mod_cast hq2
+  have hqMR : (q : ℝ) * M ≤ n + 1 := by exact_mod_cast hqM
+  have hqMR' : (n : ℝ) + 1 < q * M + M := by exact_mod_cast hqM'
+  have hpR : (p : ℝ) = n + 1 - q := by
+    rw [hpdef, Nat.cast_sub (by omega)]; push_cast; ring
+  have h2pR : (n : ℝ) + 1 ≤ 2 * p := by exact_mod_cast h2p
+  have hn1R : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  -- Time facts.
+  have hgapq : m.t n - m.t p = ((q : ℝ) - 1) * τ := by rw [hm, hm, hpR]; ring
+  have hgapq' : m.t (n + 1) - m.t (p + 1) = ((q : ℝ) - 1) * τ := by
+    rw [hm, hm]; push_cast; rw [hpR]; ring
+  have hNq : (n : ℝ) + 1 ≤ 4 * M * ((q : ℝ) - 1) := by
+    have h35 : 0 ≤ (M : ℝ) * (3 * q - 5) := mul_nonneg hMpos.le (by linarith)
+    linarith
+  have hql : s / (4 * M) ≤ ((q : ℝ) - 1) * τ := by
+    rw [hsτ, div_le_iff₀ (by positivity)]
+    have := mul_le_mul_of_nonneg_right hNq hτ.le
+    linarith
+  have hqu : ((q : ℝ) - 1) * τ ≤ T / M := by
+    rw [le_div_iff₀ hMpos]
+    have h1 : ((q : ℝ) - 1) * M ≤ (n : ℝ) + 1 := by linarith
+    have h2 : ((q : ℝ) - 1) * τ * M ≤ s := by
+      rw [hsτ]
+      have := mul_le_mul_of_nonneg_right h1 hτ.le
+      linarith
+    linarith
+  have hqs : ((q : ℝ) - 1) * τ ≤ s := by
+    rw [hsτ]
+    have h1 : (q : ℝ) - 1 ≤ (n : ℝ) + 1 := by
+      have : (q : ℝ) * 1 ≤ q * M := mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+      linarith
+    exact mul_le_mul_of_nonneg_right h1 hτ.le
+  have hpl : s / 2 ≤ m.t p := by
+    rw [hsτ, hm]
+    have := mul_le_mul_of_nonneg_right h2pR hτ.le
+    linarith
+  have hp1l : s / 2 ≤ m.t (p + 1) := hpl.trans (m.t_le_t (Nat.le_succ p) (by omega))
+  have hp2l : s / 2 ≤ m.t (p + 2) := hp1l.trans (m.t_le_t (Nat.le_succ _) (by omega))
+  have hnl : s / 2 ≤ m.t n := by
+    rw [hsτ, hm]
+    have := mul_le_mul_of_nonneg_right hn1R hτ.le
+    linarith
+  have hpT : m.t p ≤ T := m.t_le_T (by omega)
+  have hs2 : 0 < s / 2 := by positivity
+  have hs4M : 0 < s / (4 * M) := by positivity
+  -- Ratio bounds for the weight `t_{n+2}^{2-α}`.
+  have h4 : m.t (n + 2) ≤ 4 * (s / 2) := by linarith
+  have h8 : m.t (n + 2) ≤ 8 * (M : ℝ) * (s / (4 * M)) := by
+    rw [show 8 * (M : ℝ) * (s / (4 * M)) = 2 * s by field_simp; ring]; exact ht2s
+  have hR1 : m.t (n + 2) ^ (2 - α) * (s / 2) ^ (α - 2) ≤ 4 ^ (2 - α) := by
+    have := rpow_mul_rpow_neg_le hs2 ht2.le h4 (show (0 : ℝ) ≤ 2 - α by linarith)
+    rwa [show -(2 - α) = α - 2 by ring] at this
+  have hR2 : m.t (n + 2) ^ (2 - α) * (s / (4 * M)) ^ (α - 2) ≤ (8 * (M : ℝ)) ^ (2 - α) := by
+    have := rpow_mul_rpow_neg_le hs4M ht2.le h8 (show (0 : ℝ) ≤ 2 - α by linarith)
+    rwa [show -(2 - α) = α - 2 by ring] at this
+  have hR3 : m.t (n + 2) ^ (1 - α) * (s / (4 * M)) ^ (α - 1) ≤ (8 * (M : ℝ)) ^ (1 - α) := by
+    have := rpow_mul_rpow_neg_le hs4M ht2.le h8 (show (0 : ℝ) ≤ 1 - α by linarith)
+    rwa [show -(1 - α) = α - 1 by ring] at this
+  have hR4 : m.t (n + 2) ^ (1 - α) * (s / 2) ^ (α - 1) ≤ 4 ^ (1 - α) := by
+    have := rpow_mul_rpow_neg_le hs2 ht2.le h4 (show (0 : ℝ) ≤ 1 - α by linarith)
+    rwa [show -(1 - α) = α - 1 by ring] at this
+  have hR5 : m.t (n + 2) ^ (2 - 2 * α) * (s / 2) ^ (2 * α - 2) ≤ 4 ^ (2 - 2 * α) := by
+    have := rpow_mul_rpow_neg_le hs2 ht2.le h4 (show (0 : ℝ) ≤ 2 - 2 * α by linarith)
+    rwa [show -(2 - 2 * α) = 2 * α - 2 by ring] at this
+  have hTα : m.t (n + 2) ^ α ≤ T ^ α := rpow_le_rpow ht2.le ht2T hα0.le
+  have hsα : s ^ α ≤ T ^ α := rpow_le_rpow hs.le hsT hα0.le
+  -- The split identity and the four pieces.
+  have hsplit := slope_succ_sub_of_eq (V := V) (H := H) (G0 := G0) (w := ab1Weight α m.t)
+    (c := fun j => τ⁻¹ * ab1Weight α m.t j 0) (ab1Weight_uniform_shift hm) hV
+    (show p ≤ n by omega)
+  have hA := uniform_first_term_le hα0 hα1 m hτ hm G0 hn1
+  have hB := uniform_far_history_le hα0 hα1 m hτ hm hCH hHb hpn (by omega) hs4M
+    (hgapq ▸ hql)
+  have hC := uniform_boundary_term_le hα0 hα1 m hτ hm H (show p + 2 ≤ n + 1 by omega)
+  have hBnear : ∀ i ∈ Finset.Ico p n, ‖τ⁻¹ • (H (i + 1) - H i)‖ ≤
+      L * X * (s / 2) ^ (α - 2) + CJ * (s / 2) ^ (2 * α - 2) := by
+    intro i hi
+    have hi' := Finset.mem_Ico.mp hi
+    have hJi := hJ i (by omega)
+    have hih := ih i hi'.2 (by omega)
+    have hti2 : s / 2 ≤ m.t (i + 2) := hp2l.trans (m.t_le_t (by omega) (by omega))
+    have hti1 : s / 2 ≤ m.t (i + 1) := hp1l.trans (m.t_le_t (by omega) (by omega))
+    have hti2pos : 0 < m.t (i + 2) := htpos (i + 1)
+    have hWi : ‖τ⁻¹ • (V (i + 1) - V i)‖ ≤ X * (s / 2) ^ (α - 2) := by
+      have hone : m.t (i + 2) ^ (α - 2) * m.t (i + 2) ^ (2 - α) = 1 := by
+        rw [← rpow_add hti2pos, show α - 2 + (2 - α) = (0 : ℝ) by ring, rpow_zero]
+      calc ‖τ⁻¹ • (V (i + 1) - V i)‖
+          = m.t (i + 2) ^ (α - 2) * (m.t (i + 2) ^ (2 - α) * ‖τ⁻¹ • (V (i + 1) - V i)‖) := by
+            rw [← mul_assoc, hone, one_mul]
+        _ ≤ (s / 2) ^ (α - 2) * X := by
+            apply mul_le_mul (rpow_le_rpow_of_nonpos hs2 hti2 (by linarith)) hih
+              (mul_nonneg (rpow_nonneg hti2pos.le _) (norm_nonneg _))
+              (rpow_nonneg hs2.le _)
+        _ = X * (s / 2) ^ (α - 2) := by ring
+    have hpow := rpow_le_rpow_of_nonpos hs2 hti1 (show 2 * α - 2 ≤ 0 by linarith)
+    calc ‖τ⁻¹ • (H (i + 1) - H i)‖
+        ≤ L * ‖τ⁻¹ • (V (i + 1) - V i)‖ + CJ * m.t (i + 1) ^ (2 * α - 2) := hJi
+      _ ≤ L * (X * (s / 2) ^ (α - 2)) + CJ * (s / 2) ^ (2 * α - 2) := by gcongr
+      _ = L * X * (s / 2) ^ (α - 2) + CJ * (s / 2) ^ (2 * α - 2) := by ring
+  have hD := uniform_near_history_le hα0 m hτ hm (show p ≤ n by omega) hBnear
+  rw [hgapq] at hD
+  -- Pointwise bounds of the pieces in terms of `s`.
+  have hA' : ‖τ⁻¹ • ((τ⁻¹ * ab1Weight α m.t (n + 2) 0 - τ⁻¹ * ab1Weight α m.t (n + 1) 0) • G0)‖
+      ≤ Cα * (s / 2) ^ (α - 2) * B0 := by
+    refine hA.trans ?_
+    have hpow := rpow_le_rpow_of_nonpos hs2 hnl (show α - 2 ≤ 0 by linarith)
+    gcongr
+  have hB' : ‖τ⁻¹ • ∑ i ∈ Finset.range p,
+      (ab1Weight α m.t (n + 1) i - ab1Weight α m.t n i) • H i‖ ≤
+      Cα * CH * (s / (4 * M)) ^ (α - 2) * (T ^ α / α) := by
+    refine hB.trans ?_
+    have hpα : m.t p ^ α ≤ T ^ α := rpow_le_rpow (ht0 p) hpT hα0.le
+    gcongr
+  have hC' : ‖τ⁻¹ • (ab1Weight α m.t (n + 1) p • H p)‖ ≤
+      (s / (4 * M)) ^ (α - 1) / Gamma α * (CH * (s / 2) ^ (α - 1)) := by
+    refine hC.trans ?_
+    rw [hgapq']
+    have hK := kernel_le_kernel_of_le hα0 hα1.le hs4M hql
+    have hHp : ‖H p‖ ≤ CH * (s / 2) ^ (α - 1) := by
+      refine (hHb p (by omega)).trans (mul_le_mul_of_nonneg_left ?_ hCH)
+      exact rpow_le_rpow_of_nonpos hs2 hp1l (by linarith)
+    calc kernel α (((q : ℝ) - 1) * τ) * ‖H p‖ ≤ kernel α (s / (4 * M)) * (CH * (s / 2) ^ (α - 1)) :=
+          mul_le_mul hK hHp (norm_nonneg _) (kernel_nonneg hα0 hs4M.le)
+      _ = (s / (4 * M)) ^ (α - 1) / Gamma α * (CH * (s / 2) ^ (α - 1)) := by rw [kernel]
+  -- Weighted bounds of the four pieces.
+  have hwA : m.t (n + 2) ^ (2 - α) * (Cα * (s / 2) ^ (α - 2) * B0) ≤ Cα * 4 ^ (2 - α) * B0 := by
+    calc m.t (n + 2) ^ (2 - α) * (Cα * (s / 2) ^ (α - 2) * B0)
+        = Cα * (m.t (n + 2) ^ (2 - α) * (s / 2) ^ (α - 2)) * B0 := by ring
+      _ ≤ Cα * 4 ^ (2 - α) * B0 := by
+          have hB00 : 0 ≤ B0 := (norm_nonneg _).trans hG0
+          gcongr
+  have hwB : m.t (n + 2) ^ (2 - α) * (Cα * CH * (s / (4 * M)) ^ (α - 2) * (T ^ α / α)) ≤
+      Cα * CH * (8 * (M : ℝ)) ^ (2 - α) * (T ^ α / α) := by
+    calc m.t (n + 2) ^ (2 - α) * (Cα * CH * (s / (4 * M)) ^ (α - 2) * (T ^ α / α))
+        = Cα * CH * (m.t (n + 2) ^ (2 - α) * (s / (4 * M)) ^ (α - 2)) * (T ^ α / α) := by ring
+      _ ≤ Cα * CH * (8 * (M : ℝ)) ^ (2 - α) * (T ^ α / α) := by gcongr
+  have hwC : m.t (n + 2) ^ (2 - α) *
+      ((s / (4 * M)) ^ (α - 1) / Gamma α * (CH * (s / 2) ^ (α - 1))) ≤
+      (8 * (M : ℝ)) ^ (1 - α) * 4 ^ (1 - α) * T ^ α * CH / Gamma α := by
+    have hsplitpow : m.t (n + 2) ^ (2 - α) =
+        m.t (n + 2) ^ (1 - α) * m.t (n + 2) ^ (1 - α) * m.t (n + 2) ^ α := by
+      rw [← rpow_add ht2, ← rpow_add ht2]; ring_nf
+    rw [hsplitpow]
+    calc m.t (n + 2) ^ (1 - α) * m.t (n + 2) ^ (1 - α) * m.t (n + 2) ^ α *
+          ((s / (4 * M)) ^ (α - 1) / Gamma α * (CH * (s / 2) ^ (α - 1)))
+        = (m.t (n + 2) ^ (1 - α) * (s / (4 * M)) ^ (α - 1)) *
+          (m.t (n + 2) ^ (1 - α) * (s / 2) ^ (α - 1)) * m.t (n + 2) ^ α * CH / Gamma α := by
+          ring
+      _ ≤ (8 * (M : ℝ)) ^ (1 - α) * 4 ^ (1 - α) * T ^ α * CH / Gamma α := by gcongr
+  have hwD : m.t (n + 2) ^ (2 - α) * ((L * X * (s / 2) ^ (α - 2) + CJ * (s / 2) ^ (2 * α - 2)) *
+      kernelInt α (((q : ℝ) - 1) * τ)) ≤
+      16 * L * kernelInt α (T / M) * X +
+        CJ * 4 ^ (2 - 2 * α) * T ^ α * (T ^ α / Gamma (α + 1)) := by
+    have hq0 : 0 ≤ ((q : ℝ) - 1) * τ := mul_nonneg (by linarith) hτ.le
+    have hK1 : kernelInt α (((q : ℝ) - 1) * τ) ≤ kernelInt α (T / M) :=
+      kernelInt_le_kernelInt hα0 hq0 hqu
+    have hK2 : kernelInt α (((q : ℝ) - 1) * τ) ≤ kernelInt α s :=
+      kernelInt_le_kernelInt hα0 hq0 hqs
+    have hK0 : 0 ≤ kernelInt α (((q : ℝ) - 1) * τ) := kernelInt_nonneg hα0 hq0
+    have h16 : (4 : ℝ) ^ (2 - α) ≤ 16 := by
+      calc (4 : ℝ) ^ (2 - α) ≤ 4 ^ (2 : ℝ) :=
+            rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        _ = 16 := by norm_num
+    have hD1 : m.t (n + 2) ^ (2 - α) * (L * X * (s / 2) ^ (α - 2)) *
+        kernelInt α (((q : ℝ) - 1) * τ) ≤ 16 * L * kernelInt α (T / M) * X := by
+      calc m.t (n + 2) ^ (2 - α) * (L * X * (s / 2) ^ (α - 2)) *
+            kernelInt α (((q : ℝ) - 1) * τ)
+          = (m.t (n + 2) ^ (2 - α) * (s / 2) ^ (α - 2)) * L * X *
+            kernelInt α (((q : ℝ) - 1) * τ) := by ring
+        _ ≤ 16 * L * X * kernelInt α (T / M) := by
+            gcongr
+            exact hR1.trans h16
+        _ = 16 * L * kernelInt α (T / M) * X := by ring
+    have hD2 : m.t (n + 2) ^ (2 - α) * (CJ * (s / 2) ^ (2 * α - 2)) *
+        kernelInt α (((q : ℝ) - 1) * τ) ≤
+          CJ * 4 ^ (2 - 2 * α) * T ^ α * (T ^ α / Gamma (α + 1)) := by
+      have hsplitpow : m.t (n + 2) ^ (2 - α) = m.t (n + 2) ^ (2 - 2 * α) * m.t (n + 2) ^ α := by
+        rw [← rpow_add ht2]; ring_nf
+      have hKs : kernelInt α s ≤ T ^ α / Gamma (α + 1) :=
+        div_le_div_of_nonneg_right hsα (Gamma_add_one_pos hα0).le
+      rw [hsplitpow]
+      calc m.t (n + 2) ^ (2 - 2 * α) * m.t (n + 2) ^ α * (CJ * (s / 2) ^ (2 * α - 2)) *
+            kernelInt α (((q : ℝ) - 1) * τ)
+          = CJ * (m.t (n + 2) ^ (2 - 2 * α) * (s / 2) ^ (2 * α - 2)) * m.t (n + 2) ^ α *
+            kernelInt α (((q : ℝ) - 1) * τ) := by ring
+        _ ≤ CJ * 4 ^ (2 - 2 * α) * T ^ α * (T ^ α / Gamma (α + 1)) := by
+            gcongr
+            exact hK2.trans hKs
+    calc m.t (n + 2) ^ (2 - α) * ((L * X * (s / 2) ^ (α - 2) + CJ * (s / 2) ^ (2 * α - 2)) *
+          kernelInt α (((q : ℝ) - 1) * τ))
+        = m.t (n + 2) ^ (2 - α) * (L * X * (s / 2) ^ (α - 2)) *
+            kernelInt α (((q : ℝ) - 1) * τ) +
+          m.t (n + 2) ^ (2 - α) * (CJ * (s / 2) ^ (2 * α - 2)) *
+            kernelInt α (((q : ℝ) - 1) * τ) := by ring
+      _ ≤ _ := add_le_add hD1 hD2
+  -- Combine.
+  have hnorm : ‖τ⁻¹ • (V (n + 1) - V n)‖ ≤
+      ‖τ⁻¹ • ((τ⁻¹ * ab1Weight α m.t (n + 2) 0 - τ⁻¹ * ab1Weight α m.t (n + 1) 0) • G0)‖ +
+      ‖τ⁻¹ • ∑ i ∈ Finset.range p, (ab1Weight α m.t (n + 1) i - ab1Weight α m.t n i) • H i‖ +
+      ‖τ⁻¹ • (ab1Weight α m.t (n + 1) p • H p)‖ +
+      ‖τ⁻¹ • ∑ i ∈ Finset.Ico p n, ab1Weight α m.t n i • (H (i + 1) - H i)‖ := by
+    rw [hsplit, smul_add, smul_add, smul_add]
+    refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
+    refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
+    exact norm_add_le _ _
+  have hsum := add_le_add (add_le_add (add_le_add hA' hB') hC') hD
+  calc m.t (n + 2) ^ (2 - α) * ‖τ⁻¹ • (V (n + 1) - V n)‖
+      ≤ m.t (n + 2) ^ (2 - α) * (Cα * (s / 2) ^ (α - 2) * B0) +
+        m.t (n + 2) ^ (2 - α) * (Cα * CH * (s / (4 * M)) ^ (α - 2) * (T ^ α / α)) +
+        m.t (n + 2) ^ (2 - α) *
+          ((s / (4 * M)) ^ (α - 1) / Gamma α * (CH * (s / 2) ^ (α - 1))) +
+        m.t (n + 2) ^ (2 - α) * ((L * X * (s / 2) ^ (α - 2) + CJ * (s / 2) ^ (2 * α - 2)) *
+          kernelInt α (((q : ℝ) - 1) * τ)) := by
+        rw [← mul_add, ← mul_add, ← mul_add]
+        exact mul_le_mul_of_nonneg_left (hnorm.trans hsum) hWt0
+    _ ≤ _ := by linarith [hwA, hwB, hwC, hwD]
+
+/-- **Step 2 of Theorem 6.1** (second differences), abstract form. On uniform meshes, let
+`V_k = (A_{k+1,0}/τ) G_0 + ∑_{i<k} A_{k,i} H_i` with `t_{k+1}^{1-α} ‖V_k‖ ≤ C_V`,
+`‖H_i‖ ≤ C_H t_{i+1}^{α-1}` and
+`‖(H_{i+1} - H_i)/τ‖ ≤ L ‖(V_{i+1} - V_i)/τ‖ + C_J t_{i+1}^{2α-2}`. Then
+`t_{k+2}^{2-α} ‖(V_{k+1} - V_k)/τ‖` is bounded by a constant independent of the mesh. -/
+lemma uniform_second_diff_bound (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {L CV CH CJ B0 : ℝ}
+    (hL : 0 ≤ L) (hCV : 0 ≤ CV) (hCH : 0 ≤ CH) (hCJ : 0 ≤ CJ) :
+    ∃ C, ∀ (m : Mesh T) (τ : ℝ) (V H : ℕ → E) (G0 : E), 0 < τ → (∀ n, m.t n = n * τ) →
+      ‖G0‖ ≤ B0 →
+      (∀ k, V k = (τ⁻¹ * ab1Weight α m.t (k + 1) 0) • G0 +
+        ∑ i ∈ Finset.range k, ab1Weight α m.t k i • H i) →
+      (∀ k < m.N, m.t (k + 1) ^ (1 - α) * ‖V k‖ ≤ CV) →
+      (∀ i < m.N, ‖H i‖ ≤ CH * m.t (i + 1) ^ (α - 1)) →
+      (∀ i, i + 1 < m.N → ‖τ⁻¹ • (H (i + 1) - H i)‖ ≤
+        L * ‖τ⁻¹ • (V (i + 1) - V i)‖ + CJ * m.t (i + 1) ^ (2 * α - 2)) →
+      ∀ k, k + 1 < m.N → m.t (k + 2) ^ (2 - α) * ‖τ⁻¹ • (V (k + 1) - V k)‖ ≤ C := by
+  have hΓ1 : 0 < Gamma (α + 1) := Gamma_add_one_pos hα0
+  -- Choose `M ≥ 4` with `16 L K_{α+1}(T/M) ≤ 1/2`.
+  obtain ⟨M, hM4, hKM⟩ : ∃ M : ℕ, 4 ≤ M ∧ 16 * L * kernelInt α (T / M) ≤ 1 / 2 := by
+    set ε := Gamma (α + 1) / (32 * L + 1) with hε
+    have hε0 : 0 < ε := by positivity
+    obtain ⟨M0, hM0⟩ := exists_nat_gt (T / ε ^ (1 / α))
+    refine ⟨M0 + 4, by omega, ?_⟩
+    have hMpos : (0 : ℝ) < ((M0 + 4 : ℕ) : ℝ) := by positivity
+    have hTM : T / ((M0 + 4 : ℕ) : ℝ) ≤ ε ^ (1 / α) := by
+      rw [div_le_iff₀ hMpos]
+      have h1 : T / ε ^ (1 / α) < ((M0 + 4 : ℕ) : ℝ) := by push_cast; linarith
+      rw [div_lt_iff₀ (rpow_pos_of_pos hε0 _)] at h1
+      linarith
+    have hpow : (T / ((M0 + 4 : ℕ) : ℝ)) ^ α ≤ ε := by
+      calc (T / ((M0 + 4 : ℕ) : ℝ)) ^ α ≤ (ε ^ (1 / α)) ^ α :=
+            rpow_le_rpow (by positivity) hTM hα0.le
+        _ = ε := by rw [← rpow_mul hε0.le, one_div_mul_cancel hα0.ne', rpow_one]
+    have hK : kernelInt α (T / ((M0 + 4 : ℕ) : ℝ)) ≤ 1 / (32 * L + 1) := by
+      rw [kernelInt, div_le_iff₀ hΓ1]
+      calc (T / ((M0 + 4 : ℕ) : ℝ)) ^ α ≤ ε := hpow
+        _ = 1 / (32 * L + 1) * Gamma (α + 1) := by rw [hε]; ring
+    calc 16 * L * kernelInt α (T / ((M0 + 4 : ℕ) : ℝ)) ≤ 16 * L * (1 / (32 * L + 1)) :=
+          mul_le_mul_of_nonneg_left hK (by positivity)
+      _ ≤ 1 / 2 := by
+          rw [mul_one_div, div_le_iff₀ (by positivity)]
+          linarith
+  -- The constants.
+  set Ksmall := 3 * (2 * (M : ℝ) + 2) * CV with hKsmall
+  set Kbig := 2 * (1 - α) / Gamma α * 4 ^ (2 - α) * B0 +
+      2 * (1 - α) / Gamma α * CH * (8 * (M : ℝ)) ^ (2 - α) * (T ^ α / α) +
+      (8 * (M : ℝ)) ^ (1 - α) * 4 ^ (1 - α) * T ^ α * CH / Gamma α +
+      CJ * 4 ^ (2 - 2 * α) * T ^ α * (T ^ α / Gamma (α + 1)) with hKbig
+  refine ⟨2 * max Ksmall Kbig, ?_⟩
+  intro m τ V H G0 hτ hm hG0 hV hVb hHb hJ
+  set X := 2 * max Ksmall Kbig with hX
+  have hKs0 : 0 ≤ Ksmall := by positivity
+  have hXs : Ksmall ≤ X := by rw [hX]; linarith [le_max_left Ksmall Kbig]
+  have hX0 : 0 ≤ X := hKs0.trans hXs
+  have hXb : Kbig + 16 * L * kernelInt α (T / M) * X ≤ X := by
+    have : 16 * L * kernelInt α (T / M) * X ≤ 1 / 2 * X := mul_le_mul_of_nonneg_right hKM hX0
+    rw [hX] at this ⊢; linarith [le_max_right Ksmall Kbig]
+  have htpos : ∀ j, 0 < m.t (j + 1) := fun j => by rw [hm]; positivity
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ n ih =>
+    intro hn
+    rcases lt_or_ge (n + 1) (2 * M) with hsmall | hbig
+    · -- Few steps: use the first-difference bound twice.
+      have hV1 := hVb (n + 1) hn
+      have hV0 := hVb n (by omega)
+      have ht1 := htpos n
+      have ht2 := htpos (n + 1)
+      have hWt0 : 0 ≤ m.t (n + 2) ^ (2 - α) := rpow_nonneg ht2.le _
+      have ht2s : m.t (n + 2) ≤ 2 * m.t (n + 1) := by
+        rw [hm, hm]; push_cast
+        have : (n : ℝ) + 2 ≤ 2 * ((n : ℝ) + 1) := by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+        nlinarith
+      have hsplitpow : m.t (n + 2) ^ (2 - α) = m.t (n + 2) * m.t (n + 2) ^ (1 - α) := by
+        rw [show (2 : ℝ) - α = 1 + (1 - α) by ring, rpow_add ht2, rpow_one]
+      have hratio : m.t (n + 2) ^ (1 - α) ≤ 2 * m.t (n + 1) ^ (1 - α) := by
+        calc m.t (n + 2) ^ (1 - α) ≤ (2 * m.t (n + 1)) ^ (1 - α) :=
+              rpow_le_rpow ht2.le ht2s (by linarith)
+          _ = 2 ^ (1 - α) * m.t (n + 1) ^ (1 - α) := mul_rpow (by norm_num) ht1.le
+          _ ≤ 2 * m.t (n + 1) ^ (1 - α) := by
+              apply mul_le_mul_of_nonneg_right _ (rpow_nonneg ht1.le _)
+              calc (2 : ℝ) ^ (1 - α) ≤ 2 ^ (1 : ℝ) :=
+                    rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+                _ = 2 := rpow_one 2
+      have hnum : m.t (n + 2) * τ⁻¹ = (n : ℝ) + 2 := by
+        rw [hm]; push_cast; field_simp
+      have hn2 : (n : ℝ) + 2 ≤ 2 * (M : ℝ) + 2 := by
+        have : ((n + 1 : ℕ) : ℝ) < ((2 * M : ℕ) : ℝ) := by exact_mod_cast hsmall
+        push_cast at this
+        linarith
+      calc m.t (n + 2) ^ (2 - α) * ‖τ⁻¹ • (V (n + 1) - V n)‖
+          ≤ m.t (n + 2) ^ (2 - α) * (τ⁻¹ * (‖V (n + 1)‖ + ‖V n‖)) := by
+            apply mul_le_mul_of_nonneg_left _ hWt0
+            rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hτ.le)]
+            exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (inv_nonneg.mpr hτ.le)
+        _ = (m.t (n + 2) * τ⁻¹) * (m.t (n + 2) ^ (1 - α) * ‖V (n + 1)‖ +
+              m.t (n + 2) ^ (1 - α) * ‖V n‖) := by rw [hsplitpow]; ring
+        _ ≤ ((n : ℝ) + 2) * (CV + 2 * CV) := by
+            rw [hnum]
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            apply add_le_add hV1
+            calc m.t (n + 2) ^ (1 - α) * ‖V n‖ ≤ (2 * m.t (n + 1) ^ (1 - α)) * ‖V n‖ :=
+                  mul_le_mul_of_nonneg_right hratio (norm_nonneg _)
+              _ = 2 * (m.t (n + 1) ^ (1 - α) * ‖V n‖) := by ring
+              _ ≤ 2 * CV := mul_le_mul_of_nonneg_left hV0 (by norm_num)
+        _ ≤ (2 * (M : ℝ) + 2) * (CV + 2 * CV) :=
+            mul_le_mul_of_nonneg_right hn2 (by positivity)
+        _ = Ksmall := by rw [hKsmall]; ring
+        _ ≤ X := hXs
+    · -- Many steps: split the history.
+      have hstep := uniform_second_diff_step hα0 hα1 m hτ hm hL hCH hCJ hX0 hG0 hV hHb hJ hM4
+        hbig hn (fun i hi hiN => ih i hi hiN)
+      exact hstep.trans (by rw [hKbig] at hXb; linarith)
+
+/-! ### Consequences of (Reg) -/
+
+/-- Consequences of (Reg) on the convex set `K = Q × [0, T]`: for some `L ≥ 0`, `f` is
+differentiable on `K` with `‖Df‖ ≤ L`, `‖f(q) - f(p)‖ ≤ L ‖q - p‖`, and
+`‖f(q) - f(p) - Df(p)(q - p)‖ ≤ L ‖q - p‖²` for `p, q ∈ K`. -/
+lemma regHyp_bounds {f : E → ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T) :
+    ∃ L, 0 ≤ L ∧
+      (∀ p ∈ Q ×ˢ Icc 0 T, DifferentiableAt ℝ (Function.uncurry f) p ∧
+        ‖fderiv ℝ (Function.uncurry f) p‖ ≤ L) ∧
+      (∀ p ∈ Q ×ˢ Icc 0 T, ∀ q ∈ Q ×ˢ Icc 0 T,
+        ‖Function.uncurry f q - Function.uncurry f p‖ ≤ L * ‖q - p‖) ∧
+      (∀ p ∈ Q ×ˢ Icc 0 T, ∀ q ∈ Q ×ˢ Icc 0 T,
+        ‖Function.uncurry f q - Function.uncurry f p -
+          fderiv ℝ (Function.uncurry f) p (q - p)‖ ≤ L * ‖q - p‖ ^ 2) := by
+  obtain ⟨O, hO, hQO, hf, C, hC⟩ := hreg
+  set F := Function.uncurry f with hF
+  set K := Q ×ˢ Icc (0 : ℝ) T with hK
+  have hKc : Convex ℝ K := hQ.prod (convex_Icc 0 T)
+  refine ⟨max C 0, le_max_right _ _, ?_⟩
+  have hdiffO : ∀ p ∈ O, DifferentiableAt ℝ F p := fun p hp =>
+    (hf.differentiableOn (by norm_num)).differentiableAt (hO.mem_nhds hp)
+  have hDF : ContDiffOn ℝ 1 (fderiv ℝ F) O := hf.fderiv_of_isOpen hO (by norm_num)
+  have hdiffDF : ∀ p ∈ O, DifferentiableAt ℝ (fderiv ℝ F) p := fun p hp =>
+    (hDF.differentiableOn (by norm_num)).differentiableAt (hO.mem_nhds hp)
+  have hD2 : ∀ p ∈ O, ‖fderiv ℝ (fderiv ℝ F) p‖ ≤ max C 0 := by
+    intro p hp
+    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    exact (hC p hp).2.trans (le_max_left _ _)
+  have hD1 : ∀ p ∈ K, DifferentiableAt ℝ F p ∧ ‖fderiv ℝ F p‖ ≤ max C 0 := fun p hp =>
+    ⟨hdiffO p (hQO hp), (hC p (hQO hp)).1.trans (le_max_left _ _)⟩
+  have hlip : ∀ p ∈ K, ∀ q ∈ K, ‖F q - F p‖ ≤ max C 0 * ‖q - p‖ := fun p hp q hq =>
+    hKc.norm_image_sub_le_of_norm_fderiv_le (fun x hx => (hD1 x hx).1)
+      (fun x hx => (hD1 x hx).2) hp hq
+  refine ⟨hD1, hlip, ?_⟩
+  intro p hp q hq
+  -- `Df` is Lipschitz on `K`.
+  have hDlip : ∀ z ∈ K, ‖fderiv ℝ F z - fderiv ℝ F p‖ ≤ max C 0 * ‖z - p‖ := fun z hz =>
+    hKc.norm_image_sub_le_of_norm_fderiv_le (fun x hx => hdiffDF x (hQO hx))
+      (fun x hx => hD2 x (hQO hx)) hp hz
+  -- Mean value inequality for `φ(z) = F z - Df(p) z` on `K ∩ closedBall p ‖q - p‖`.
+  set S := K ∩ Metric.closedBall p ‖q - p‖ with hS
+  have hSc : Convex ℝ S := hKc.inter (convex_closedBall _ _)
+  have hpS : p ∈ S := ⟨hp, Metric.mem_closedBall_self (norm_nonneg _)⟩
+  have hqS : q ∈ S := ⟨hq, by rw [Metric.mem_closedBall, dist_eq_norm]⟩
+  have hφ : ∀ z ∈ S, HasFDerivAt (fun z => F z - fderiv ℝ F p z)
+      (fderiv ℝ F z - fderiv ℝ F p) z := fun z hz =>
+    (hdiffO z (hQO hz.1)).hasFDerivAt.sub (fderiv ℝ F p).hasFDerivAt
+  have hbound : ∀ z ∈ S, ‖fderiv ℝ (fun z => F z - fderiv ℝ F p z) z‖ ≤ max C 0 * ‖q - p‖ := by
+    intro z hz
+    rw [(hφ z hz).fderiv]
+    refine (hDlip z hz.1).trans (mul_le_mul_of_nonneg_left ?_ (le_max_right _ _))
+    have := hz.2
+    rwa [Metric.mem_closedBall, dist_eq_norm] at this
+  have key := hSc.norm_image_sub_le_of_norm_fderiv_le (fun z hz => (hφ z hz).differentiableAt)
+    hbound hpS hqS
+  have heq : (F q - fderiv ℝ F p q) - (F p - fderiv ℝ F p p) =
+      F q - F p - fderiv ℝ F p (q - p) := by
+    rw [map_sub]; abel
+  rw [heq] at key
+  calc ‖F q - F p - fderiv ℝ F p (q - p)‖ ≤ max C 0 * ‖q - p‖ * ‖q - p‖ := key
+    _ = max C 0 * ‖q - p‖ ^ 2 := by ring
+
+/-- The chain rule for the forcing `g(t) = f(u(t), t)`: if `u` is differentiable at `s` and
+`(u(s), s)` lies where `‖Df‖ ≤ L`, then `g'(s) = Df(u(s), s)(u'(s), 1)` and
+`‖g'(s)‖ ≤ L (‖u'(s)‖ + 1)`. -/
+lemma hasDerivAt_forcing {f : E → ℝ → E} {u : ℝ → E} {s L : ℝ}
+    (hf : DifferentiableAt ℝ (Function.uncurry f) (u s, s))
+    (hfL : ‖fderiv ℝ (Function.uncurry f) (u s, s)‖ ≤ L) (hu : DifferentiableAt ℝ u s) :
+    HasDerivAt (fun r => f (u r) r)
+        (fderiv ℝ (Function.uncurry f) (u s, s) (deriv u s, 1)) s ∧
+      ‖fderiv ℝ (Function.uncurry f) (u s, s) (deriv u s, 1)‖ ≤ L * (‖deriv u s‖ + 1) := by
+  have hpath : HasDerivAt (fun r => (u r, r)) (deriv u s, (1 : ℝ)) s :=
+    hu.hasDerivAt.prodMk (hasDerivAt_id s)
+  refine ⟨HasFDerivAt.comp_hasDerivAt (f := fun r => (u r, r)) s hf.hasFDerivAt hpath, ?_⟩
+  have hL : 0 ≤ L := (norm_nonneg _).trans hfL
+  calc ‖fderiv ℝ (Function.uncurry f) (u s, s) (deriv u s, 1)‖
+      ≤ ‖fderiv ℝ (Function.uncurry f) (u s, s)‖ * ‖((deriv u s, (1 : ℝ)) : E × ℝ)‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+    _ ≤ L * (‖deriv u s‖ + 1) := by
+        apply mul_le_mul hfL _ (norm_nonneg _) hL
+        rw [Prod.norm_mk, norm_one]
+        exact max_le (by linarith [norm_nonneg (deriv u s)]) (by linarith [norm_nonneg (deriv u s)])
+
+/-! ### Steps 1 and 2 for AB1 on uniform meshes -/
+
+/-- Bounds (6.1) and (6.2) for AB1 on uniform meshes (Steps 1 and 2 of Theorem 6.1), with
+the bound `‖H_i‖ ≤ C_H t_{i+1}^{α-1}` for the slopes `H_i` of `G_i = f(U_i, t_i)`. The
+constants do not depend on the mesh. -/
+lemma uniform_ab1_bounds (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E} {u0 : E}
+    {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T) :
+    ∃ CV CH CW : ℝ, 0 ≤ CV ∧ 0 ≤ CH ∧ ∀ (m : Mesh T) (τ : ℝ), 0 < τ → (∀ n, m.t n = n * τ) →
+      (∀ n ≤ m.N, ab1Seq α m.t f u0 n ∈ Q) →
+      (∀ k < m.N, m.t (k + 1) ^ (1 - α) * ‖m.slope (ab1Seq α m.t f u0) k‖ ≤ CV) ∧
+      (∀ i < m.N, ‖m.slope (fun j => f (ab1Seq α m.t f u0 j) (m.t j)) i‖ ≤
+        CH * m.t (i + 1) ^ (α - 1)) ∧
+      (∀ k, k + 1 < m.N → m.t (k + 2) ^ (2 - α) *
+        ‖τ⁻¹ • (m.slope (ab1Seq α m.t f u0) (k + 1) - m.slope (ab1Seq α m.t f u0) k)‖ ≤ CW) := by
+  obtain ⟨L, hL, hD1, hlip, htaylor⟩ := regHyp_bounds hQ hreg
+  set CV := 2 * exp ((2 * L * (4 * (1 + 1 / Gamma (α + 1))) + 1) ^ (1 / α) * T) *
+    (‖f u0 0‖ / Gamma (α + 1) + L * T ^ (1 - α) * kernelInt α T) with hCV
+  have hCV0 : 0 ≤ CV := by
+    have := kernelInt_nonneg hα0 hT.le
+    have := Gamma_add_one_pos hα0
+    positivity
+  set CH := L * (CV + T ^ (1 - α)) with hCH
+  have hCH0 : 0 ≤ CH := by positivity
+  set CJ := 2 * L * (CV + T ^ (1 - α)) ^ 2 with hCJ
+  have hCJ0 : 0 ≤ CJ := by positivity
+  obtain ⟨CW, hCW⟩ := uniform_second_diff_bound (E := E) hα0 hα1 hT (L := L) (CV := CV)
+    (CH := CH) (CJ := CJ) (B0 := ‖f u0 0‖) hL hCV0 hCH0 hCJ0
+  refine ⟨CV, CH, CW, hCV0, hCH0, ?_⟩
+  intro m τ hτ hm hUQ
+  have hτi : 0 ≤ τ⁻¹ := inv_nonneg.mpr hτ.le
+  have htpos : ∀ j, 0 < m.t (j + 1) := fun j => by rw [hm]; positivity
+  have ht0 : ∀ j, 0 ≤ m.t j := fun j => by rw [hm]; positivity
+  have hdt : ∀ j, m.t (j + 1) - m.t j = τ := fun j => by rw [hm, hm]; push_cast; ring
+  -- Notation: `U`, `G`, `V`, `H`.
+  obtain ⟨U, hU⟩ : ∃ U, U = ab1Seq α m.t f u0 := ⟨_, rfl⟩
+  obtain ⟨G, hG⟩ : ∃ G : ℕ → E, G = fun j => f (U j) (m.t j) := ⟨_, rfl⟩
+  rw [← hU]
+  rw [show (fun j => f (U j) (m.t j)) = G from hG.symm]
+  have hVeq : ∀ i, m.slope U i = τ⁻¹ • (U (i + 1) - U i) := fun i => by
+    simp only [Mesh.slope, Mesh.h_of_uniform m hm]
+  have hHeq : ∀ i, m.slope G i = τ⁻¹ • (G (i + 1) - G i) := fun i => by
+    simp only [Mesh.slope, Mesh.h_of_uniform m hm]
+  have hV : ∀ k, m.slope U k = (τ⁻¹ * ab1Weight α m.t (k + 1) 0) • f u0 0 +
+      ∑ i ∈ Finset.range k, ab1Weight α m.t k i • m.slope G i := by
+    intro k
+    have h := uniform_ab1_slope_eq (α := α) m hm f u0 k
+    have hG0 : f (ab1Seq α m.t f u0 0) (m.t 0) = f u0 0 := by rw [m.t_zero, ab1Seq]
+    rw [hG0] at h
+    rw [hG, hU]
+    exact h
+  have hPK : ∀ j ≤ m.N, (U j, m.t j) ∈ Q ×ˢ Icc 0 T := fun j hj =>
+    ⟨hU ▸ hUQ j hj, ht0 j, m.t_le_T hj⟩
+  have hGF : ∀ j, G j = Function.uncurry f (U j, m.t j) := fun j => by rw [hG]; rfl
+  -- `‖H_i‖ ≤ L (‖V_i‖ + 1)`.
+  have hHV : ∀ i < m.N, ‖m.slope G i‖ ≤ L * (‖m.slope U i‖ + 1) := by
+    intro i hi
+    have h1 := hlip _ (hPK i hi.le) _ (hPK (i + 1) hi)
+    rw [Prod.mk_sub_mk, Prod.norm_mk, hdt, Real.norm_of_nonneg hτ.le, ← hGF, ← hGF] at h1
+    have h2 : ‖G (i + 1) - G i‖ ≤ L * (‖U (i + 1) - U i‖ + τ) :=
+      h1.trans (mul_le_mul_of_nonneg_left (max_le (by linarith [norm_nonneg (U (i + 1) - U i)])
+        (by linarith [norm_nonneg (U (i + 1) - U i)])) hL)
+    rw [hHeq, hVeq, norm_smul, norm_smul, Real.norm_of_nonneg hτi]
+    calc τ⁻¹ * ‖G (i + 1) - G i‖ ≤ τ⁻¹ * (L * (‖U (i + 1) - U i‖ + τ)) :=
+          mul_le_mul_of_nonneg_left h2 hτi
+      _ = L * (τ⁻¹ * ‖U (i + 1) - U i‖ + 1) := by field_simp
+  -- Step 1.
+  have hVb : ∀ k < m.N, m.t (k + 1) ^ (1 - α) * ‖m.slope U k‖ ≤ CV :=
+    uniform_first_diff_bound hα0 hα1 m hτ hm hL hV hHV
+  -- `‖V_i‖ + 1 ≤ (C_V + T^{1-α}) t_{i+1}^{α-1}`.
+  have hV1 : ∀ i < m.N, ‖m.slope U i‖ + 1 ≤ (CV + T ^ (1 - α)) * m.t (i + 1) ^ (α - 1) := by
+    intro i hi
+    have hti := htpos i
+    have htiT : m.t (i + 1) ≤ T := m.t_le_T hi
+    have hone : m.t (i + 1) ^ (α - 1) * m.t (i + 1) ^ (1 - α) = 1 := by
+      rw [← rpow_add hti, show α - 1 + (1 - α) = (0 : ℝ) by ring, rpow_zero]
+    have hVi : ‖m.slope U i‖ ≤ CV * m.t (i + 1) ^ (α - 1) := by
+      calc ‖m.slope U i‖ = m.t (i + 1) ^ (α - 1) * (m.t (i + 1) ^ (1 - α) * ‖m.slope U i‖) := by
+            rw [← mul_assoc, hone, one_mul]
+        _ ≤ m.t (i + 1) ^ (α - 1) * CV :=
+            mul_le_mul_of_nonneg_left (hVb i hi) (rpow_nonneg hti.le _)
+        _ = CV * m.t (i + 1) ^ (α - 1) := by ring
+    have h1 : 1 ≤ T ^ (1 - α) * m.t (i + 1) ^ (α - 1) := by
+      calc (1 : ℝ) = m.t (i + 1) ^ (1 - α) * m.t (i + 1) ^ (α - 1) := by rw [mul_comm, hone]
+        _ ≤ T ^ (1 - α) * m.t (i + 1) ^ (α - 1) :=
+            mul_le_mul_of_nonneg_right (rpow_le_rpow hti.le htiT (by linarith))
+              (rpow_nonneg hti.le _)
+    linarith
+  have hHb : ∀ i < m.N, ‖m.slope G i‖ ≤ CH * m.t (i + 1) ^ (α - 1) := by
+    intro i hi
+    calc ‖m.slope G i‖ ≤ L * (‖m.slope U i‖ + 1) := hHV i hi
+      _ ≤ L * ((CV + T ^ (1 - α)) * m.t (i + 1) ^ (α - 1)) :=
+          mul_le_mul_of_nonneg_left (hV1 i hi) hL
+      _ = CH * m.t (i + 1) ^ (α - 1) := by rw [hCH]; ring
+  -- The Taylor bound for `J_i = (H_{i+1} - H_i)/τ`.
+  have hJ : ∀ i, i + 1 < m.N → ‖τ⁻¹ • (m.slope G (i + 1) - m.slope G i)‖ ≤
+      L * ‖τ⁻¹ • (m.slope U (i + 1) - m.slope U i)‖ + CJ * m.t (i + 1) ^ (2 * α - 2) := by
+    intro i hi
+    set F := Function.uncurry f with hF
+    set V := m.slope U with hVdef
+    have hP1 : (U (i + 1 + 1), m.t (i + 1 + 1)) - (U (i + 1), m.t (i + 1)) =
+        (τ • V (i + 1), τ) := by
+      refine Prod.ext ?_ ?_
+      · simp only [Prod.fst_sub]
+        rw [hVeq, smul_smul, mul_inv_cancel₀ hτ.ne', one_smul]
+      · simp only [Prod.snd_sub]; exact hdt (i + 1)
+    have hP0 : (U i, m.t i) - (U (i + 1), m.t (i + 1)) = (-(τ • V i), -τ) := by
+      refine Prod.ext ?_ ?_
+      · simp only [Prod.fst_sub]
+        rw [hVeq, smul_smul, mul_inv_cancel₀ hτ.ne', one_smul, neg_sub]
+      · simp only [Prod.snd_sub]; rw [← hdt i, neg_sub]
+    have hK1 := hPK (i + 1) hi.le
+    have hR1 := htaylor _ hK1 _ (hPK (i + 1 + 1) hi)
+    have hR0 := htaylor _ hK1 _ (hPK i (by omega))
+    have hDL := (hD1 _ hK1).2
+    rw [hP1] at hR1
+    rw [hP0] at hR0
+    -- Norms of the increments.
+    have hn1 : ‖((τ • V (i + 1), τ) : E × ℝ)‖ ≤ τ * (‖V (i + 1)‖ + 1) := by
+      rw [Prod.norm_mk, norm_smul, Real.norm_of_nonneg hτ.le]
+      exact max_le (by nlinarith [norm_nonneg (V (i + 1))]) (by nlinarith [norm_nonneg (V (i + 1))])
+    have hn0 : ‖((-(τ • V i), -τ) : E × ℝ)‖ ≤ τ * (‖V i‖ + 1) := by
+      rw [Prod.norm_mk, norm_neg, norm_neg, norm_smul, Real.norm_of_nonneg hτ.le]
+      exact max_le (by nlinarith [norm_nonneg (V i)]) (by nlinarith [norm_nonneg (V i)])
+    -- The second difference of `G` splits into two Taylor remainders and a linear part.
+    have hlin : ((τ • V (i + 1), τ) : E × ℝ) + (-(τ • V i), -τ) =
+        (τ • (V (i + 1) - V i), (0 : ℝ)) := by
+      refine Prod.ext ?_ ?_
+      · simp only [Prod.fst_add, smul_sub]; abel
+      · simp only [Prod.snd_add]; ring
+    have hsecond : G (i + 1 + 1) - 2 • G (i + 1) + G i =
+        (F (U (i + 1 + 1), m.t (i + 1 + 1)) - F (U (i + 1), m.t (i + 1)) -
+          fderiv ℝ F (U (i + 1), m.t (i + 1)) (τ • V (i + 1), τ)) +
+        (F (U i, m.t i) - F (U (i + 1), m.t (i + 1)) -
+          fderiv ℝ F (U (i + 1), m.t (i + 1)) (-(τ • V i), -τ)) +
+        fderiv ℝ F (U (i + 1), m.t (i + 1)) (τ • (V (i + 1) - V i), (0 : ℝ)) := by
+      rw [← hlin, map_add, hGF, hGF, hGF, two_smul]
+      abel
+    have hlinb : ‖fderiv ℝ F (U (i + 1), m.t (i + 1)) (τ • (V (i + 1) - V i), (0 : ℝ))‖ ≤
+        L * (τ * ‖V (i + 1) - V i‖) := by
+      refine (ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul hDL ?_ (norm_nonneg _) hL)
+      rw [Prod.norm_mk, norm_zero, norm_smul, Real.norm_of_nonneg hτ.le]
+      exact max_le le_rfl (by positivity)
+    have hsec_bound : ‖G (i + 1 + 1) - 2 • G (i + 1) + G i‖ ≤
+        L * (τ * (‖V (i + 1)‖ + 1)) ^ 2 + L * (τ * (‖V i‖ + 1)) ^ 2 +
+          L * (τ * ‖V (i + 1) - V i‖) := by
+      rw [hsecond]
+      refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add ?_ ?_)) hlinb)
+      · exact hR1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hn1 2) hL)
+      · exact hR0.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hn0 2) hL)
+    -- `τ⁻¹ (H_{i+1} - H_i) = τ⁻² (G_{i+2} - 2 G_{i+1} + G_i)`.
+    have hJeq : τ⁻¹ • (m.slope G (i + 1) - m.slope G i) =
+        (τ⁻¹ * τ⁻¹) • (G (i + 1 + 1) - 2 • G (i + 1) + G i) := by
+      rw [hHeq, hHeq, ← smul_sub, smul_smul, two_smul]
+      congr 1
+      abel
+    have hWeq : ‖τ⁻¹ • (V (i + 1) - V i)‖ = τ⁻¹ * ‖V (i + 1) - V i‖ := by
+      rw [norm_smul, Real.norm_of_nonneg hτi]
+    -- Bounds for `‖V_j‖ + 1`.
+    have hVa := hV1 i (by omega)
+    have hVb' := hV1 (i + 1) hi
+    have hti := htpos i
+    have hmono : m.t (i + 1 + 1) ^ (α - 1) ≤ m.t (i + 1) ^ (α - 1) :=
+      rpow_le_rpow_of_nonpos hti (m.t_le_t (Nat.le_succ _) (by omega)) (by linarith)
+    have hsq : ∀ x : ℝ, 0 ≤ x → x ≤ (CV + T ^ (1 - α)) * m.t (i + 1) ^ (α - 1) →
+        x ^ 2 ≤ (CV + T ^ (1 - α)) ^ 2 * m.t (i + 1) ^ (2 * α - 2) := by
+      intro x hx0 hx
+      have hpow2 : m.t (i + 1) ^ (2 * α - 2) = (m.t (i + 1) ^ (α - 1)) ^ 2 := by
+        rw [← rpow_natCast, ← rpow_mul hti.le]; congr 1; push_cast; ring
+      rw [hpow2, ← mul_pow]
+      exact pow_le_pow_left₀ hx0 hx 2
+    have hsqa := hsq (‖V i‖ + 1) (by positivity) hVa
+    have hsqb := hsq (‖V (i + 1)‖ + 1) (by positivity) (hVb'.trans
+      (mul_le_mul_of_nonneg_left hmono (by positivity)))
+    rw [hJeq, norm_smul, Real.norm_of_nonneg (by positivity), hWeq]
+    calc τ⁻¹ * τ⁻¹ * ‖G (i + 1 + 1) - 2 • G (i + 1) + G i‖
+        ≤ τ⁻¹ * τ⁻¹ * (L * (τ * (‖V (i + 1)‖ + 1)) ^ 2 + L * (τ * (‖V i‖ + 1)) ^ 2 +
+          L * (τ * ‖V (i + 1) - V i‖)) := mul_le_mul_of_nonneg_left hsec_bound (by positivity)
+      _ = L * (τ⁻¹ * ‖V (i + 1) - V i‖) +
+          L * ((‖V (i + 1)‖ + 1) ^ 2 + (‖V i‖ + 1) ^ 2) := by
+          field_simp
+          ring
+      _ ≤ L * (τ⁻¹ * ‖V (i + 1) - V i‖) +
+          L * ((CV + T ^ (1 - α)) ^ 2 * m.t (i + 1) ^ (2 * α - 2) +
+            (CV + T ^ (1 - α)) ^ 2 * m.t (i + 1) ^ (2 * α - 2)) := by gcongr
+      _ = L * (τ⁻¹ * ‖V (i + 1) - V i‖) + CJ * m.t (i + 1) ^ (2 * α - 2) := by rw [hCJ]; ring
+  exact ⟨hVb, hHb, hCW m τ (m.slope U) (m.slope G) (f u0 0) hτ hm le_rfl hV hVb hHb hJ⟩
+
+/-! ### Uniform meshes and equicontinuity -/
+
+/-- The nodes of the uniform mesh are `t_n = n T/N`. -/
+lemma uniformMesh_t (hT : 0 < T) (N : ℕ) (hN : 0 < N) (n : ℕ) :
+    (uniformMesh hT N hN).t n = n * (T / N) := by
+  simp only [uniformMesh, gradedMesh, rpow_one]
+  ring
+
+/-- `T/(ℓ + 2) ≤ θ` for all large `ℓ`. -/
+lemma eventually_div_add_two_le (T : ℝ) {θ : ℝ} (hθ : 0 < θ) :
+    ∀ᶠ ℓ : ℕ in atTop, T / ((ℓ : ℝ) + 2) ≤ θ := by
+  obtain ⟨ℓ0, hℓ0⟩ := exists_nat_gt (T / θ)
+  refine eventually_atTop.mpr ⟨ℓ0, fun ℓ hℓ => ?_⟩
+  have hℓ' : (ℓ0 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
+  rw [div_le_iff₀ (by positivity)]
+  rw [div_lt_iff₀ hθ] at hℓ0
+  nlinarith
+
+/-- The uniform meshes with `ℓ + 2` intervals refine. -/
+lemma refining_uniformMesh (hT : 0 < T) :
+    Refining (fun ℓ => uniformMesh hT (ℓ + 2) (by omega)) := by
+  intro η hη
+  filter_upwards [eventually_div_add_two_le T hη] with ℓ hℓ
+  intro i _
+  rw [Mesh.h_of_uniform _ (uniformMesh_t hT (ℓ + 2) (by omega))]
+  push_cast
+  exact hℓ
+
+/-- A weighted bound on the second differences gives a Lipschitz bound for the slopes away
+from zero: `‖V_i - V_j‖ ≤ C δ^{α-2} (t_i - t_j)` for `j ≤ i` with `t_j ≥ δ`. -/
+lemma uniform_slope_lipschitz (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {V : ℕ → E} {CW : ℝ}
+    (hW : ∀ k, k + 1 < m.N → m.t (k + 2) ^ (2 - α) * ‖τ⁻¹ • (V (k + 1) - V k)‖ ≤ CW)
+    {δ : ℝ} (hδ : 0 < δ) {i j : ℕ} (hji : j ≤ i) (hiN : i < m.N) (hj : δ ≤ m.t j) :
+    ‖V i - V j‖ ≤ CW * δ ^ (α - 2) * (m.t i - m.t j) := by
+  induction i, hji using Nat.le_induction with
+  | base => simp
+  | succ i hji ih =>
+    have ih' := ih (by omega)
+    have hti2 : δ ≤ m.t (i + 2) := by
+      refine hj.trans ?_
+      rw [hm, hm]
+      gcongr
+      exact_mod_cast (show j ≤ i + 2 by omega)
+    have hti2pos : 0 < m.t (i + 2) := hδ.trans_le hti2
+    have hW' := hW i hiN
+    have hone : m.t (i + 2) ^ (α - 2) * m.t (i + 2) ^ (2 - α) = 1 := by
+      rw [← rpow_add hti2pos, show α - 2 + (2 - α) = (0 : ℝ) by ring, rpow_zero]
+    have hstep : ‖V (i + 1) - V i‖ ≤ τ * (CW * δ ^ (α - 2)) := by
+      have h1 : ‖τ⁻¹ • (V (i + 1) - V i)‖ ≤ CW * δ ^ (α - 2) := by
+        calc ‖τ⁻¹ • (V (i + 1) - V i)‖
+            = m.t (i + 2) ^ (α - 2) * (m.t (i + 2) ^ (2 - α) * ‖τ⁻¹ • (V (i + 1) - V i)‖) := by
+              rw [← mul_assoc, hone, one_mul]
+          _ ≤ δ ^ (α - 2) * CW :=
+              mul_le_mul (rpow_le_rpow_of_nonpos hδ hti2 (by linarith)) hW'
+                (mul_nonneg (rpow_nonneg hti2pos.le _) (norm_nonneg _)) (rpow_nonneg hδ.le _)
+          _ = CW * δ ^ (α - 2) := by ring
+      have h2 : V (i + 1) - V i = τ • (τ⁻¹ • (V (i + 1) - V i)) := by
+        rw [smul_smul, mul_inv_cancel₀ hτ.ne', one_smul]
+      rw [h2, norm_smul, Real.norm_of_nonneg hτ.le]
+      exact mul_le_mul_of_nonneg_left h1 hτ.le
+    have hdt : m.t (i + 1) - m.t j = τ + (m.t i - m.t j) := by rw [hm, hm, hm]; push_cast; ring
+    calc ‖V (i + 1) - V j‖ ≤ ‖V (i + 1) - V i‖ + ‖V i - V j‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ τ * (CW * δ ^ (α - 2)) + CW * δ ^ (α - 2) * (m.t i - m.t j) := add_le_add hstep ih'
+      _ = CW * δ ^ (α - 2) * (m.t (i + 1) - m.t j) := by rw [hdt]; ring
+
+/-! ### The leading singular term -/
+
+/-- On a uniform mesh, `τ K_α(t_k - t_i) ≤ A_{k,i}` for `i < k`. -/
+lemma ab1Weight_uniform_ge_kernel (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ}
+    (hτ : 0 < τ) (ht : ∀ n, t n = n * τ) {k i : ℕ} (hik : i < k) :
+    τ * kernel α (t k - t i) ≤ ab1Weight α t k i := by
+  have hx : (1 : ℝ) ≤ (k : ℝ) - i := by
+    have : (i : ℝ) + 1 ≤ k := by exact_mod_cast hik
+    linarith
+  rw [ab1Weight_uniform hτ.le ht hik]
+  have hb := mul_rpow_pred_le_rpow_sub hα0.le hα1.le hx
+  have hΓ : Gamma (α + 1) = α * Gamma α := Gamma_add_one hα0.ne'
+  have hΓpos : 0 < Gamma α := Gamma_pos_of_pos hα0
+  have harg : t k - t i = ((k : ℝ) - i) * τ := by rw [ht, ht]; ring
+  rw [harg, kernel, mul_rpow (by linarith) hτ.le, rpow_sub_one hτ.ne' α]
+  have hc : 0 ≤ τ ^ α / Gamma (α + 1) :=
+    div_nonneg (rpow_nonneg hτ.le α) (Gamma_add_one_pos hα0).le
+  calc τ * (((k : ℝ) - i) ^ (α - 1) * (τ ^ α / τ) / Gamma α)
+      = τ ^ α / Gamma (α + 1) * (α * ((k : ℝ) - i) ^ (α - 1)) := by
+        rw [hΓ]; field_simp
+    _ ≤ τ ^ α / Gamma (α + 1) * (((k : ℝ) - i) ^ α - ((k : ℝ) - i - 1) ^ α) :=
+        mul_le_mul_of_nonneg_left hb hc
+
+/-- On a uniform mesh, for `i ≥ 1` and `t_i ≤ s ≤ t_{i+1}`, the slope `A_{i+1,0}/τ` of
+`K_{α+1}` on cell `i` is within `(1 - α) τ t_i^{α-2}/Γ(α)` of `K_α(s)`. -/
+lemma uniform_kernel_slope_le (hα0 : 0 < α) (hα1 : α < 1) {t : ℕ → ℝ} {τ : ℝ} (hτ : 0 < τ)
+    (ht : ∀ n, t n = n * τ) {i : ℕ} (hi : 1 ≤ i) {s : ℝ} (hs1 : t i ≤ s) (hs2 : s ≤ t (i + 1)) :
+    |kernel α s - τ⁻¹ * ab1Weight α t (i + 1) 0| ≤ (1 - α) * τ * t i ^ (α - 2) / Gamma α := by
+  have hti : 0 < t i := by rw [ht]; have : (1 : ℝ) ≤ i := by exact_mod_cast hi
+                           positivity
+  have hup := ab1Weight_uniform_le_kernel hα0 hα1 hτ ht (show 0 + 2 ≤ i + 1 by omega)
+  have hlo := ab1Weight_uniform_ge_kernel hα0 hα1 hτ ht (show 0 < i + 1 by omega)
+  have h1 : t (i + 1) - t (0 + 1) = t i := by rw [ht, ht, ht]; push_cast; ring
+  have h0 : t (i + 1) - t 0 = t (i + 1) := by rw [ht 0]; simp
+  rw [h1] at hup
+  rw [h0] at hlo
+  have hti1 : t (i + 1) = t i + τ := by rw [ht, ht]; push_cast; ring
+  have hKs1 := kernel_le_kernel_of_le hα0 hα1.le hti hs1
+  have hKs2 := kernel_le_kernel_of_le hα0 hα1.le (hti.trans_le hs1) hs2
+  have hw1 : τ⁻¹ * ab1Weight α t (i + 1) 0 ≤ kernel α (t i) := by
+    rw [inv_mul_le_iff₀ hτ]; exact hup
+  have hw2 : kernel α (t (i + 1)) ≤ τ⁻¹ * ab1Weight α t (i + 1) 0 := by
+    rw [le_inv_mul_iff₀ hτ]; exact hlo
+  have hdiff : kernel α (t i) - kernel α (t (i + 1)) ≤ (1 - α) * τ * t i ^ (α - 2) / Gamma α := by
+    rw [kernel, kernel, ← sub_div, hti1]
+    exact div_le_div_of_nonneg_right (rpow_pred_sub_rpow_pred_le hα0.le hα1.le hti hτ.le)
+      (Gamma_pos_of_pos hα0).le
+  rw [abs_le]
+  constructor <;> linarith
+
+/-- The slope of `S(t_j) = K_{α+1}(t_j) f(u₀, 0)` on cell `i` of a uniform mesh is
+`(A_{i+1,0}/τ) f(u₀, 0)`. -/
+lemma uniform_slope_leadingTerm (m : Mesh T) {τ : ℝ} (hm : ∀ n, m.t n = n * τ)
+    (f : E → ℝ → E) (u0 : E) (i : ℕ) :
+    m.slope (fun j => leadingTerm α f u0 (m.t j)) i =
+      (τ⁻¹ * ab1Weight α m.t (i + 1) 0) • f u0 0 := by
+  simp only [Mesh.slope, Mesh.h_of_uniform m hm, leadingTerm, ab1Weight]
+  have h1 : m.t (i + 1) - m.t 0 = m.t (i + 1) := by rw [m.t_zero, sub_zero]
+  have h2 : m.t (i + 1) - m.t (0 + 1) = m.t i := by rw [hm, hm, hm]; push_cast; ring
+  rw [h1, h2, ← sub_smul, smul_smul]
+
+/-- The discrete remainder of Corollary 6.3 on a uniform mesh: if `‖H_j‖ ≤ C_H t_{j+1}^{α-1}`,
+then `t_{i+1}^{1-α} ‖∑_{j<i} A_{i,j} H_j‖ ≤ 4 e C_H (1 + 1/Γ(α+1)) t_i^α`. -/
+lemma uniform_remainder_le (hα0 : 0 < α) (hα1 : α < 1) (m : Mesh T) {τ : ℝ} (hτ : 0 < τ)
+    (hm : ∀ n, m.t n = n * τ) {H : ℕ → E} {CH : ℝ} (hCH : 0 ≤ CH)
+    (hHb : ∀ j < m.N, ‖H j‖ ≤ CH * m.t (j + 1) ^ (α - 1)) {i : ℕ} (hi : i < m.N) :
+    m.t (i + 1) ^ (1 - α) * ‖∑ j ∈ Finset.range i, ab1Weight α m.t i j • H j‖ ≤
+      CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) * m.t i ^ α := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi1
+  · simp only [Finset.range_zero, Finset.sum_empty, norm_zero, mul_zero]
+    have := Gamma_add_one_pos hα0
+    have := exp_pos 1
+    have : 0 ≤ m.t 0 ^ α := rpow_nonneg (by rw [m.t_zero]) _
+    positivity
+  have hti : 0 < m.t i := by rw [hm]; have : (1 : ℝ) ≤ i := by exact_mod_cast hi1
+                             positivity
+  set ω := (m.t i)⁻¹ with hω
+  have hω0 : 0 < ω := inv_pos.mpr hti
+  have hrow := uniform_exp_row_le hα0 hα1 m hτ hm (show i ≤ m.N by omega) hω0
+  have hωα : ω ^ (-α) = m.t i ^ α := by
+    rw [hω, inv_rpow hti.le, rpow_neg hti.le, inv_inv]
+  rw [hωα] at hrow
+  have hterm : ∀ j ∈ Finset.range i, ‖ab1Weight α m.t i j • H j‖ ≤
+      CH * exp 1 * (ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1) *
+        exp (-(ω * (m.t i - m.t j)))) := by
+    intro j hj
+    have hj' := Finset.mem_range.mp hj
+    have hw0 := ab1Weight_uniform_nonneg hα0 hτ.le hm hj'
+    have htj : 0 ≤ m.t j := by rw [hm]; positivity
+    have hexp : 1 ≤ exp 1 * exp (-(ω * (m.t i - m.t j))) := by
+      rw [← exp_add, one_le_exp_iff]
+      have : ω * (m.t i - m.t j) ≤ ω * m.t i := by nlinarith
+      have h1 : ω * m.t i = 1 := by rw [hω, inv_mul_cancel₀ hti.ne']
+      linarith
+    rw [norm_smul, Real.norm_of_nonneg hw0]
+    calc ab1Weight α m.t i j * ‖H j‖ ≤ ab1Weight α m.t i j * (CH * m.t (j + 1) ^ (α - 1)) :=
+          mul_le_mul_of_nonneg_left (hHb j (by omega)) hw0
+      _ = CH * (ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1)) * 1 := by ring
+      _ ≤ CH * (ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1)) *
+            (exp 1 * exp (-(ω * (m.t i - m.t j)))) := by
+          apply mul_le_mul_of_nonneg_left hexp
+          exact mul_nonneg hCH (mul_nonneg hw0 (rpow_nonneg (by rw [hm]; positivity) _))
+      _ = CH * exp 1 * (ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1) *
+            exp (-(ω * (m.t i - m.t j)))) := by ring
+  have hsum := (norm_sum_le _ _).trans (Finset.sum_le_sum hterm)
+  rw [← Finset.mul_sum] at hsum
+  have hp : 0 ≤ m.t (i + 1) ^ (1 - α) := rpow_nonneg (by rw [hm]; positivity) _
+  calc m.t (i + 1) ^ (1 - α) * ‖∑ j ∈ Finset.range i, ab1Weight α m.t i j • H j‖
+      ≤ m.t (i + 1) ^ (1 - α) * (CH * exp 1 * ∑ j ∈ Finset.range i,
+          ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1) * exp (-(ω * (m.t i - m.t j)))) :=
+        mul_le_mul_of_nonneg_left hsum hp
+    _ = CH * exp 1 * (m.t (i + 1) ^ (1 - α) * ∑ j ∈ Finset.range i,
+          ab1Weight α m.t i j * m.t (j + 1) ^ (α - 1) * exp (-(ω * (m.t i - m.t j)))) := by ring
+    _ ≤ CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1)) * m.t i ^ α) :=
+        mul_le_mul_of_nonneg_left hrow (mul_nonneg hCH (exp_pos 1).le)
+    _ = CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) * m.t i ^ α := by ring
+
 /-! ### Statements of the derivative theorems -/
 
 variable [FiniteDimensional ℝ E]
 
+/-! ### Regularity of the solution and nodal convergence -/
+
+-- The axiom `regularity` currently has no `[FiniteDimensional ℝ E]` argument, so this
+-- instance may be unused; the option keeps the lemma valid either way.
+set_option linter.unusedSectionVars false in
+/-- Consequences of Theorem 2.2 under (Reg): `u` is differentiable on `(0, T)`, `u'` is
+uniformly continuous on `(δ, T)` for each `δ > 0`, `‖u'(s)‖ ≤ C_u s^{α-1}`, and the forcing
+`g(t) = f(u(t), t)` is differentiable on `(0, T)` with `‖g'(s)‖ ≤ C_g s^{α-1}`. -/
+lemma solution_deriv_facts (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E} {u0 : E}
+    {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
+    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) :
+    (∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s) ∧
+    (∀ δ > 0, UniformContinuousOn (deriv u) (Ioo δ T)) ∧
+    ∃ Cu Cg : ℝ, 0 ≤ Cu ∧ 0 ≤ Cg ∧ (∀ s ∈ Ioo 0 T, ‖deriv u s‖ ≤ Cu * s ^ (α - 1)) ∧
+      ∀ s ∈ Ioo 0 T, HasDerivAt (fun r => f (u r) r) (deriv (fun r => f (u r) r) s) s ∧
+        ‖deriv (fun r => f (u r) r) s‖ ≤ Cg * s ^ (α - 1) := by
+  obtain ⟨hcd, C, hC⟩ := regularity hα0 hα1 (m := 1) le_rfl hu (regularityHyp_of_regHyp hreg huQ)
+  have hnhds : ∀ s ∈ Ioo 0 T, Ioc 0 T ∈ 𝓝 s := fun s hs =>
+    Filter.mem_of_superset (isOpen_Ioo.mem_nhds hs) Ioo_subset_Ioc_self
+  have hdiff : ∀ s ∈ Ioo 0 T, DifferentiableAt ℝ u s := fun s hs =>
+    ((hcd.differentiableOn (by norm_num)) s (Ioo_subset_Ioc_self hs)).differentiableAt (hnhds s hs)
+  have hderiv_eq : ∀ s ∈ Ioo 0 T, deriv u s = derivWithin u (Ioc 0 T) s := fun s hs =>
+    (derivWithin_of_mem_nhds (hnhds s hs)).symm
+  have hcont : ContinuousOn (derivWithin u (Ioc 0 T)) (Ioc 0 T) :=
+    hcd.continuousOn_derivWithin (uniqueDiffOn_Ioc 0 T) le_rfl
+  refine ⟨hdiff, ?_, ?_⟩
+  · intro δ hδ
+    rcases le_or_gt T δ with hTδ | hδT
+    · rw [Ioo_eq_empty (by linarith), Metric.uniformContinuousOn_iff]
+      exact fun ε _ => ⟨1, one_pos, fun x hx => absurd hx (Set.notMem_empty x)⟩
+    · have huc : UniformContinuousOn (derivWithin u (Ioc 0 T)) (Icc δ T) :=
+        isCompact_Icc.uniformContinuousOn_of_continuous
+          (hcont.mono (Icc_subset_Ioc hδ le_rfl))
+      have huc' := huc.mono Ioo_subset_Icc_self
+      rw [Metric.uniformContinuousOn_iff] at huc' ⊢
+      intro ε hε
+      obtain ⟨r, hr, h⟩ := huc' ε hε
+      refine ⟨r, hr, fun x hx y hy hxy => ?_⟩
+      rw [hderiv_eq x ⟨hδ.trans hx.1, hx.2⟩, hderiv_eq y ⟨hδ.trans hy.1, hy.2⟩]
+      exact h x hx y hy hxy
+  · obtain ⟨L, hL, hD1, -, -⟩ := regHyp_bounds hQ hreg
+    have hub : ∀ s ∈ Ioo 0 T, ‖deriv u s‖ ≤ max C 0 * s ^ (α - 1) := by
+      intro s hs
+      have h := hC 1 le_rfl le_rfl s (Ioo_subset_Ioc_self hs)
+      rw [iteratedDerivWithin_one, ← hderiv_eq s hs, Nat.cast_one] at h
+      exact h.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (rpow_nonneg hs.1.le _))
+    refine ⟨max C 0, L * (max C 0 + T ^ (1 - α)), le_max_right _ _, by positivity, hub, ?_⟩
+    intro s hs
+    have hsQ : (u s, s) ∈ Q ×ˢ Icc 0 T := ⟨huQ s (Ioo_subset_Icc_self hs), Ioo_subset_Icc_self hs⟩
+    obtain ⟨hdf, hfL⟩ := hD1 _ hsQ
+    obtain ⟨hg, hgb⟩ := hasDerivAt_forcing hdf hfL (hdiff s hs)
+    refine ⟨hg.differentiableAt.hasDerivAt, ?_⟩
+    rw [hg.deriv]
+    have hs0 := hs.1
+    have hone : s ^ (1 - α) * s ^ (α - 1) = 1 := by
+      rw [← rpow_add hs0, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero]
+    have h1 : (1 : ℝ) ≤ T ^ (1 - α) * s ^ (α - 1) := by
+      calc (1 : ℝ) = s ^ (1 - α) * s ^ (α - 1) := hone.symm
+        _ ≤ T ^ (1 - α) * s ^ (α - 1) :=
+            mul_le_mul_of_nonneg_right (rpow_le_rpow hs0.le hs.2.le (by linarith))
+              (rpow_nonneg hs0.le _)
+    calc ‖fderiv ℝ (Function.uncurry f) (u s, s) (deriv u s, 1)‖ ≤ L * (‖deriv u s‖ + 1) := hgb
+      _ ≤ L * (max C 0 * s ^ (α - 1) + T ^ (1 - α) * s ^ (α - 1)) := by
+          gcongr
+          exact hub s hs
+      _ = L * (max C 0 + T ^ (1 - α)) * s ^ (α - 1) := by ring
+
+/-- Uniform convergence of the AB1 nodal values on the uniform meshes, from
+`ab1_error_holder`: the Hölder bound for `g` follows from `‖g'(s)‖ ≤ C_g s^{α-1}`. The forcing
+is first extended constantly in time outside `[0, T]`, which changes neither the scheme nor
+the Volterra equation. -/
+lemma uniform_ab1_nodal_convergence (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T) {f : E → ℝ → E}
+    {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q) (hreg : RegHyp f Q T)
+    (hu : IsVolterraSolution α T f u0 u) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
+    ∀ η > 0, ∀ᶠ ℓ in atTop, ∀ n ≤ (uniformMesh hT (ℓ + 2) (by omega)).N,
+      ‖ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0 n -
+        u ((uniformMesh hT (ℓ + 2) (by omega)).t n)‖ ≤ η := by
+  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  obtain ⟨L, hL, -, hlip, -⟩ := regHyp_bounds hQ hreg
+  -- The Hölder bound for `g`.
+  have hhol : ∀ s ∈ Icc 0 T, ∀ r ∈ Icc 0 T, r ≤ s →
+      ‖f (u s) s - f (u r) r‖ ≤ Cg / α * (s - r) ^ α := by
+    have h := holder_of_weighted_derivative (g := fun r => f (u r) r)
+      (g' := deriv (fun r => f (u r) r)) (H := 0) (a := 0) (b := T) (Eh := Cg) hα0 hα1.le le_rfl
+      hCg0 hu.2.1 (fun x hx => (hg x hx).1) (fun x hx => by
+        rw [sub_zero]
+        have hx0 := hx.1
+        calc x ^ (1 - α) * ‖deriv (fun r => f (u r) r) x‖ ≤ x ^ (1 - α) * (Cg * x ^ (α - 1)) :=
+              mul_le_mul_of_nonneg_left (hg x hx).2 (rpow_nonneg hx0.le _)
+          _ = Cg * (x ^ (1 - α) * x ^ (α - 1)) := by ring
+          _ = Cg := by rw [← rpow_add hx0, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero,
+                mul_one])
+    intro s hs r hr hrs
+    have h' := h r hr s hs hrs
+    simpa using h'
+  -- The forcing extended constantly in time outside `[0, T]`.
+  set fc : E → ℝ → E := fun x s => f x (max 0 (min s T)) with hfcdef
+  have hclamp : ∀ s, max 0 (min s T) ∈ Icc 0 T := fun s =>
+    ⟨le_max_left _ _, max_le hT.le (min_le_right _ _)⟩
+  have hfc : ∀ x, ∀ s ∈ Icc 0 T, fc x s = f x s := by
+    intro x s hs
+    simp only [hfcdef, min_eq_left hs.2, max_eq_right hs.1]
+  have hlipc : ∀ x ∈ Q, ∀ y ∈ Q, ∀ s, ‖fc x s - fc y s‖ ≤ (L + 1) * ‖x - y‖ := by
+    intro x hx y hy s
+    have h := hlip (y, max 0 (min s T)) ⟨hy, hclamp s⟩ (x, max 0 (min s T)) ⟨hx, hclamp s⟩
+    rw [Prod.mk_sub_mk, sub_self, Prod.norm_mk, norm_zero, max_eq_left (norm_nonneg _)] at h
+    exact h.trans (by nlinarith [norm_nonneg (x - y)])
+  have huc : IsVolterraSolution α T fc u0 u := by
+    refine ⟨hu.1, hu.2.1.congr (fun s hs => hfc (u s) s hs), fun t ht => ?_⟩
+    rw [hu.2.2 t ht]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro s hs
+    rw [uIcc_of_le ht.1] at hs
+    simp only
+    rw [hfc _ s ⟨hs.1, hs.2.trans ht.2⟩]
+  have hholc : ∀ s ∈ Icc 0 T, ∀ r ∈ Icc 0 T, r ≤ s →
+      ‖fc (u s) s - fc (u r) r‖ ≤ Cg / α * (s - r) ^ α := by
+    intro s hs r hr hrs
+    rw [hfc _ s hs, hfc _ r hr]
+    exact hhol s hs r hr hrs
+  intro η hη
+  set K := 4 * exp ((4 * (L + 1)) ^ (1 / α) * T) * (kernelInt α T * (Cg / α)) with hK
+  have hK0 : 0 ≤ K := by
+    have := kernelInt_nonneg hα0 hT.le
+    positivity
+  have hθ : 0 < (η / (K + 1)) ^ (1 / α) := rpow_pos_of_pos (by positivity) _
+  filter_upwards [eventually_div_add_two_le T hθ] with ℓ hℓ
+  intro n hn
+  set m := uniformMesh hT (ℓ + 2) (by omega) with hmdef
+  have hm := uniformMesh_t hT (ℓ + 2) (by omega)
+  have hτ : (T / (((ℓ + 2 : ℕ)) : ℝ)) = T / ((ℓ : ℝ) + 2) := by push_cast; ring
+  have hab : IsAB1Solution α m fc u0 (ab1Seq α m.t f u0) := by
+    refine ⟨by rw [ab1Seq], fun k hk1 hkN => ?_⟩
+    rw [(ab1Seq_isAB1Solution α m f u0).2 k hk1 hkN]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hi' := Finset.mem_range.mp hi
+    rw [hfc _ _ ⟨m.t_nonneg (by omega), m.t_le_T (by omega)⟩]
+  have herr := ab1_error_holder hα0 m huc (D := Q) (L := L + 1) (by linarith) hlipc hab
+    (hUQ (ℓ + 2) (by omega)) (fun j hj => huQ _ ⟨m.t_nonneg hj, m.t_le_T hj⟩)
+    (H := Cg / α) (h := T / ((ℓ : ℝ) + 2)) (by positivity) (by positivity) hholc
+    (fun i _ => by rw [Mesh.h_of_uniform m hm, hτ]) n hn
+  have hpow : (T / ((ℓ : ℝ) + 2)) ^ α ≤ η / (K + 1) := by
+    calc (T / ((ℓ : ℝ) + 2)) ^ α ≤ ((η / (K + 1)) ^ (1 / α)) ^ α :=
+          rpow_le_rpow (by positivity) hℓ hα0.le
+      _ = η / (K + 1) := by
+          rw [← rpow_mul (by positivity), one_div_mul_cancel hα0.ne', rpow_one]
+  calc ‖ab1Seq α m.t f u0 n - u (m.t n)‖
+      ≤ 4 * exp ((4 * (L + 1)) ^ (1 / α) * T) *
+          (kernelInt α T * (Cg / α * (T / ((ℓ : ℝ) + 2)) ^ α)) :=
+        herr
+    _ = K * (T / ((ℓ : ℝ) + 2)) ^ α := by rw [hK]; ring
+    _ ≤ K * (η / (K + 1)) := mul_le_mul_of_nonneg_left hpow hK0
+    _ ≤ η := by
+        rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+        nlinarith
+
+/-! ### Theorem 6.1 and Corollaries 6.3 and 6.4 -/
+
+set_option linter.unusedVariables false in
 /-- **Theorem 6.1** (AB1 on uniform meshes). Assume (Reg). On the uniform meshes with
 `N ≥ 2` intervals, the AB1 values satisfy, with constants independent of `N`, the weighted
 slope bound (6.1) and the weighted second-difference bound (6.2). As `τ = T/N → 0`, the
@@ -2947,7 +4732,211 @@ theorem ab1_uniform_derivatives (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
       (ab1Seq α (uniformMesh hT N (by omega)).t f u0) C) ∧
     DerivativeConvergence α (fun ℓ => uniformMesh hT (ℓ + 2) (by omega))
       (fun ℓ => ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0) u := by
-  sorry
+  obtain ⟨CV, CH, CW, hCV0, -, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
+  have hbN := fun N (hN : 0 < N) => hb (uniformMesh hT N hN) (T / N)
+    (div_pos hT (Nat.cast_pos.mpr hN)) (uniformMesh_t hT N hN) (hUQ N hN)
+  -- Steps 1 and 2: the bounds (6.1) and (6.2).
+  have hsd : ∀ N (hN : 0 < N), ∀ k, 1 ≤ k → k < N →
+      (uniformMesh hT N hN).t (k + 1) ^ (2 - α) *
+        ‖(uniformMesh hT N hN).secondDiff (ab1Seq α (uniformMesh hT N hN).t f u0) k‖ ≤ CW := by
+    intro N hN k hk1 hkN
+    obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+    have h := (hbN N hN).2.2 j hkN
+    have hτ : (0 : ℝ) < T / N := div_pos hT (Nat.cast_pos.mpr hN)
+    have heq : (uniformMesh hT N hN).secondDiff (ab1Seq α (uniformMesh hT N hN).t f u0) (j + 1) =
+        (T / N)⁻¹ • ((uniformMesh hT N hN).slope (ab1Seq α (uniformMesh hT N hN).t f u0) (j + 1) -
+          (uniformMesh hT N hN).slope (ab1Seq α (uniformMesh hT N hN).t f u0) j) := by
+      simp only [Mesh.secondDiff, Nat.add_sub_cancel,
+        Mesh.h_of_uniform _ (uniformMesh_t hT N hN)]
+      congr 1
+      field_simp
+      ring
+    rw [heq]
+    exact h
+  refine ⟨⟨CV, fun N hN => (hbN N (by omega)).1⟩, ⟨CW, fun N hN => hsd N (by omega)⟩, ?_⟩
+  -- Steps 3 and 4: convergence away from zero, then with the weight `t^{1-α+ε}`.
+  obtain ⟨hdiff, hderiv, Cu, -, hCu0, -, hub, -⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  refine derivativeConvergence_of_away_from_zero hα1
+    (away_from_zero_of_equicontinuous (refining_uniformMesh hT)
+      (uniform_ab1_nodal_convergence hα0 hα1 hT hQ hreg hu huQ hUQ) hu.1 hdiff hderiv ?_)
+    ⟨CV, Filter.Eventually.of_forall fun ℓ => (hbN (ℓ + 2) (by omega)).1⟩ ⟨Cu, fun s hs => ?_⟩
+  · -- Equicontinuity of the slopes away from zero, from the second-difference bound.
+    intro δ hδ ε hε
+    set K := max CW 0 * δ ^ (α - 2) with hK
+    have hK0 : 0 ≤ K := mul_nonneg (le_max_right _ _) (rpow_nonneg hδ.le _)
+    refine ⟨ε / (K + 1), by positivity, Filter.Eventually.of_forall fun ℓ => ?_⟩
+    intro i hi j hj hδi hδj hij
+    have hτ : (0 : ℝ) < T / ((ℓ + 2 : ℕ) : ℝ) := div_pos hT (by positivity)
+    have hm := uniformMesh_t hT (ℓ + 2) (by omega)
+    have hW := fun k (hk : k + 1 < (uniformMesh hT (ℓ + 2) (by omega)).N) =>
+      ((hbN (ℓ + 2) (by omega)).2.2 k hk).trans (le_max_left CW 0)
+    have key := fun a b (ha : a < (uniformMesh hT (ℓ + 2) (by omega)).N) (hba : b ≤ a)
+      (hb : δ ≤ (uniformMesh hT (ℓ + 2) (by omega)).t b) =>
+      uniform_slope_lipschitz hα1 _ hτ hm (V := (uniformMesh hT (ℓ + 2) (by omega)).slope
+        (ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0)) (CW := max CW 0) hW hδ hba ha hb
+    have hfin : K * |(uniformMesh hT (ℓ + 2) (by omega)).t i -
+        (uniformMesh hT (ℓ + 2) (by omega)).t j| ≤ ε := by
+      calc K * |(uniformMesh hT (ℓ + 2) (by omega)).t i - (uniformMesh hT (ℓ + 2) (by omega)).t j|
+          ≤ K * (ε / (K + 1)) := mul_le_mul_of_nonneg_left hij hK0
+        _ ≤ ε := by
+            rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+            nlinarith
+    rcases le_total j i with hji | hij'
+    · calc _ ≤ K * ((uniformMesh hT (ℓ + 2) (by omega)).t i -
+            (uniformMesh hT (ℓ + 2) (by omega)).t j) := key i j hi hji hδj
+        _ ≤ K * |(uniformMesh hT (ℓ + 2) (by omega)).t i -
+            (uniformMesh hT (ℓ + 2) (by omega)).t j| :=
+            mul_le_mul_of_nonneg_left (le_abs_self _) hK0
+        _ ≤ ε := hfin
+    · rw [norm_sub_rev]
+      calc _ ≤ K * ((uniformMesh hT (ℓ + 2) (by omega)).t j -
+            (uniformMesh hT (ℓ + 2) (by omega)).t i) := key j i hj hij' hδi
+        _ ≤ K * |(uniformMesh hT (ℓ + 2) (by omega)).t i -
+            (uniformMesh hT (ℓ + 2) (by omega)).t j| := by
+            rw [abs_sub_comm]
+            exact mul_le_mul_of_nonneg_left (le_abs_self _) hK0
+        _ ≤ ε := hfin
+  · -- The weighted bound for `u'` (Theorem 2.2).
+    have hs0 := hs.1
+    calc s ^ (1 - α) * ‖deriv u s‖ ≤ s ^ (1 - α) * (Cu * s ^ (α - 1)) :=
+          mul_le_mul_of_nonneg_left (hub s hs) (rpow_nonneg hs0.le _)
+      _ = Cu * (s ^ (1 - α) * s ^ (α - 1)) := by ring
+      _ = Cu := by
+          rw [← rpow_add hs0, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero, mul_one]
+
+/-- The continuous remainder of Corollary 6.3:
+`s^{1-α} ‖K_α(s) f(u₀, 0) - u'(s)‖ ≤ K s^α` on `(0, T)`. It is the limit of the same bound
+for the discrete remainder `V_i - (I_τ S)'`, which holds on every uniform mesh, since the
+slopes converge to `u'` away from zero (Theorem 6.1) and `u'` is continuous on `(0, T)`. -/
+lemma ab1_uniform_continuous_remainder (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
+    {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
+    (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
+    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q)
+    (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
+    ∃ K, 0 ≤ K ∧ ∀ s ∈ Ioo 0 T,
+      s ^ (1 - α) * ‖kernel α s • f u0 0 - deriv u s‖ ≤ K * s ^ α := by
+  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+  obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
+  obtain ⟨-, hderiv, -⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  have hΓ : 0 < Gamma α := Gamma_pos_of_pos hα0
+  set K := CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) with hK
+  have hK0 : 0 ≤ K := by have := exp_pos 1; have := Gamma_add_one_pos hα0; positivity
+  refine ⟨K, hK0, fun s hs => ?_⟩
+  have hs0 := hs.1
+  set F : ℝ → ℝ := fun x => x ^ (1 - α) * ‖kernel α x • f u0 0 - deriv u x‖ - K * x ^ α
+    with hFdef
+  -- `F` is continuous at `s`.
+  have hFc : ContinuousAt F s := by
+    have hdu : ContinuousAt (deriv u) s :=
+      ((hderiv (s / 2) (by positivity)).continuousOn).continuousAt
+        (isOpen_Ioo.mem_nhds ⟨by linarith, hs.2⟩)
+    have hker : ContinuousAt (kernel α) s :=
+      ((continuousAt_rpow_const s (α - 1) (Or.inl hs0.ne')).div_const (Gamma α))
+    exact ((continuousAt_rpow_const s (1 - α) (Or.inl hs0.ne')).mul
+      ((hker.smul continuousAt_const).sub hdu).norm).sub
+      (continuousAt_const.mul (continuousAt_rpow_const s α (Or.inl hs0.ne')))
+  suffices key : ∀ ε > 0, F s ≤ ε by
+    have h : F s ≤ 0 := le_of_forall_pos_le_add (fun ε hε => by rw [zero_add]; exact key ε hε)
+    simp only [hFdef] at h
+    linarith
+  intro ε hε
+  obtain ⟨r, hr, hFr⟩ := Metric.continuousAt_iff.mp hFc (ε / 2) (by positivity)
+  set η' := ε / (4 * (T ^ (1 - α) + 1)) with hη'
+  have hη'pos : 0 < η' := by positivity
+  set c := (1 - α) * (s / 2) ^ (α - 2) * ‖f u0 0‖ with hc
+  have hc0 : 0 ≤ c := mul_nonneg (mul_nonneg (by linarith) (rpow_nonneg (by positivity) _))
+    (norm_nonneg _)
+  set θ := min (min (s / 2) (r / 2)) (η' * Gamma α / (c + 1)) with hθ
+  have hθpos : 0 < θ := lt_min (lt_min (by positivity) (by positivity)) (by positivity)
+  obtain ⟨ℓ, haway, hτθ⟩ := ((hconv.away_from_zero (s / 2) (by positivity) η' hη'pos).and
+    (eventually_div_add_two_le T hθpos)).exists
+  -- The mesh `m` with step `τ`, and the cell `[t_p, t_{p+1})` containing `s`.
+  set m := uniformMesh hT (ℓ + 2) (by omega) with hmdef
+  set τ := T / ((ℓ + 2 : ℕ) : ℝ) with hτdef
+  have hτ : 0 < τ := div_pos hT (by positivity)
+  have hτθ' : τ ≤ θ := by rw [hτdef]; push_cast; exact hτθ
+  have hτs : τ ≤ s / 2 := hτθ'.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hτr : τ ≤ r / 2 := hτθ'.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hm : ∀ n, m.t n = n * τ := uniformMesh_t hT (ℓ + 2) (by omega)
+  obtain ⟨-, hHb, -⟩ := hb m τ hτ hm (hUQ (ℓ + 2) (by omega))
+  obtain ⟨p, hpN, hp1, hp2⟩ := m.exists_node_le_lt_add (θ := τ)
+    (fun i _ => (Mesh.h_of_uniform m hm i).le) hs0.le hs.2
+  have htp1 : m.t (p + 1) = m.t p + τ := by rw [hm, hm]; push_cast; ring
+  set s' := m.t p + τ / 2 with hs'def
+  have hs'1 : m.t p < s' := by linarith
+  have hs'2 : s' < m.t (p + 1) := by linarith
+  have htp : s / 2 ≤ m.t p := by linarith
+  have hs'0 : 0 < s' := by linarith
+  have hs'T : s' < T := hs'2.trans_le (m.t_le_T hpN)
+  have hdist : dist s' s < r := by
+    rw [Real.dist_eq, abs_lt]; constructor <;> linarith
+  have hp1' : 1 ≤ p := by
+    by_contra h0
+    have : p = 0 := by omega
+    rw [this, m.t_zero] at htp
+    linarith
+  -- `F s' ≤ ε/2`.
+  have hFs' : F s' ≤ ε / 2 := by
+    have h1 := haway p hpN s' ⟨hs'1, hs'2⟩ (by linarith)
+    have hV := uniform_ab1_slope_eq (α := α) m hm f u0 p
+    have hG0 : f (ab1Seq α m.t f u0 0) (m.t 0) = f u0 0 := by rw [m.t_zero, ab1Seq]
+    rw [hG0] at hV
+    set D := ∑ j ∈ Finset.range p, ab1Weight α m.t p j •
+      m.slope (fun j => f (ab1Seq α m.t f u0 j) (m.t j)) j with hD
+    have hrem := uniform_remainder_le hα0 hα1 m hτ hm hCH0 hHb hpN
+    have hDs' : s' ^ (1 - α) * ‖D‖ ≤ K * s' ^ α := by
+      have htp0 : 0 ≤ m.t p := m.t_nonneg hpN.le
+      calc s' ^ (1 - α) * ‖D‖ ≤ m.t (p + 1) ^ (1 - α) * ‖D‖ :=
+            mul_le_mul_of_nonneg_right (rpow_le_rpow hs'0.le hs'2.le (by linarith))
+              (norm_nonneg _)
+        _ ≤ K * m.t p ^ α := hrem
+        _ ≤ K * s' ^ α := mul_le_mul_of_nonneg_left (rpow_le_rpow htp0 hs'1.le hα0.le) hK0
+    have hslope := uniform_kernel_slope_le hα0 hα1 hτ hm hp1' hs'1.le hs'2.le
+    have h2 : ‖kernel α s' • f u0 0 - (τ⁻¹ * ab1Weight α m.t (p + 1) 0) • f u0 0‖ ≤ η' := by
+      rw [← sub_smul, norm_smul, Real.norm_eq_abs]
+      have hpow := rpow_le_rpow_of_nonpos (by positivity : 0 < s / 2) htp
+        (show α - 2 ≤ 0 by linarith)
+      calc |kernel α s' - τ⁻¹ * ab1Weight α m.t (p + 1) 0| * ‖f u0 0‖
+          ≤ (1 - α) * τ * m.t p ^ (α - 2) / Gamma α * ‖f u0 0‖ :=
+            mul_le_mul_of_nonneg_right hslope (norm_nonneg _)
+        _ ≤ (1 - α) * τ * (s / 2) ^ (α - 2) / Gamma α * ‖f u0 0‖ := by gcongr
+        _ = τ * c / Gamma α := by rw [hc]; ring
+        _ ≤ (η' * Gamma α / (c + 1)) * c / Gamma α := by
+            gcongr
+            exact hτθ'.trans (min_le_right _ _)
+        _ ≤ η' := by
+            rw [div_le_iff₀ hΓ, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+            nlinarith [mul_nonneg hη'pos.le hΓ.le]
+    have hsplit : kernel α s' • f u0 0 - deriv u s' =
+        (kernel α s' • f u0 0 - (τ⁻¹ * ab1Weight α m.t (p + 1) 0) • f u0 0) +
+          (m.slope (ab1Seq α m.t f u0) p - deriv u s') - D := by
+      rw [hV]; abel
+    have hpowT : s' ^ (1 - α) ≤ T ^ (1 - α) := rpow_le_rpow hs'0.le hs'T.le (by linarith)
+    have hnorm : ‖kernel α s' • f u0 0 - deriv u s'‖ ≤ η' + η' + ‖D‖ := by
+      rw [hsplit]
+      exact (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add h2 h1))
+        le_rfl)
+    have hT2 : T ^ (1 - α) * (η' + η') ≤ ε / 2 := by
+      rw [hη']
+      have hT0 : 0 ≤ T ^ (1 - α) := rpow_nonneg hT.le _
+      rw [show T ^ (1 - α) * (ε / (4 * (T ^ (1 - α) + 1)) + ε / (4 * (T ^ (1 - α) + 1))) =
+        ε / 2 * (T ^ (1 - α) / (T ^ (1 - α) + 1)) by field_simp; ring]
+      calc ε / 2 * (T ^ (1 - α) / (T ^ (1 - α) + 1)) ≤ ε / 2 * 1 := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            rw [div_le_one (by positivity)]; linarith
+        _ = ε / 2 := mul_one _
+    show s' ^ (1 - α) * ‖kernel α s' • f u0 0 - deriv u s'‖ - K * s' ^ α ≤ ε / 2
+    calc s' ^ (1 - α) * ‖kernel α s' • f u0 0 - deriv u s'‖ - K * s' ^ α
+        ≤ s' ^ (1 - α) * (η' + η' + ‖D‖) - K * s' ^ α := by
+          gcongr
+      _ = s' ^ (1 - α) * (η' + η') + (s' ^ (1 - α) * ‖D‖ - K * s' ^ α) := by ring
+      _ ≤ T ^ (1 - α) * (η' + η') + 0 := by
+          apply add_le_add (mul_le_mul_of_nonneg_right hpowT (by positivity))
+          linarith
+      _ ≤ ε / 2 := by linarith
+  have h := hFr hdist
+  rw [Real.dist_eq, abs_lt] at h
+  linarith [h.1]
 
 /-- **Corollary 6.3** (reconstruction of the leading singular term). Under the hypotheses
 of Theorem 6.1, the corrected reconstruction `u_τ + S - I_τ S` satisfies
@@ -2960,8 +4949,128 @@ theorem ab1_uniform_corrected (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     CorrectedConvergence α (fun ℓ => uniformMesh hT (ℓ + 2) (by omega))
       (fun ℓ => ab1Seq α (uniformMesh hT (ℓ + 2) (by omega)).t f u0) u
       (leadingTerm α f u0) := by
-  sorry
+  obtain ⟨-, -, hconv⟩ := ab1_uniform_derivatives hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+  obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
+  obtain ⟨K', hK'0, hcont⟩ :=
+    ab1_uniform_continuous_remainder hα0 hα1 hT hQ hQb hreg hu huQ hUQ
+  have hΓ : 0 < Gamma α := Gamma_pos_of_pos hα0
+  intro η hη
+  -- Near zero: both remainders are at most a constant times `s^α`.
+  set K := CH * exp 1 * (4 * (1 + 1 / Gamma (α + 1))) with hK
+  have hK0 : 0 ≤ K := by have := exp_pos 1; have := Gamma_add_one_pos hα0; positivity
+  set δ := min T ((η / 3 / (K + K' + 1)) ^ (1 / α)) with hδ
+  have hδ0 : 0 < (η / 3 / (K + K' + 1)) ^ (1 / α) := rpow_pos_of_pos (by positivity) _
+  have hδpos : 0 < δ := lt_min hT hδ0
+  have hδα : (K + K') * δ ^ α ≤ η / 3 := by
+    have h1 : δ ^ α ≤ η / 3 / (K + K' + 1) := by
+      calc δ ^ α ≤ ((η / 3 / (K + K' + 1)) ^ (1 / α)) ^ α :=
+            rpow_le_rpow hδpos.le (min_le_right _ _) hα0.le
+        _ = η / 3 / (K + K' + 1) := by
+            rw [← rpow_mul (by positivity), one_div_mul_cancel hα0.ne', rpow_one]
+    calc (K + K') * δ ^ α ≤ (K + K') * (η / 3 / (K + K' + 1)) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ ≤ η / 3 := by
+          rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+          nlinarith
+  -- Away from zero: `η'` for the slopes and the step size `θ` for the slopes of `S`.
+  set η' := η / (2 * (T ^ (1 - α) + 1)) with hη'
+  have hη'pos : 0 < η' := by positivity
+  set c := (1 - α) * (δ / 2) ^ (α - 2) * ‖f u0 0‖ with hc
+  have hc0 : 0 ≤ c := mul_nonneg (mul_nonneg (by linarith) (rpow_nonneg (by positivity) _))
+    (norm_nonneg _)
+  set θ := min (δ / 2) (η' * Gamma α / (c + 1)) with hθ
+  have hθpos : 0 < θ := lt_min (by positivity) (by positivity)
+  filter_upwards [hconv.away_from_zero δ hδpos η' hη'pos, eventually_div_add_two_le T hθpos]
+    with ℓ haway hτθ
+  intro i hi s hs
+  -- Notation for the mesh `m` with step `τ`.
+  set m := uniformMesh hT (ℓ + 2) (by omega) with hmdef
+  set τ := T / ((ℓ + 2 : ℕ) : ℝ) with hτdef
+  have hτ : 0 < τ := div_pos hT (by positivity)
+  have hτθ' : τ ≤ θ := by rw [hτdef]; push_cast; exact hτθ
+  have hm : ∀ n, m.t n = n * τ := uniformMesh_t hT (ℓ + 2) (by omega)
+  obtain ⟨-, hHb, -⟩ := hb m τ hτ hm (hUQ (ℓ + 2) (by omega))
+  have hs0 : 0 < s := (m.t_nonneg (by omega)).trans_lt hs.1
+  have hsT : s < T := hs.2.trans_le (m.t_le_T hi)
+  -- The error splits into the discrete remainder and the continuous one.
+  have hV := uniform_ab1_slope_eq (α := α) m hm f u0 i
+  have hG0 : f (ab1Seq α m.t f u0 0) (m.t 0) = f u0 0 := by rw [m.t_zero, ab1Seq]
+  rw [hG0] at hV
+  have hS := uniform_slope_leadingTerm (α := α) m hm f u0 i
+  have hderS : deriv (leadingTerm α f u0) s = kernel α s • f u0 0 :=
+    ((hasDerivAt_kernelInt hα0 hs0).smul_const (f u0 0)).deriv
+  set D := ∑ j ∈ Finset.range i, ab1Weight α m.t i j •
+    m.slope (fun j => f (ab1Seq α m.t f u0 j) (m.t j)) j with hD
+  have hsplit : m.slope (ab1Seq α m.t f u0) i + deriv (leadingTerm α f u0) s -
+      m.slope (fun j => leadingTerm α f u0 (m.t j)) i - deriv u s =
+      D + (kernel α s • f u0 0 - deriv u s) := by
+    rw [hV, hS, hderS]; abel
+  have hpow1 : s ^ (1 - α) ≤ T ^ (1 - α) := rpow_le_rpow hs0.le hsT.le (by linarith)
+  rcases lt_or_ge s δ with hsδ | hsδ
+  · -- Near zero.
+    have hrem := uniform_remainder_le hα0 hα1 m hτ hm hCH0 hHb hi
+    have hsα : s ^ α ≤ δ ^ α := rpow_le_rpow hs0.le hsδ.le hα0.le
+    have hD1 : s ^ (1 - α) * ‖D‖ ≤ K * s ^ α := by
+      have hti : m.t i ≤ s := hs.1.le
+      have hti0 : 0 ≤ m.t i := m.t_nonneg (by omega)
+      calc s ^ (1 - α) * ‖D‖ ≤ m.t (i + 1) ^ (1 - α) * ‖D‖ :=
+            mul_le_mul_of_nonneg_right (rpow_le_rpow hs0.le hs.2.le (by linarith))
+              (norm_nonneg _)
+        _ ≤ K * m.t i ^ α := hrem
+        _ ≤ K * s ^ α := mul_le_mul_of_nonneg_left (rpow_le_rpow hti0 hti hα0.le) hK0
+    have hD2 := hcont s ⟨hs0, hsT⟩
+    rw [hsplit]
+    calc s ^ (1 - α) * ‖D + (kernel α s • f u0 0 - deriv u s)‖
+        ≤ s ^ (1 - α) * ‖D‖ + s ^ (1 - α) * ‖kernel α s • f u0 0 - deriv u s‖ := by
+          rw [← mul_add]
+          exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (rpow_nonneg hs0.le _)
+      _ ≤ K * s ^ α + K' * s ^ α := add_le_add hD1 hD2
+      _ = (K + K') * s ^ α := by ring
+      _ ≤ (K + K') * δ ^ α := mul_le_mul_of_nonneg_left hsα (by positivity)
+      _ ≤ η := by linarith
+  · -- Away from zero.
+    have h1 := haway i hi s hs hsδ
+    have hτδ : τ ≤ δ / 2 := hτθ'.trans (min_le_left _ _)
+    have hti1 : m.t (i + 1) = m.t i + τ := by rw [hm, hm]; push_cast; ring
+    have htiδ : δ / 2 ≤ m.t i := by linarith [hs.2]
+    have hi1 : 1 ≤ i := by
+      by_contra h0
+      have : i = 0 := by omega
+      rw [this, m.t_zero] at htiδ
+      linarith
+    have hslope := uniform_kernel_slope_le hα0 hα1 hτ hm hi1 hs.1.le hs.2.le
+    have h2 : ‖kernel α s • f u0 0 - (τ⁻¹ * ab1Weight α m.t (i + 1) 0) • f u0 0‖ ≤ η' := by
+      rw [← sub_smul, norm_smul, Real.norm_eq_abs]
+      have hpow := rpow_le_rpow_of_nonpos (by positivity : 0 < δ / 2) htiδ
+        (show α - 2 ≤ 0 by linarith)
+      calc |kernel α s - τ⁻¹ * ab1Weight α m.t (i + 1) 0| * ‖f u0 0‖
+          ≤ (1 - α) * τ * m.t i ^ (α - 2) / Gamma α * ‖f u0 0‖ :=
+            mul_le_mul_of_nonneg_right hslope (norm_nonneg _)
+        _ ≤ (1 - α) * τ * (δ / 2) ^ (α - 2) / Gamma α * ‖f u0 0‖ := by gcongr
+        _ = τ * c / Gamma α := by rw [hc]; ring
+        _ ≤ (η' * Gamma α / (c + 1)) * c / Gamma α := by
+            gcongr
+            exact hτθ'.trans (min_le_right _ _)
+        _ ≤ η' := by
+            rw [div_le_iff₀ hΓ, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+            nlinarith [mul_nonneg hη'pos.le hΓ.le]
+    rw [hsplit, show D + (kernel α s • f u0 0 - deriv u s) =
+        (m.slope (ab1Seq α m.t f u0) i - deriv u s) +
+          (kernel α s • f u0 0 - (τ⁻¹ * ab1Weight α m.t (i + 1) 0) • f u0 0) by
+        rw [hV]; abel]
+    calc s ^ (1 - α) * ‖(m.slope (ab1Seq α m.t f u0) i - deriv u s) +
+          (kernel α s • f u0 0 - (τ⁻¹ * ab1Weight α m.t (i + 1) 0) • f u0 0)‖
+        ≤ T ^ (1 - α) * (η' + η') :=
+          mul_le_mul hpow1 ((norm_add_le _ _).trans (add_le_add h1 h2)) (norm_nonneg _)
+            (rpow_nonneg hT.le _)
+      _ = η * (T ^ (1 - α) / (T ^ (1 - α) + 1)) := by rw [hη']; field_simp; ring
+      _ ≤ η * 1 := by
+          apply mul_le_mul_of_nonneg_left _ hη.le
+          rw [div_le_one (by positivity)]
+          linarith
+      _ = η := mul_one η
 
+set_option linter.unusedVariables false in
 /-- **Corollary 6.4** (local Hölder estimates for the forcing), main estimate. Under the
 hypotheses of Theorem 6.1, the weighted error `E_τ` of the forcing derivative is bounded
 independently of `N`. With `holder_of_weighted_derivative` this gives
@@ -2973,7 +5082,29 @@ theorem ab1_uniform_forcing_derivative (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 <
     (hUQ : ∀ N (hN : 0 < N), ∀ n ≤ N, ab1Seq α (uniformMesh hT N hN).t f u0 n ∈ Q) :
     ∃ C, ∀ N (hN : 2 ≤ N), ForcingDerivativeBound α (uniformMesh hT N (by omega)) f u
       (ab1Seq α (uniformMesh hT N (by omega)).t f u0) C := by
-  sorry
+  obtain ⟨CV, CH, CW, -, hCH0, hb⟩ := uniform_ab1_bounds (u0 := u0) hα0 hα1 hT hQ hreg
+  obtain ⟨-, -, Cu, Cg, -, hCg0, -, hg⟩ := solution_deriv_facts hα0 hα1 hT hQ hreg hu huQ
+  refine ⟨Cg + CH, fun N hN => ?_⟩
+  intro i hi s hs
+  have hN0 : 0 < N := by omega
+  have hHb := (hb (uniformMesh hT N hN0) (T / N) (div_pos hT (Nat.cast_pos.mpr hN0))
+    (uniformMesh_t hT N hN0) (hUQ N hN0)).2.1 i hi
+  have hs0 : 0 < s := ((uniformMesh hT N hN0).t_nonneg (by omega)).trans_lt hs.1
+  have hsT : s < T := hs.2.trans_le ((uniformMesh hT N hN0).t_le_T hi)
+  have hgs := (hg s ⟨hs0, hsT⟩).2
+  have hpow : (uniformMesh hT N hN0).t (i + 1) ^ (α - 1) ≤ s ^ (α - 1) :=
+    rpow_le_rpow_of_nonpos hs0 hs.2.le (by linarith)
+  have hone : s ^ (1 - α) * s ^ (α - 1) = 1 := by
+    rw [← rpow_add hs0, show 1 - α + (α - 1) = (0 : ℝ) by ring, rpow_zero]
+  calc s ^ (1 - α) * ‖deriv (fun r => f (u r) r) s -
+        (uniformMesh hT N hN0).slope (fun j => f (ab1Seq α (uniformMesh hT N hN0).t f u0 j)
+          ((uniformMesh hT N hN0).t j)) i‖
+      ≤ s ^ (1 - α) * (Cg * s ^ (α - 1) + CH * s ^ (α - 1)) := by
+        apply mul_le_mul_of_nonneg_left _ (rpow_nonneg hs0.le _)
+        refine (norm_sub_le _ _).trans (add_le_add hgs (hHb.trans ?_))
+        exact mul_le_mul_of_nonneg_left hpow hCH0
+    _ = (Cg + CH) * (s ^ (1 - α) * s ^ (α - 1)) := by ring
+    _ = Cg + CH := by rw [hone, mul_one]
 
 /-- **Theorem 6.5** (AB1 on nonuniform meshes). Assume (Reg) and `h_i ≤ R h_{i+1}` for a
 fixed `R ≥ 1`. Then the weighted slopes and the weighted forcing-derivative error `E_h` are

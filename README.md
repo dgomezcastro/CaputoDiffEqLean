@@ -27,7 +27,7 @@ lake build
 
 The project uses Lean v4.36.0 and Mathlib v4.36.0. The file `lake-manifest.json` pins the
 exact Mathlib commit. The build succeeds and prints one `declaration uses 'sorry'`
-warning for each of the 7 results that are stated but not yet proved.
+warning for each of the 3 results that are stated but not yet proved.
 
 To see whether a proved result depends on an unproved one, print its axioms. For example,
 
@@ -93,12 +93,12 @@ assumption beyond Lean's standard axioms. "Stated" means stated with `sorry`.
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 6.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Stated |
+| Theorem 6.1 (AB1, uniform mesh) | `ab1_uniform_derivatives` | Proved from 2.2 |
 | Remark 6.2 (error at the critical weight) | `ab1_constant_first_cell` | Proved, on every mesh |
-| Corollary 6.3 (corrected reconstruction) | `ab1_uniform_corrected` | Stated |
-| Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Stated |
+| Corollary 6.3 (corrected reconstruction) | `ab1_uniform_corrected` | Proved from 2.2 |
+| Corollary 6.4, bound on `E_τ` | `ab1_uniform_forcing_derivative` | Proved from 2.2 |
 | Corollary 6.4 and Theorem 6.5, Hölder estimate from the bound on `E_h` | `holder_of_weighted_derivative` | Proved |
-| Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Stated |
+| Theorem 6.5 (AB1, nonuniform meshes) | `ab1_nonuniform_derivatives` | Proved from 2.2 |
 | Theorem 6.7 (second differences on smooth meshes) | `ab1_smooth_mesh_second_differences` | Stated |
 | Theorem 6.9 (AM2) | `am2_derivatives` | Stated |
 | Theorem 6.10 (PC) | `pc_derivatives` | Stated |
@@ -142,7 +142,7 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 * **Hypotheses of Theorem 2.2.** `RegularityHyp m` asks that, on an open set containing
   the graph of `u`, `f` be `C^m` with locally Lipschitz derivatives of order at most `m`.
   A smooth cut-off that equals one near the graph reduces this to the manuscript's
-  hypotheses without changing `u`. Lemmas 2.3 and 2.6 assume `RegularityHyp 1`, the
+  hypotheses without changing `u`. The axiom assumes finite-dimensional states. Lemmas 2.3 and 2.6 assume `RegularityHyp 1`, the
   hypotheses of Theorem 2.2 with `m = 1`. Lemma 3.4 replaces the hypotheses of Theorem 2.2
   by the bounds on `g` and `g''` that its proof uses.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
@@ -166,9 +166,10 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
 
 ## What the remaining proofs need
 
-* **Section 6.** Discrete Volterra equations for the slopes, bounds in exponentially
-  weighted norms and a comparison with `u'`, following Appendix B. This is the largest
-  part.
+* **Theorems 6.7, 6.9 and 6.10.** Second differences of AB1 on smoothly graded meshes, and
+  the derivative estimates for AM2 and PC, following Appendix B: discrete Volterra
+  equations for the slopes, bounds in exponentially weighted norms and a comparison with
+  `u'`.
 
 ## Files
 
