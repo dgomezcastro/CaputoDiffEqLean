@@ -145,6 +145,8 @@ axioms of its own.
 | Lemma 8.1 (finite termination of adaptive AB1) | `ab1_adaptive_terminates` | Proved |
 | Theorem 8.2, nodal error for Hölder forcing | `ab1_error_holder` | Proved |
 | Theorem 8.2, bound (8.4) | `adaptive_ab1_error` | Proved |
+| Theorem 8.2, first assertion: nodal and interpolant errors at most `C(T) h^α` | `AdaptiveInterpolant.ab1_nodal_error`, `AdaptiveInterpolant.ab1_interpolant_error`, `AdaptiveInterpolant.ab1_interpolant_error_exists` | Proved |
+| Theorem 8.2, bound (8.4) for the interpolant, with the term `[u]_{C^α} h^α` | `AdaptiveInterpolant.adaptive_ab1_interpolant_error_of_solutionRegularity` | Proved |
 | Corollary 8.4 (error bound for an AB1 trajectory) | `ComputableBounds.ab1_trajectory_error_computable` | Proved |
 | Corollary 8.4 from a bound on `\|f(Û(s), s) - Ĝ(s)\|` | `ab1_trajectory_error` | Proved |
 | Identity (8.5) for the nodal discrepancy `d_k` | `ComputableBounds.pc_nodal_discrepancy` | Proved |
@@ -203,14 +205,13 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 * **Regularity of the solution.** Lemmas 2.3 and 2.6 assume `C1NearGraph` and
   `SolutionRegularity 1`. Theorems 6.1, 6.5, 6.9 and 6.10 and Corollaries 6.3 and 6.4
   assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 replaces `f ∈ C²` and (Sol_2) by the
-  bounds on `g` and `g''` that its proof uses, and Theorem 8.2 assumes the Hölder bound on
-  `g` that (Sol_1) gives.
+  bounds on `g` and `g''` that its proof uses. Theorem 8.2 assumes (Sol_1) and
+  (Lip_{u,t}) on `D × [0, T]`, which the manuscript obtains from `f ∈ C²` and the
+  compactness of `D`.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable.
-* **Theorem 8.2.** The first assertion is stated at the nodes, for forcing that is
-  Hölder of order `α`. The interpolation term of the bound for the interpolant is not
-  formalized. Lemma 8.1 is proved for finite `ε` and `Δt_max`.
+* **Lemmas 8.1 and 8.5** are proved for finite `ε` and `Δt_max`.
 * **Finite acceptance in Theorem F.1.** The bounds `d_k ≤ 2M h^α/Γ(2+α)` and
   `H_{k-1} ≤ 2 L_u M K_{α+1}(h/2) + L_t h/2` that (8.6) gives for a trial of length `h` are
   hypotheses of `pc_acceptance_terminates`. `ComputableBounds.pc_nodal_discrepancy_le` and
@@ -261,6 +262,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/DerivativesAM2PC.lean` | Theorems 6.9 and 6.10 |
 | `CaputoDiffEq/StabilityConstants.lean` | Theorem 5.3: the explicit constants for AM2 and PC, inequality (5.4) |
 | `CaputoDiffEq/SmoothMeshHolder.lean` | Theorem 6.7: the Hölder estimate |
+| `CaputoDiffEq/AdaptiveInterpolant.lean` | Theorem 8.2: the bounds for the interpolant |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
