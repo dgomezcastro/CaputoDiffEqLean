@@ -92,7 +92,10 @@ axioms of its own.
 | AB1 weights as kernel integrals, row sums | `ab1Weight_eq_integral`, `Mesh.sum_ab1Weight`, `Mesh.ab1Weight_nonneg` | Proved |
 | AM2 weights (3.6), row sums, diagonal weight (3.7) | `Mesh.sum_am2Weight`, `Mesh.am2Weight_nonneg`, `Mesh.am2Right_diag` | Proved |
 | Lemma 3.1 (AB1 consistency) | `ab1_consistency` | Proved |
-| Lemma 3.4 (AM2 consistency) | `am2_consistency` | Proved |
+| Remark 3.2: residual bounds for Hölder forcing and for weighted derivative bounds, (3.4) and (3.5) | `SchemeRemarks.ab1_consistency_holder_max`, `SchemeRemarks.ab1_consistency_weighted_max`, `SchemeRemarks.ab1_consistency_holder_first_cell`, `SchemeRemarks.holderSeminorm_le_of_weighted_deriv` | Proved |
+| Remark 3.3 (solvability of the AM2 step) and its singular example | `SchemeRemarks.am2_step_unique`, `SchemeRemarks.am2_step_exists`, `SchemeRemarks.am2_first_step_singular` | Proved |
+| Lemma 3.4 (AM2 consistency) under `f ∈ C²` and (Sol_2) | `SchemeRemarks.am2_consistency_of_solutionRegularity`, `SchemeRemarks.am2_consistency_holder_of_solutionRegularity` | Proved |
+| Lemma 3.4 from bounds on `g` and `g''` | `am2_consistency` | Proved |
 | Inequality (3.11) (PC consistency) | `pc_consistency` | Proved |
 
 ### Section 5: stability
@@ -215,8 +218,9 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 
 * **Regularity of the solution.** Lemmas 2.3 and 2.6 assume `C1NearGraph` and
   `SolutionRegularity 1`. Theorems 6.1, 6.5, 6.9 and 6.10 and Corollaries 6.3 and 6.4
-  assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 replaces `f ∈ C²` and (Sol_2) by the
-  bounds on `g` and `g''` that its proof uses. Theorem 8.2 assumes (Sol_1) and
+  assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 and bound (2.6) assume `C2NearGraph`,
+  that `f` is `C²` on an open set containing the graph of `u`, and (Sol_2). Theorem 8.2
+  assumes (Sol_1) and
   (Lip_{u,t}) on `D × [0, T]`, which the manuscript obtains from `f ∈ C²` and the
   compactness of `D`.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
@@ -278,6 +282,7 @@ manuscript and proves the continuity of `Û` and the integrability of `K_α(t - 
 | `CaputoDiffEq/Localisation.lean` | Remark 5.4: localisation on refining prescribed meshes |
 | `CaputoDiffEq/ExistenceAndRemarks.lean` | Existence and uniqueness of solutions, Remarks 2.1, 2.4 and 2.5 |
 | `CaputoDiffEq/AcceptanceTrials.lean` | Theorem F.1: the acceptance rule with its trial steps |
+| `CaputoDiffEq/SchemeRemarks.lean` | Remarks 3.2 and 3.3, Lemma 3.4 under its stated hypotheses |
 | `CaputoDiffEq/CounterexamplesAB1.lean` | Remarks 6.6 and 6.8, the example in Corollary 6.4 |
 | `CaputoDiffEq/CounterexamplesAM2PC.lean` | The AM2 two-step example, Remark 6.11 |
 | `CaputoDiffEq/ComputableBounds.lean` | Corollary 8.4 and Theorem F.1 with the computable quantities `D_i` |
