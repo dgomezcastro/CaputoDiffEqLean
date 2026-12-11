@@ -167,9 +167,8 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   AB1 and `C²` for AM2 and PC; the manuscript now states this explicitly.
 * **Hypotheses that the proofs do not use.** The statements keep the manuscript's
   hypotheses, but some are not needed: Lemma A.1 holds without `α < 1` and `u ≥ 0`; Lemma 8.5
-  uses the bound on the forcing at the predictors but not the predictor formula; Theorem 6.1
-  and Corollary 6.4 do not use that `Q` is bounded; and the second-difference bound of
-  Theorem 6.7, the part formalized here, does not use (Sol_1).
+  uses the bound on the forcing at the predictors but not the predictor formula; and
+  Theorem 6.1 and Corollary 6.4 do not use that `Q` is bounded.
 
 ## Files
 
