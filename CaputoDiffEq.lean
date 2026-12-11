@@ -13,3 +13,4 @@ import CaputoDiffEq.Acceptance
 import CaputoDiffEq.Regularity
 import CaputoDiffEq.Derivatives
 import CaputoDiffEq.DerivativesAM2PC
+import CaputoDiffEq.Multifactor
