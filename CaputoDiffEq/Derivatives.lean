@@ -5154,39 +5154,4 @@ theorem ab1_smooth_mesh_second_differences {φ : ℝ → ℝ} (hα0 : 0 < α) (h
     ∃ C, ∀ ℓ, SecondDiffBound α (ms ℓ) (ab1Seq α (ms ℓ).t f u0) C := by
   sorry
 
-/-- **Theorem 6.9** (derivatives of AM2). Assume (Reg). On any refining family, AM2
-solutions satisfy the weighted slope bound for sufficiently small steps, and the
-derivatives of `u_h` and of `u_h + S - I_h S` converge. If the ratios of adjacent steps
-lie in `[R⁻¹, R]`, the weighted second divided differences are bounded. -/
-theorem am2_derivatives (hα0 : 0 < α) (hα1 : α < 1)
-    {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
-    (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T} {U : ℕ → ℕ → E} (hrefine : Refining ms)
-    (hU : ∀ ℓ, IsAM2Solution α (ms ℓ) f u0 (U ℓ)) (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, U ℓ n ∈ Q) :
-    (∃ C, ∀ᶠ ℓ in atTop, SlopeBound α (ms ℓ) (U ℓ) C) ∧
-    DerivativeConvergence α ms U u ∧ CorrectedConvergence α ms U u (leadingTerm α f u0) ∧
-    ∀ R ≥ (1 : ℝ), (∀ ℓ, ∀ i, 1 ≤ i → i < (ms ℓ).N →
-      R⁻¹ * (ms ℓ).h (i - 1) ≤ (ms ℓ).h i ∧ (ms ℓ).h i ≤ R * (ms ℓ).h (i - 1)) →
-      ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (U ℓ) C := by
-  sorry
-
-/-- **Theorem 6.10** (derivatives of the predictor–corrector). Assume (Reg) and condition
-(6.8), `max_{j ≤ i} h_j ≤ B h_i` for a fixed `B ≥ 1`. On a refining family the corrected
-PC values satisfy the conclusions of Theorem 6.9. If the meshes come from a mesh map
-satisfying (6.7), the weighted second divided differences are bounded. -/
-theorem pc_derivatives {B : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hB : 1 ≤ B)
-    {f : E → ℝ → E} {u0 : E} {u : ℝ → E} {Q : Set E} (hQ : Convex ℝ Q)
-    (hQb : Bornology.IsBounded Q) (hreg : RegHyp f Q T) (hu : IsVolterraSolution α T f u0 u)
-    (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) {ms : ℕ → Mesh T}
-    (hpast : ∀ ℓ, ∀ i < (ms ℓ).N, ∀ j ≤ i, (ms ℓ).h j ≤ B * (ms ℓ).h i)
-    (hrefine : Refining ms)
-    (hUQ : ∀ ℓ, ∀ n ≤ (ms ℓ).N, pcSeq α (ms ℓ).t f u0 n ∈ Q ∧
-      pcPredictor α (ms ℓ).t f u0 (pcSeq α (ms ℓ).t f u0) n ∈ Q) :
-    (∃ C, ∀ᶠ ℓ in atTop, SlopeBound α (ms ℓ) (pcSeq α (ms ℓ).t f u0) C) ∧
-    DerivativeConvergence α ms (fun ℓ => pcSeq α (ms ℓ).t f u0) u ∧
-    CorrectedConvergence α ms (fun ℓ => pcSeq α (ms ℓ).t f u0) u (leadingTerm α f u0) ∧
-    ∀ φ, SmoothMeshMap T φ → (∀ ℓ, ∀ j ≤ (ms ℓ).N, (ms ℓ).t j = φ (j * (T / (ms ℓ).N))) →
-      ∃ C, ∀ᶠ ℓ in atTop, SecondDiffBound α (ms ℓ) (pcSeq α (ms ℓ).t f u0) C := by
-  sorry
-
 end CaputoDiffEq
