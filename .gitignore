@@ -1,0 +1,2 @@
+# Lake build folder, including the Mathlib checkout and its compiled cache.
+.lake/
