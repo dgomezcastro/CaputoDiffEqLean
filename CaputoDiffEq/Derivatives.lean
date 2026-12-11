@@ -33,9 +33,8 @@ The regularity hypothesis (Reg) asks for `f ∈ C²` with bounded first and seco
 derivatives on an open set containing `Q × [0, T]`, for a bounded convex set `Q`
 containing the exact solution and all computed values (and predictors, for PC). The
 regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
-which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 (the axiom `regularity`, with
-`regularityHyp_of_regHyp`) provides it, but no proof here uses that axiom: the results that
-need (Sol_1) assume it. Theorems 6.1 and 6.5 and Corollaries 6.3 and 6.4 assume (Reg) and
+which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 of the manuscript provides it;
+here the results that need (Sol_1) assume it. Theorems 6.1 and 6.5 and Corollaries 6.3 and 6.4 assume (Reg) and
 (Sol_1); Theorem 6.7 assumes only (Reg). The states lie in a finite-dimensional space, as in
 the manuscript.
 -/
@@ -271,19 +270,6 @@ theorem holder_of_weighted_derivative {g g' : ℝ → E} {H : E} {a b Eh : ℝ} 
         · rw [norm_smul, Real.norm_of_nonneg hsr.le]
           exact mul_le_mul_of_nonneg_right hlin (norm_nonneg _)
     _ = ((b - a) ^ (1 - α) * ‖H‖ + Eh / α) * (s - r) ^ α := by ring
-
-/-- Hypothesis (Reg) gives the hypotheses of Theorem 2.2 with `m = 1` for every solution
-with values in `Q`. -/
-theorem regularityHyp_of_regHyp {f : E → ℝ → E} {Q : Set E} {u : ℝ → E}
-    (hreg : RegHyp f Q T) (huQ : ∀ t ∈ Icc 0 T, u t ∈ Q) : RegularityHyp 1 T f u := by
-  obtain ⟨O, hO, hQO, hf, -⟩ := hreg
-  refine ⟨O, hO, fun t ht => hQO ⟨huQ t ht, ht⟩, hf.of_le (by norm_num), ?_⟩
-  intro j hj x hx
-  have h2 : ContDiffAt ℝ 2 (Function.uncurry f) x := hf.contDiffAt (hO.mem_nhds hx)
-  have h1 : ContDiffAt ℝ 1 (iteratedFDeriv ℝ j (Function.uncurry f)) x :=
-    h2.iteratedFDeriv_right (by norm_cast; omega)
-  obtain ⟨K, t, ht, hK⟩ := h1.exists_lipschitzOnWith
-  exact ⟨K, t, mem_nhdsWithin_of_mem_nhds ht, hK⟩
 
 /-- Hypothesis (Reg) makes `f` `C¹` near the graph of every solution with values in `Q`. -/
 theorem c1NearGraph_of_regHyp {f : E → ℝ → E} {Q : Set E} {u : ℝ → E}

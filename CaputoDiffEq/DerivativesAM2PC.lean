@@ -17,9 +17,8 @@ import CaputoDiffEq.Derivatives
 Nodal convergence uses Theorem 5.3 applied to a Lipschitz extension of `f(·, s)`.
 
 The regularity of the exact solution enters as the hypothesis `SolutionRegularity 1 α T u`,
-which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 (the axiom `regularity`)
-provides it, but no proof here uses that axiom: Theorems 6.9 and 6.10 assume (Reg) and
-(Sol_1). The bounds on the second divided differences (`am2_secondDiffBound` and
+which is (Sol_1) of the manuscript. Under (Reg), Theorem 2.2 of the manuscript provides it;
+Theorems 6.9 and 6.10 assume (Reg) and (Sol_1). The bounds on the second divided differences (`am2_secondDiffBound` and
 `pc_secondDiffBound_smooth`) need only (Reg).
 -/
 

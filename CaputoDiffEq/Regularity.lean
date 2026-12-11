@@ -3,15 +3,12 @@ import CaputoDiffEq.Consistency
 /-!
 # Regularity of the solution (Section 2)
 
-* `RegularityHyp` is the hypothesis of Theorem 2.2 near the graph of `u`.
 * `SolutionRegularity m α T u` is hypothesis (Sol_m) of the manuscript: `u ∈ C^m((0, T])`
   and `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. The regularity of the exact solution
   enters every result that needs it through this hypothesis.
 * `C1NearGraph T f u` says that `f` is `C¹` on an open set containing the graph of `u`.
-* `regularity` is Theorem 2.2, which the manuscript cites from Brunner, Pedas and
-  Vainikko: under `RegularityHyp m` the solution satisfies (Sol_m). It is an axiom, since we
-  trust the published result and do not prove it. It records how (Sol_m) is obtained, and no
-  proof in the library uses it.
+* Theorem 2.2, which the manuscript cites from Brunner, Pedas and Vainikko, gives (Sol_m)
+  under its assumptions. It is not formalized: the results assume (Sol_m) instead.
 * `weighted_derivative_bound` proves the final estimate of Lemma 2.3,
   `|u'(t)| ≤ C_θ K_α(t)`. For `0 < t < T` the integral is split at `σ = (1 - θ)t`; the
   derivative falls on the kernel on `[0, σ]` and on `g` on `[σ, t]`
@@ -30,18 +27,11 @@ namespace CaputoDiffEq
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The hypotheses of Theorem 2.2 near the graph of `u`. On an open set containing the
-graph `{(u(t), t) : 0 ≤ t ≤ T}`, `f` is `C^m` and its derivatives of order at most `m` are
-locally Lipschitz. This holds, for example, if `f` is `C^{m+1}` near the graph. -/
-def RegularityHyp (m : ℕ) (T : ℝ) (f : E → ℝ → E) (u : ℝ → E) : Prop :=
-  ∃ O : Set (E × ℝ), IsOpen O ∧ (∀ t ∈ Icc 0 T, (u t, t) ∈ O) ∧
-    ContDiffOn ℝ m (Function.uncurry f) O ∧
-    ∀ j ≤ m, LocallyLipschitzOn O (iteratedFDeriv ℝ j (Function.uncurry f))
-
 /-- Hypothesis (Sol_m) of the manuscript: the conclusion of Theorem 2.2, used as a hypothesis.
 On `(0, T]`, `u` is `C^m` and `‖u^{(j)}(t)‖ ≤ C t^{α-j}` for `1 ≤ j ≤ m`. Results that need the
 regularity of the exact solution assume this instead of invoking Theorem 2.2, so they hold
-whenever this regularity is known; Theorem 2.2 (`regularity`) is one way to obtain it. -/
+whenever this regularity is known. Theorem 2.2, not formalized here, gives it under the
+manuscript's assumptions. -/
 def SolutionRegularity (m : ℕ) (α T : ℝ) (u : ℝ → E) : Prop :=
   ContDiffOn ℝ m u (Ioc 0 T) ∧
     ∃ C : ℝ, ∀ j, 1 ≤ j → j ≤ m → ∀ t ∈ Ioc 0 T,
@@ -442,23 +432,6 @@ theorem hasDerivAt_comp_graph {f : E → ℝ → E} {u : ℝ → E} {O : Set (E 
 end Graph
 
 variable [FiniteDimensional ℝ E]
-
-/-- **Theorem 2.2** (regularity; Brunner, Pedas and Vainikko, Theorem 2.1). Let
-`0 < α < 1` and `m ≥ 1`, and let `u` solve the Volterra equation. If `f` satisfies
-`RegularityHyp m`, then `u` satisfies (Sol_m): `u ∈ C^m((0, T])` and
-`|u^{(j)}(t)| ≤ C t^{α-j}` for `1 ≤ j ≤ m` and `0 < t ≤ T`.
-
-This is an axiom: we trust the published theorem. It records that Theorem 2.2 gives
-(Sol_m), and no proof in the library uses it: the results that need the regularity of `u`
-assume `SolutionRegularity` instead. The manuscript assumes that `f` is `C^m` on
-`Q̄ × [0, T]` and that its derivatives through order `m` are locally Lipschitz in the state
-near the graph of `u`. Multiplying `f` by a smooth cut-off that equals one near the graph
-reduces `RegularityHyp m` to that setting without changing `u`. -/
-axiom regularity [FiniteDimensional ℝ E] {α T : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {m : ℕ}
-    (hm : 1 ≤ m)
-    {f : E → ℝ → E} {u0 : E} {u : ℝ → E} (hu : IsVolterraSolution α T f u0 u)
-    (hreg : RegularityHyp m T f u) :
-    SolutionRegularity m α T u
 
 omit [FiniteDimensional ℝ E] in
 /-- Consequences of (Sol_1) used in Lemmas 2.3 and 2.6. Let `f` be `C¹` near the graph of `u`,

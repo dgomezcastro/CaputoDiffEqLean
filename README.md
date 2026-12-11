@@ -9,8 +9,8 @@ Every theorem, lemma and corollary of the manuscript is stated and proved in Lea
 `sorry` and no assumption beyond Lean's standard axioms. As in the manuscript, the results
 that need the regularity of the exact solution assume it as the labelled hypothesis
 (Sol_m), `SolutionRegularity m α T u` in Lean. Theorem 2.2, which the manuscript cites from
-Brunner, Pedas and Vainikko and which gives (Sol_m), is recorded as an axiom that no proof
-uses. The tables below give the status of each result.
+Brunner, Pedas and Vainikko and which gives (Sol_m), is not formalized. The tables below give
+the status of each result.
 
 ## Building
 
@@ -34,8 +34,8 @@ import CaputoDiffEq
 ```
 
 lists only `propext`, `Classical.choice` and `Quot.sound`, the standard axioms of Lean and
-Mathlib. The same holds for every theorem and lemma of the library. A result that used
-Theorem 2.2 would also list `CaputoDiffEq.regularity`; none does.
+Mathlib. The same holds for every theorem and lemma of the library, which declares no
+axioms of its own.
 
 ## Setting
 
@@ -57,14 +57,13 @@ Theorem 2.2 would also list `CaputoDiffEq.regularity`; none does.
 
 ## Status of the results
 
-"Proved" means proved in Lean from its standard axioms. "Trusted" means a published
-result taken as an axiom; no proof uses it.
+"Proved" means proved in Lean from its standard axioms.
 
 ### Section 2: the continuous problem
 
 | Result | Lean name | Status |
 | --- | --- | --- |
-| Theorem 2.2 (regularity; Brunner, Pedas and Vainikko): `RegularityHyp m` gives (Sol_m) | `regularity` | Trusted |
+| Theorem 2.2 (regularity; Brunner, Pedas and Vainikko) | — | Cited, not formalized; results assume its conclusion, `SolutionRegularity` |
 | Lemma 2.3 (weighted derivative bound) | `weighted_derivative_bound` | Proved |
 | Lemma 2.6 (initial asymptotics) | `initial_asymptotics` | Proved |
 
@@ -143,10 +142,7 @@ Corollary 8.4 and Theorem F.1 share the argument of `volterra_defect_error`: a b
   `SolutionRegularity 1`. Theorems 6.1, 6.5, 6.9 and 6.10 and Corollaries 6.3 and 6.4
   assume (Reg) and `SolutionRegularity 1`. Lemma 3.4 replaces `f ∈ C²` and (Sol_2) by the
   bounds on `g` and `g''` that its proof uses, and Theorem 8.2 assumes the Hölder bound on
-  `g` that (Sol_1) gives. The axiom for Theorem 2.2 asks for `RegularityHyp m`: on an open
-  set containing the graph of `u`, `f` is `C^m` with locally Lipschitz derivatives of
-  order at most `m`. A smooth cut-off that equals one near the graph reduces this to the
-  manuscript's hypotheses without changing `u`.
+  `g` that (Sol_1) gives.
 * **Limits as `h → 0`.** The statements of Section 6 use a sequence of meshes whose
   largest step tends to zero. An `L^∞` bound is written as a bound at every time inside
   the cells, where the interpolant is differentiable. The Hölder part of Theorem 6.7 is
